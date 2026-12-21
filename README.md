@@ -1,1 +1,170 @@
-# pfotenwissen
+# 🐾 Pfotenwissen
+
+Lern-App für **Hundeerziehung** auf Android: Multiple-Choice-Fragen mit Erklärungen, ein Fehlertraining nach dem
+Karteikasten-Prinzip und kurze, freiwillige Lernspiele. Funktioniert komplett **offline**, ohne Konto, ohne Werbung,
+ohne Tracking. Neue Fragenpakete lassen sich aus dem Internet nachladen – geprüft per Prüfsumme.
+
+<p>
+  <img src="app/screenshots/01_lernen.png" width="200" alt="Startseite mit Wochenziel">
+  <img src="app/screenshots/03_erklaerung.png" width="200" alt="Frage mit Erklärung">
+  <img src="app/screenshots/13_kloetzchen.png" width="200" alt="Minispiel Klötzchen-Regen">
+  <img src="app/screenshots/16_fortschritt.png" width="200" alt="Fortschritt">
+</p>
+
+## Installieren
+
+1. Unter [**Releases**](https://github.com/MichaelStetefeldt/pfotenwissen/releases) die neueste Datei
+   `pfotenwissen-x.y.z.apk` auf das Handy laden.
+2. Datei öffnen. Android fragt einmalig, ob der Browser bzw. Dateimanager Apps installieren darf – erlauben.
+3. Updates: neue APK einfach darüber installieren. Der Lernfortschritt bleibt erhalten.
+
+Voraussetzung: Android 8.0 oder neuer.
+
+## Was die App kann
+
+- **Lernrunden** mit 5 Fragen (einstellbar: 5/10/15/20). Nach jeder Antwort: Erklärung, „Gut zu wissen“ und ggf. Quelle.
+- **Fehlertraining** (Karteikasten): Falsch beantwortete Fragen kommen noch am selben Tag wieder, richtige wandern ein
+  Fach weiter und kommen in wachsenden Abständen (1, 2, 4, 8, 16 Tage).
+- **Fokus**: Kapitel, Themen (z. B. „Rückruf“, „Leine“) und Schwierigkeit frei kombinieren.
+- **Wochenziel** statt Tages-Serie, z. B. 4 von 7 Tagen. Ein Tag zählt ab 5 Fragen oder einem Spiel.
+- **8 Minispiele** (je etwa eine Minute), auf Wunsch als Pause nach einer Lernrunde angeboten.
+- **Bibliothek**: installierte Pakete, Updates, eigene Quellen, Import einer Paketdatei.
+
+## Warum so? Die Gestaltungsentscheidungen
+
+| Entscheidung | Warum |
+|---|---|
+| Kurze Runden, sofortiges Feedback | Aufmerksamkeit ist eine knappe Ressource – besonders mit ADHS. Kleine, abgeschlossene Einheiten sind leichter anzufangen und zu beenden. |
+| Abrufen statt Lesen | Sich aktiv zu erinnern (*Retrieval Practice*) festigt Wissen nachweislich besser als erneutes Lesen. Darum Quiz statt Lehrtext, mit Erklärung danach. |
+| Karteikasten mit wachsenden Abständen | *Verteiltes Lernen* (Spacing) gehört zu den am besten belegten Lerntechniken. |
+| „Weiß ich nicht“-Knopf | Ehrlich statt geraten: Die Frage kommt dann gezielt wieder, statt zufällig als „gewusst“ zu gelten. |
+| Bernstein statt Rot bei Fehlern | Fehler gehören zum Lernen. Ein Alarm-Rot fühlt sich nach Versagen an; das hält eher vom Weitermachen ab. |
+| Wochenziel statt Serie | Serien („Streaks“) erzeugen Druck – reißt die Serie, fühlt sich alles verloren an. Ein Wochenziel verzeiht einen schlechten Tag. |
+| Keine Punkte, Level oder Abzeichen | Bewusst weggelassen: Motivation kommt aus sichtbarem Fortschritt und Abwechslung, nicht aus Sammelzwang. |
+| Freiwillige Zwischenspiele | Abwechslung hilft, dranzubleiben. Das Angebot ist immer mit einem Tipp abzulehnen und lässt sich ganz abschalten. |
+| Vibration aus, „Bewegungen reduzieren“ möglich | Was den einen motiviert, lenkt die andere ab. Beides ist einstellbar; die Android-Einstellung „Animationen entfernen“ wird beachtet. |
+
+## Die Minispiele
+
+| Spiel | Inhalt | Ablauf | Zeitdruck |
+|---|---|---|---|
+| ⚡ Blitzrunde | Wahr/Falsch | 10 Aussagen in 60 Sekunden; Raten lohnt sich nicht, es zählt, was stimmt | ja |
+| 🧠 Memory | Begriff ↔ Bedeutung | 6 Paare; Kartenrückseite verrät „Begriff“ oder „Bedeutung“ | nein |
+| 🔢 Reihenfolge | Abläufe | Schritte der Reihe nach antippen (geht auch einhändig und mit Screenreader) | nein |
+| 🐕 Hund verstehen | Alltagssituationen | Situation lesen, Deutung wählen, Erklärung lesen | nein |
+| 📦 Fließband | Sortieren | Karte fährt übers Band – vorher in den richtigen Korb tippen | ja |
+| 🧱 Klötzchen-Regen | Sortieren | Fallende Klötzchen in die richtige Spalte lenken; falsche bleiben liegen | ja |
+| 🧺 Sortierkörbe | Sortieren | Die ruhige Variante: ohne Zeit, mit Begründung nach jeder Karte | nein |
+| 🎱 Snooker-Quiz | Wahr/Falsch | Aussage lesen, dann mit der Weißen die gelbe Kugel („stimmt“) oder die blaue („stimmt nicht“) einlochen; 3 Stöße pro Aussage | nein |
+
+**Zum Klötzchen-Regen:** Gewünscht war etwas „wie Tetris“. Das Spiel ist bewusst eine eigene Idee im Genre
+„fallende Blöcke“ – ohne Tetris-Formen, ohne Drehen, ohne Reihen auflösen. Zwei Gründe: Tetris ist als Marke geschützt, und ein
+US-Gericht hat 2012 einen Klon mit gleichem Aussehen als Urheberrechtsverletzung eingestuft (*Tetris Holding v. Xio*).
+Außerdem haben Tetris-Steine mit Hundewissen nichts zu tun. Hier ist das Sortieren nach Wissen die eigentliche Aufgabe.
+
+**Zum Snooker-Quiz:** Snooker als Sportart ist frei, geschützt wären nur konkrete Spiele mit ihrer Grafik und ihren
+Figuren. Das Quiz übernimmt deshalb nur, was zum Sport gehört (Tisch mit sechs Taschen, Baulk-Linie, „D“) und ist
+sonst eigenständig: nur drei Kugeln, keine Snooker-Regeln, Zielen per Zurückziehen mit Hilfslinie. Warum überhaupt ein
+Geschicklichkeitsspiel? Es trennt Wissen und Geschick: Die Entscheidung („stimmt“ oder „stimmt nicht“) fällt im Kopf,
+der Stoß ist die kleine Belohnung danach. Mit TalkBack lässt sich die Antwort auch ohne Stoß direkt geben.
+
+### Ein neues Minispiel einbauen
+
+Die Spiele sind Module. Ein neues Spiel braucht drei Schritte:
+
+1. Im Paket `app/src/main/java/.../games/<name>/` ein `object` anlegen, das `MiniGame` implementiert
+   (`id`, `title`, `emoji`, `tagline`, `howTo`, `kind`, `minItems`, `calm` und die Composable `Play`).
+2. Für die Inhalte eine der vorhandenen Arten nutzen (`truefalse`, `pairs`, `categorize`, `sequences`, `scenarios`) –
+   dann funktioniert das Spiel sofort mit allen Paketen.
+3. Das Objekt in `MiniGames.all` eintragen (`games/MiniGame.kt`).
+
+Laden der Inhalte, Einführung, Ergebnis, Bestwerte und Wochenziel übernimmt die App. Die Spielregeln am besten als
+eigene Klasse ohne UI schreiben (wie `MemoryBoard` oder `BlocksState`), dann lassen sie sich einfach testen
+(`GameLogicTest`).
+
+## Inhalte
+
+Mitgeliefert (offline ab dem ersten Start): **Hundeerziehung – Grundwissen** mit neun Kapiteln: So lernen Hunde ·
+Belohnung, Timing & Marker · Signale & Grundgehorsam · Leine & Spaziergang · Welpen & Junghunde · Körpersprache &
+Kommunikation · Stress, Angst & Wohlbefinden · Alltag & Zusammenleben · Problemverhalten verstehen.
+
+Online in der Bibliothek: **Mythen & Faktencheck** – auch als Beispiel dafür, wie Updates und neue Pakete ankommen.
+
+**So sind die Fragen entstanden – und wo die Grenzen liegen:** Die Inhalte wurden KI-gestützt nach einer festen
+Vorgabe erstellt ([`content/SPEC.md`](content/SPEC.md)): belohnungsbasiertes Training nach aktuellem Wissensstand,
+keine Dominanz-Mythen, ehrliche Hinweise, wo die Forschung uneinig ist. Jede Frage wurde danach von einem zweiten,
+kritisch prüfenden Durchgang gegengelesen, bei Korrekturen ein drittes Mal. Zusätzlich gab es einen Abgleich auf
+Dopplungen und Widersprüche und eine Prüfung der angegebenen Quellen. **Eine Prüfung durch eine zertifizierte
+Hundetrainerin oder einen Hundetrainer steht noch aus.** Wer einen Fehler findet: bitte ein Issue mit Frage-ID anlegen.
+
+Die App ersetzt keinen tierärztlichen Rat und keine Verhaltensberatung.
+
+Eigene Pakete und Themen: siehe [`content/README.md`](content/README.md).
+
+## Selbst bauen
+
+Voraussetzungen: JDK 17 oder neuer (empfohlen 21) und das Android-SDK (Plattform 37.2 lädt Gradle bei Bedarf selbst).
+
+```bash
+./gradlew :app:assembleDebug                      # APK unter app/build/outputs/apk/debug/
+./gradlew :core:test :app:testDebugUnitTest       # alle Tests
+./gradlew :app:recordRoborazziDebug               # Screenshots nach app/screenshots/
+python3 tools/build_index.py                      # nach Änderungen an Paketen: Index aktualisieren
+```
+
+Aufbau:
+
+- `core/` – reine Kotlin-Logik ohne Android: Paketformat und -prüfung, Karteikasten, Rundenzusammenstellung,
+  Wochenziel, Fokus. Schnell testbar auf der JVM.
+- `app/` – Android-App: Jetpack Compose (Material 3), Room-Datenbank, Download und Import, Minispiele.
+- `content/` – die Fragenpakete und `index.json`.
+
+Die GitHub Action baut bei jedem Push, führt alle Tests aus und legt die APK als Artefakt ab. Für ein Tag `v*`
+(z. B. `v1.0.0`) erstellt sie zusätzlich ein Release mit der APK.
+
+## Signieren – und warum der Schlüssel im Repo liegt
+
+Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert ist wie die installierte App.
+Zurzeit signiert der Build mit einem **öffentlichen Schlüssel** aus `keystore/debug.keystore`.
+
+- **Pro:** Einfach. Jede Build-Umgebung (CI, eigener Rechner) erzeugt APKs, die sich gegenseitig aktualisieren können.
+  Es gibt kein Geheimnis, das verloren gehen kann.
+- **Contra:** Da der Schlüssel öffentlich ist, könnte jemand eine manipulierte APK bauen, die sich als Update ausgibt.
+  Darum: APKs nur von der Release-Seite dieses Repositorys installieren. Die App speichert nur Lernfortschritt, der
+  mögliche Schaden ist also klein.
+
+Wechsel auf einen **privaten Schlüssel**: Keystore erzeugen und in den Repository-Secrets hinterlegen:
+`PFOTEN_KEYSTORE_B64` (Keystore als Base64), `PFOTEN_KEYSTORE_PASSWORD`, `PFOTEN_KEY_ALIAS`, `PFOTEN_KEY_PASSWORD`.
+Die Action nutzt ihn dann automatisch. Achtung: Ein Schlüsselwechsel erfordert einmal Deinstallieren und
+Neuinstallieren – dabei geht der Lernfortschritt verloren. Also am besten früh entscheiden.
+
+## Lizenz
+
+Zwei Lizenzen, weil Code und Texte unterschiedliche Bedürfnisse haben:
+
+| Was | Lizenz | Datei |
+|---|---|---|
+| Quellcode (App, `core/`, `tools/`, Build-Dateien) | **MIT** | [`LICENSE`](LICENSE) |
+| Fragen, Erklärungen und Spielinhalte (`content/`) | **CC BY-SA 4.0** | [`content/LICENSE`](content/LICENSE) |
+
+**Warum nicht alles unter Creative Commons?** Creative Commons rät selbst davon ab, CC-Lizenzen für Software zu
+verwenden: Sie regeln weder die Weitergabe des Quellcodes noch Patente und passen schlecht zu den üblichen
+Software-Lizenzen. MIT ist kurz, verbreitet und mit allem kompatibel, was die App nutzt (AndroidX, Kotlin und
+kotlinx stehen unter der Apache-Lizenz 2.0).
+
+**Was CC BY-SA 4.0 für die Inhalte bedeutet:** Alle dürfen die Fragen kopieren, verändern und weitergeben, auch
+kommerziell (zum Beispiel eine Hundeschule für ihre Kurse). Bedingungen: den Ursprung nennen und Bearbeitungen
+wieder unter derselben Lizenz freigeben. So bleiben Verbesserungen für alle nutzbar. Vorschlag für die Nennung:
+*„Pfotenwissen-Inhalte, github.com/MichaelStetefeldt/pfotenwissen, CC BY-SA 4.0“*.
+
+- **Pro:** Wissen bleibt frei, niemand kann eine verbesserte Fassung exklusiv machen.
+- **Contra:** Wer die Fragen in eigenes, nicht frei lizenziertes Material einbauen will, darf das mit Bearbeitungen
+  nicht. Dafür bräuchte es CC BY (ohne „SA“). Für künftige Versionen lässt sich das noch ändern, solange es nur einen
+  Rechteinhaber gibt; bereits veröffentlichte Fassungen bleiben unter CC BY-SA.
+
+**Eine ehrliche Einschränkung:** Die Inhalte sind KI-gestützt entstanden. Nach deutschem Recht schützt das
+Urheberrecht nur „persönliche geistige Schöpfungen“ eines Menschen (§ 2 Abs. 2 UrhG). Rein maschinell erzeugte Texte
+sind deshalb nach herrschender Meinung gar nicht geschützt. Dann läuft die Lizenz für diese Teile ins Leere – sie
+schadet aber nicht: Sie gilt überall dort, wo doch Rechte bestehen (menschliche Auswahl und Überarbeitung, ggf. das
+Datenbankrecht nach § 87a UrhG, das CC 4.0 ausdrücklich mit abdeckt), und sie zeigt klar, wie die Inhalte genutzt
+werden sollen. Das ist eine Einordnung, keine Rechtsberatung.

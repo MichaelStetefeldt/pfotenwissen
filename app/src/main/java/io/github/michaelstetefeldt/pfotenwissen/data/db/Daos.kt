@@ -1,0 +1,176 @@
+package io.github.michaelstetefeldt.pfotenwissen.data.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ContentDao {
+    @Query("SELECT * FROM topics ORDER BY title")
+    fun observeTopics(): Flow<List<TopicEntity>>
+
+    @Query("SELECT * FROM topics ORDER BY title")
+    suspend fun topics(): List<TopicEntity>
+
+    @Upsert
+    suspend fun upsertTopic(topic: TopicEntity)
+
+    @Query("DELETE FROM topics WHERE id = :id")
+    suspend fun deleteTopic(id: String)
+
+    @Query("SELECT * FROM packs ORDER BY title")
+    fun observePacks(): Flow<List<PackEntity>>
+
+    @Query("SELECT * FROM packs")
+    suspend fun packs(): List<PackEntity>
+
+    @Query("SELECT * FROM packs WHERE id = :id")
+    suspend fun pack(id: String): PackEntity?
+
+    @Upsert
+    suspend fun upsertPack(pack: PackEntity)
+
+    @Query("DELETE FROM packs WHERE id = :id")
+    suspend fun deletePack(id: String)
+
+    @Query("SELECT COUNT(*) FROM packs WHERE topicId = :topicId")
+    suspend fun packCount(topicId: String): Int
+
+    @Upsert
+    suspend fun upsertCategories(categories: List<CategoryEntity>)
+
+    @Query("SELECT * FROM categories WHERE topicId = :topicId ORDER BY sortOrder, title")
+    fun observeCategories(topicId: String): Flow<List<CategoryEntity>>
+
+    @Query("SELECT * FROM categories WHERE topicId = :topicId ORDER BY sortOrder, title")
+    suspend fun categories(topicId: String): List<CategoryEntity>
+
+    @Query("DELETE FROM categories WHERE topicId = :topicId")
+    suspend fun deleteCategories(topicId: String)
+
+    @Query(
+        "DELETE FROM categories WHERE topicId = :topicId AND id NOT IN " +
+            "(SELECT categoryId FROM questions WHERE topicId = :topicId UNION SELECT categoryId FROM game_items WHERE topicId = :topicId)",
+    )
+    suspend fun deleteUnusedCategories(topicId: String)
+
+    @Upsert
+    suspend fun upsertTags(tags: List<TagEntity>)
+
+    @Query("SELECT * FROM tags")
+    fun observeTags(): Flow<List<TagEntity>>
+
+    @Query("SELECT * FROM tags")
+    suspend fun tags(): List<TagEntity>
+
+    @Query("SELECT * FROM sources ORDER BY builtIn DESC, name")
+    fun observeSources(): Flow<List<SourceEntity>>
+
+    @Query("SELECT * FROM sources")
+    suspend fun sources(): List<SourceEntity>
+
+    @Query("SELECT * FROM sources WHERE url = :url")
+    suspend fun source(url: String): SourceEntity?
+
+    @Upsert
+    suspend fun upsertSource(source: SourceEntity)
+
+    @Query("DELETE FROM sources WHERE url = :url AND builtIn = 0")
+    suspend fun deleteSource(url: String)
+}
+
+@Dao
+interface QuestionDao {
+    @Query("SELECT * FROM questions WHERE topicId = :topicId")
+    suspend fun forTopic(topicId: String): List<QuestionEntity>
+
+    @Query("SELECT * FROM questions WHERE id IN (:ids)")
+    suspend fun byIds(ids: List<String>): List<QuestionEntity>
+
+    @Query("SELECT id, categoryId, difficulty FROM questions WHERE topicId = :topicId")
+    fun observeMeta(topicId: String): Flow<List<QuestionMeta>>
+
+    @Query("SELECT COUNT(*) FROM questions")
+    suspend fun count(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(questions: List<QuestionEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTags(tags: List<QuestionTagEntity>)
+
+    @Query("DELETE FROM question_tags WHERE questionId IN (SELECT id FROM questions WHERE packId = :packId)")
+    suspend fun deleteTagsForPack(packId: String)
+
+    @Query("DELETE FROM questions WHERE packId = :packId")
+    suspend fun deleteForPack(packId: String)
+
+    @Query("SELECT qt.questionId, qt.tagId FROM question_tags qt JOIN questions q ON q.id = qt.questionId WHERE q.topicId = :topicId")
+    fun observeQuestionTags(topicId: String): Flow<List<QuestionTagEntity>>
+}
+
+@Dao
+interface ProgressDao {
+    @Query("SELECT p.* FROM progress p JOIN questions q ON q.id = p.questionId WHERE q.topicId = :topicId")
+    suspend fun forTopic(topicId: String): List<ProgressEntity>
+
+    @Query("SELECT p.* FROM progress p JOIN questions q ON q.id = p.questionId WHERE q.topicId = :topicId")
+    fun observeForTopic(topicId: String): Flow<List<ProgressEntity>>
+
+    @Query("SELECT * FROM progress WHERE questionId = :questionId")
+    suspend fun get(questionId: String): ProgressEntity?
+
+    @Upsert
+    suspend fun upsert(progress: ProgressEntity)
+
+    @Query("DELETE FROM progress")
+    suspend fun clear()
+}
+
+@Dao
+interface ActivityDao {
+    @Query("SELECT * FROM activity_days WHERE epochDay >= :fromDay ORDER BY epochDay")
+    fun observeSince(fromDay: Long): Flow<List<ActivityDayEntity>>
+
+    @Query("SELECT * FROM activity_days ORDER BY epochDay")
+    fun observeAll(): Flow<List<ActivityDayEntity>>
+
+    @Query("SELECT * FROM activity_days WHERE epochDay = :day")
+    suspend fun get(day: Long): ActivityDayEntity?
+
+    @Upsert
+    suspend fun upsert(day: ActivityDayEntity)
+
+    @Query("DELETE FROM activity_days")
+    suspend fun clear()
+}
+
+@Dao
+interface GameDao {
+    @Query("SELECT * FROM game_items WHERE topicId = :topicId AND kind = :kind")
+    suspend fun items(topicId: String, kind: String): List<GameItemEntity>
+
+    @Query("SELECT kind, COUNT(*) AS count FROM game_items WHERE topicId = :topicId GROUP BY kind")
+    fun observeCounts(topicId: String): Flow<List<KindCount>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(items: List<GameItemEntity>)
+
+    @Query("DELETE FROM game_items WHERE packId = :packId")
+    suspend fun deleteForPack(packId: String)
+
+    @Insert
+    suspend fun insertResult(result: GameResultEntity)
+
+    @Query("SELECT gameId, MAX(score) AS best, COUNT(*) AS plays FROM game_results GROUP BY gameId")
+    fun observeBests(): Flow<List<GameBest>>
+
+    @Query("SELECT MAX(score) FROM game_results WHERE gameId = :gameId")
+    suspend fun best(gameId: String): Int?
+
+    @Query("DELETE FROM game_results")
+    suspend fun clearResults()
+}

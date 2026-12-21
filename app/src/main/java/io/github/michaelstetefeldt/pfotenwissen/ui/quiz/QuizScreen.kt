@@ -1,0 +1,392 @@
+package io.github.michaelstetefeldt.pfotenwissen.ui.quiz
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.semantics.heading
+import androidx.compose.runtime.remember
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
+import io.github.michaelstetefeldt.pfotenwissen.games.MiniGame
+import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModel
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.EmptyState
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
+import io.github.michaelstetefeldt.pfotenwissen.ui.difficultyLabel
+import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalFeedbackColors
+
+@Composable
+fun QuizRoute(mode: String, categoryId: String?, onClose: () -> Unit, onPlayGame: (String) -> Unit, onFocus: () -> Unit) {
+    val quizMode = QuizMode.fromKey(mode)
+    val vm = appViewModel(key = "quiz-$mode-$categoryId") { QuizViewModel(it, quizMode, categoryId) }
+    val state by vm.state.collectAsStateWithLifecycle()
+    QuizScreen(
+        state = state,
+        onSelect = vm::select,
+        onCheck = vm::check,
+        onDontKnow = vm::dontKnow,
+        onNext = vm::next,
+        onAgain = vm::load,
+        onClose = onClose,
+        onPlayGame = onPlayGame,
+        onFocus = onFocus,
+    )
+}
+
+@Composable
+fun QuizScreen(
+    state: QuizUiState,
+    onSelect: (Int) -> Unit,
+    onCheck: () -> Unit,
+    onDontKnow: () -> Unit,
+    onNext: () -> Unit,
+    onAgain: () -> Unit,
+    onClose: () -> Unit,
+    onPlayGame: (String) -> Unit,
+    onFocus: () -> Unit,
+) {
+    Scaffold(topBar = { AppTopBar(state.title, onBack = onClose) }) { padding ->
+        val modifier = Modifier.padding(padding)
+        val question = state.current
+        when {
+            state.loading -> LoadingBox(modifier)
+            state.emptyMessage != null -> EmptyState(
+                emoji = "🐾",
+                title = "Keine Fragen",
+                text = state.emptyMessage,
+                modifier = modifier,
+                action = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = onFocus) { Text("Fokus ändern") }
+                        Button(onClick = onClose) { Text("Zurück") }
+                    }
+                },
+            )
+            state.finished -> RoundSummary(state, onAgain, onClose, onPlayGame, modifier)
+            question != null -> QuestionView(state, question, onSelect, onCheck, onDontKnow, onNext, modifier)
+        }
+    }
+}
+
+@Composable
+private fun QuestionView(
+    state: QuizUiState,
+    q: QuizQuestion,
+    onSelect: (Int) -> Unit,
+    onCheck: () -> Unit,
+    onDontKnow: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier,
+) {
+    val scroll = rememberScrollState()
+    LaunchedEffect(state.index) { scroll.scrollTo(0) }
+    val answered = state.answered
+    val feedback = LocalFeedbackColors.current
+    // After answering, scroll the explanation into view: it is the point of the learning mode.
+    val explanation = remember { BringIntoViewRequester() }
+    LaunchedEffect(state.index, answered != null) {
+        if (answered != null) explanation.bringIntoView()
+    }
+
+    Column(modifier.fillMaxSize()) {
+        Column(
+            Modifier.weight(1f).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Frage ${state.index + 1} von ${state.questions.size}",
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(difficultyLabel(q.difficulty), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            LinearProgressIndicator(
+                progress = { (state.index + if (answered != null) 1 else 0).toFloat() / state.questions.size },
+                modifier = Modifier.fillMaxWidth(),
+                drawStopIndicator = {},
+            )
+            AssistChip(onClick = {}, enabled = false, label = { Text(q.categoryTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) })
+            Text(q.text, style = MaterialTheme.typography.titleLarge)
+            if (q.isMulti) {
+                Text(
+                    "Wähle ${q.correct.size} Antworten und tippe dann auf „Prüfen“.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
+            q.options.forEachIndexed { i, option ->
+                OptionCard(
+                    text = option,
+                    selected = i in state.selected,
+                    isCorrect = i in q.correct,
+                    revealed = answered != null,
+                    multi = q.isMulti,
+                    onClick = { onSelect(i) },
+                )
+            }
+
+            if (answered != null) {
+                Column(
+                    Modifier.bringIntoViewRequester(explanation),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (answered.correct) feedback.goodContainer else feedback.almostContainer,
+                            contentColor = if (answered.correct) feedback.onGoodContainer else feedback.onAlmostContainer,
+                        ),
+                        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                when {
+                                    answered.correct -> "✓ Richtig!"
+                                    answered.gaveUp -> "Kein Problem – so ist es:"
+                                    else -> "Fast! So ist es richtig:"
+                                },
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(q.explanation, style = MaterialTheme.typography.bodyLarge)
+                            q.nuance?.takeIf { it.isNotBlank() }?.let {
+                                Text("Gut zu wissen: $it", style = MaterialTheme.typography.bodyMedium)
+                            }
+                            q.source?.takeIf { it.isNotBlank() }?.let {
+                                Text("Quelle: $it", style = MaterialTheme.typography.labelMedium, fontStyle = FontStyle.Italic)
+                            }
+                        }
+                    }
+                    if (!answered.correct) {
+                        Text(
+                            "Diese Frage kommt ins Fehlertraining und taucht bald wieder auf.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+
+        // The next step stays on screen: nobody has to hunt for the button below the fold.
+        if (scroll.canScrollForward) HorizontalDivider()
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (answered == null) {
+                TextButton(onClick = onDontKnow, modifier = Modifier.heightIn(min = 48.dp)) { Text("Weiß ich nicht") }
+                Spacer(Modifier.weight(1f))
+                if (q.isMulti) {
+                    Button(onClick = onCheck, enabled = state.selected.isNotEmpty(), modifier = Modifier.heightIn(min = 52.dp)) {
+                        Text("Prüfen")
+                    }
+                }
+            } else {
+                Button(onClick = onNext, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                    Text(if (state.isLastQuestion) "Zur Auswertung" else "Weiter")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OptionCard(
+    text: String,
+    selected: Boolean,
+    isCorrect: Boolean,
+    revealed: Boolean,
+    multi: Boolean,
+    onClick: () -> Unit,
+) {
+    val feedback = LocalFeedbackColors.current
+    val scheme = MaterialTheme.colorScheme
+    val (container, content, border) = when {
+        revealed && isCorrect -> Triple(feedback.goodContainer, feedback.onGoodContainer, feedback.good)
+        revealed && selected -> Triple(feedback.almostContainer, feedback.onAlmostContainer, feedback.almost)
+        revealed -> Triple(scheme.surface, scheme.onSurfaceVariant, scheme.outlineVariant)
+        selected -> Triple(scheme.primaryContainer, scheme.onPrimaryContainer, scheme.primary)
+        else -> Triple(scheme.surfaceContainerLow, scheme.onSurface, scheme.outlineVariant)
+    }
+    val marker = when {
+        revealed && isCorrect -> "✓"
+        revealed && selected -> "↻"
+        multi -> if (selected) "☑" else "☐"
+        else -> null
+    }
+    OutlinedCard(
+        onClick = onClick,
+        enabled = !revealed,
+        colors = CardDefaults.outlinedCardColors(
+            containerColor = container,
+            contentColor = content,
+            disabledContainerColor = container,
+            disabledContentColor = content,
+        ),
+        border = BorderStroke(if (selected || (revealed && isCorrect)) 2.dp else 1.dp, border),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .semantics {
+                role = if (multi) Role.Checkbox else Role.RadioButton
+                this.selected = selected
+                if (revealed) stateDescription = if (isCorrect) "richtige Antwort" else if (selected) "deine Antwort, nicht richtig" else ""
+            },
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (marker != null) {
+                // Fixed width so the answer texts line up whatever the marker glyph is.
+                Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+                    Text(marker, style = MaterialTheme.typography.titleMedium)
+                }
+                Spacer(Modifier.width(12.dp))
+            }
+            Text(text, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun RoundSummary(
+    state: QuizUiState,
+    onAgain: () -> Unit,
+    onClose: () -> Unit,
+    onPlayGame: (String) -> Unit,
+    modifier: Modifier,
+) {
+    val feedback = LocalFeedbackColors.current
+    var interludeDismissed by rememberSaveable { mutableStateOf(false) }
+    val total = state.results.size
+    val correct = state.correctCount
+    val (emoji, cheer) = when {
+        total > 0 && correct == total -> "🏆" to "Alles richtig – stark!"
+        total > 0 && correct * 10 >= total * 6 -> "💪" to "Gut gemacht!"
+        else -> "🌱" to "Jede Runde bringt dich weiter."
+    }
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(emoji, style = MaterialTheme.typography.displaySmall)
+        Text("$correct von $total richtig", style = MaterialTheme.typography.headlineMedium)
+        Text(cheer, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        if (correct < total) {
+            Text(
+                "Was nicht geklappt hat, kommt ins Fehlertraining: heute noch einmal, danach in wachsenden Abständen. " +
+                    "So bleibt es langfristig hängen.",
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        val game = state.interlude
+        if (game != null && !interludeDismissed) {
+            InterludeOffer(game, onPlay = { onPlayGame(game.id) }, onDismiss = { interludeDismissed = true })
+        }
+
+        Button(onClick = onAgain, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text("Noch eine Runde") }
+        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Fertig") }
+
+        Text(
+            "Deine Antworten",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).semantics { heading() },
+        )
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                state.questions.forEachIndexed { i, q ->
+                    val ok = state.results.getOrNull(i) == true
+                    Row(verticalAlignment = Alignment.Top) {
+                        Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                if (ok) "✓" else "↻",
+                                color = if (ok) feedback.good else feedback.almost,
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text(q.text, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The optional break: always skippable, never forced. */
+@Composable
+private fun InterludeOffer(game: MiniGame, onPlay: () -> Unit, onDismiss: () -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Kleine Pause gefällig?", style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(game.emoji, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(end = 12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(game.title, style = MaterialTheme.typography.titleMedium)
+                    Text(game.tagline, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = onDismiss) { Text("Nein danke") }
+                Spacer(Modifier.weight(1f))
+                Button(onClick = onPlay, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)) {
+                    Text("Spielen")
+                }
+            }
+        }
+    }
+}
+

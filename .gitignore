@@ -1,0 +1,25 @@
+# Gradle / Android Studio
+.gradle/
+build/
+*/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing: only the public debug key belongs in the repo, never a real release key
+*.jks
+*.keystore
+!keystore/debug.keystore
+keystore.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python tooling
+__pycache__/
+*.pyc

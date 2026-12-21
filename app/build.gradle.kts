@@ -1,0 +1,187 @@
+import groovy.json.JsonSlurper
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    // AGP 9 compiles Kotlin itself ("built-in Kotlin"); the Kotlin version comes from the root build script.
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+    alias(libs.plugins.roborazzi)
+}
+
+val contentDir: Directory = rootProject.layout.projectDirectory.dir("content")
+
+/** Packs marked `"bundled": true` in content/index.json are shipped inside the APK (offline from the first start). */
+val bundledPackFiles: List<String> = run {
+    val index = contentDir.file("index.json").asFile
+    if (!index.exists()) {
+        emptyList()
+    } else {
+        @Suppress("UNCHECKED_CAST")
+        val packs = (JsonSlurper().parse(index) as Map<String, Any?>)["packs"] as List<Map<String, Any?>>
+        packs.filter { it["bundled"] == true }.map { it["file"] as String }
+    }
+}
+
+abstract class BundleContentTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val packFiles: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copyPacks() {
+        val target = outputDir.get().asFile.resolve("content/packs")
+        target.deleteRecursively()
+        target.mkdirs()
+        packFiles.files.forEach { it.copyTo(target.resolve(it.name), overwrite = true) }
+    }
+}
+
+val bundleContent = tasks.register<BundleContentTask>("bundleContent") {
+    packFiles.from(bundledPackFiles.map { contentDir.file(it) })
+}
+
+android {
+    namespace = "io.github.michaelstetefeldt.pfotenwissen"
+    // Compose 1.13 needs Android 17 QPR (API level 37.1 or newer) to compile against.
+    compileSdk = 37
+    compileSdkMinor = 2
+
+    defaultConfig {
+        applicationId = "io.github.michaelstetefeldt.pfotenwissen"
+        minSdk = 26
+        targetSdk = 36
+        // CI passes -PversionCode (run number) and -PversionName (from the git tag); local builds use the defaults.
+        versionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 1
+        versionName = providers.gradleProperty("versionName").orNull ?: "1.0.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField(
+            "String",
+            "CONTENT_INDEX_URL",
+            "\"https://raw.githubusercontent.com/MichaelStetefeldt/pfotenwissen/main/content/index.json\"",
+        )
+        buildConfigField("String", "PROJECT_URL", "\"https://github.com/MichaelStetefeldt/pfotenwissen\"")
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            // Shared, non-secret debug key so that debug builds from every machine can update each other.
+            storeFile = rootProject.file("keystore/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+        create("release") {
+            // The real release key never lives in the repository: CI passes it in via secrets.
+            val storePath = providers.environmentVariable("PFOTEN_KEYSTORE").orNull
+            if (!storePath.isNullOrBlank()) {
+                storeFile = file(storePath)
+                storePassword = providers.environmentVariable("PFOTEN_KEYSTORE_PASSWORD").orNull
+                keyAlias = providers.environmentVariable("PFOTEN_KEY_ALIAS").getOrElse("pfotenwissen")
+                keyPassword = providers.environmentVariable("PFOTEN_KEY_PASSWORD").orNull
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            val release = signingConfigs.getByName("release")
+            signingConfig = if (release.storeFile != null) release else signingConfigs.getByName("debug")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all { test ->
+                test.systemProperty("robolectric.graphicsMode", "NATIVE")
+                test.maxHeapSize = "3g"
+                // Optional mirror for the Android framework jars Robolectric downloads (e.g. behind a rate limit).
+                System.getenv("ROBOLECTRIC_REPO_URL")?.let { test.systemProperty("robolectric.dependency.repo.url", it) }
+            }
+        }
+    }
+
+    packaging {
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        checkDependencies = false
+        // Dependency/SDK version reminders are not errors for this project.
+        disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(bundleContent, BundleContentTask::outputDir)
+    }
+}
+
+dependencies {
+    implementation(project(":core"))
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.graphics)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons.extended)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.kotlinx.coroutines.android)
+
+    debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.test.manifest)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.roborazzi.junit.rule)
+    testImplementation(libs.androidx.room.testing)
+}
