@@ -72,6 +72,7 @@ class LibraryViewModel(private val c: AppContainer) : ViewModel() {
     fun checkForUpdates() = launchAction("check") {
         val result = c.content.checkForUpdates()
         when {
+            result.noSourceEnabled -> "Keine Quelle eingeschaltet – unter „Quellen“ eine aktivieren."
             result.errors.isNotEmpty() && result.offers.isEmpty() -> "Keine Quelle erreichbar. Bist du online?"
             result.actionable.isEmpty() -> "Alles aktuell ✓"
             else -> null

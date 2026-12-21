@@ -60,9 +60,16 @@ class DataLayerTest {
 
     private class FakeWeb(val pages: MutableMap<String, ByteArray> = mutableMapOf()) : ContentFetcher {
         val requests = mutableListOf<String>()
+
+        /** Runs while a request is "on the wire" - lets a test act like a user tapping meanwhile. */
+        var duringFetch: suspend (String) -> Unit = {}
+
         override suspend fun fetch(url: String, maxBytes: Int): ByteArray {
             requests += url
-            return pages[url] ?: throw ContentFetchException("Nicht gefunden (404).")
+            duringFetch(url)
+            val page = pages[url] ?: throw ContentFetchException("Nicht gefunden (404).")
+            if (page.size > maxBytes) throw ContentFetchException("Datei zu groß.")
+            return page
         }
     }
 
@@ -121,23 +128,37 @@ class DataLayerTest {
 
     private fun bytes(p: ContentPack) = ContentJson.encodePack(p).encodeToByteArray()
 
-    private fun repo(bundled: Map<String, ByteArray> = mapOf("basis.json" to bytes(pack("basis")))) = ContentRepository(
+    private fun repo(
+        bundled: Map<String, ByteArray> = mapOf("basis.json" to bytes(pack("basis"))),
+        key: String = "basis:1",
+    ) = ContentRepository(
         db = db,
         settings = settings,
         fetcher = web,
         bundled = FakeBundled(bundled),
         defaultIndexUrl = indexUrl,
-        appVersionCode = 1,
+        bundledContentKey = key,
         clock = clock,
     )
 
-    private fun publish(vararg packs: ContentPack, tamper: Boolean = false) {
+    private fun publish(vararg packs: ContentPack, tamper: Boolean = false) = publishTo(indexUrl, *packs, tamper = tamper)
+
+    private fun publishTo(
+        index: String,
+        vararg packs: ContentPack,
+        tamper: Boolean = false,
+        entry: (IndexEntry) -> IndexEntry = { it },
+    ) {
+        val base = index.substringBeforeLast('/')
         val entries = packs.map { p ->
             val b = bytes(p)
-            web.pages["https://example.org/content/packs/${p.id}.json"] = if (tamper) b + " ".encodeToByteArray() else b
-            IndexEntry(p.id, p.topic.id, p.title, version = p.version, file = "packs/${p.id}.json", sha256 = sha256Hex(b), size = b.size.toLong(), questions = p.questions.size)
+            // Tampering keeps the size, so only the checksum can notice it.
+            web.pages["$base/packs/${p.id}.json"] = if (tamper) b.copyOf().also { it[it.size / 2] = '#'.code.toByte() } else b
+            entry(
+                IndexEntry(p.id, p.topic.id, p.title, version = p.version, file = "packs/${p.id}.json", sha256 = sha256Hex(b), size = b.size.toLong(), questions = p.questions.size),
+            )
         }
-        web.pages[indexUrl] = ContentJson.encodeIndex(ContentIndex(name = "Test-Quelle", packs = entries)).encodeToByteArray()
+        web.pages[index] = ContentJson.encodeIndex(ContentIndex(name = "Quelle ${base.substringAfter("://")}", packs = entries)).encodeToByteArray()
     }
 
     @Test
@@ -257,5 +278,144 @@ class DataLayerTest {
         assertEquals(7, games.best("blitz"))
         val week = quiz.observeWeeks(kotlinx.coroutines.flow.flowOf(4), 1).first().single()
         assertEquals(1, week.activeCount, "a game also makes the day count")
+    }
+
+    @Test
+    fun packsCannotTakeOverIdsOfOtherPacks() = runTest {
+        val content = repo()
+        content.ensureReady()
+        val copy = pack("basis").copy(id = "kopie", title = "Kopie") // same item ids as the bundled pack
+        val result = content.importFile(bytes(copy))
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull()!!.message!!.contains("gehören"), result.exceptionOrNull()!!.message)
+        assertNull(db.contentDao().pack("kopie"))
+        assertEquals(12, db.questionDao().forTopic("hundeerziehung").count { it.packId == "basis" })
+        assertEquals(12, db.questionDao().count())
+    }
+
+    @Test
+    fun installedPacksAreOnlyUpdatedFromTheirOwnSource() = runTest {
+        val content = repo()
+        content.ensureReady()
+        val forkUrl = "https://fork.example.net/index.json"
+        publishTo(forkUrl, pack("basis", version = 5, questions = 3), pack("extra", category = "extra"))
+        assertTrue(content.addSource(forkUrl).isSuccess)
+
+        // Only the fork offers "basis": a bundled pack must not be replaced from there.
+        var offers = content.checkForUpdates().offers.associateBy { it.entry.id }
+        assertNull(offers["basis"], "bundled pack is not offered from another source")
+        assertEquals(PackStatus.NEW, offers.getValue("extra").status)
+
+        // The official source offers a smaller update - that one counts.
+        publish(pack("basis", version = 2, questions = 14))
+        offers = content.checkForUpdates().offers.associateBy { it.entry.id }
+        assertEquals(indexUrl, offers.getValue("basis").sourceUrl)
+        assertEquals(2, offers.getValue("basis").entry.version)
+        assertTrue(content.install(offers.getValue("basis")).isSuccess)
+        assertEquals(14, db.questionDao().count())
+    }
+
+    @Test
+    fun downloadsNeedChecksumAndMatchingSize() = runTest {
+        val content = repo()
+        content.ensureReady()
+        publishTo(indexUrl, pack("ohne", category = "x"), entry = { it.copy(sha256 = null) })
+        val noChecksum = content.checkForUpdates().offers.single()
+        val r1 = content.install(noChecksum)
+        assertTrue(r1.isFailure)
+        assertTrue(r1.exceptionOrNull()!!.message!!.contains("Prüfsumme"))
+
+        publishTo(indexUrl, pack("ohne", category = "x"), entry = { it.copy(size = it.size!! + 10) })
+        val wrongSize = content.checkForUpdates().offers.single()
+        val r2 = content.install(wrongSize)
+        assertTrue(r2.isFailure)
+        assertTrue(r2.exceptionOrNull()!!.message!!.contains("Größe"), r2.exceptionOrNull()!!.message)
+        assertNull(db.contentDao().pack("ohne"))
+    }
+
+    @Test
+    fun changedBundledContentIsImportedAgainEvenWithTheSameVersion() = runTest {
+        repo().ensureReady()
+        assertEquals(12, db.questionDao().count())
+        // Same key (same APK): nothing happens, even if the files were different.
+        repo(bundled = mapOf("basis.json" to bytes(pack("basis", questions = 14)))).ensureReady()
+        assertEquals(12, db.questionDao().count())
+        // New APK with other bundled content but the same pack version (typical for local builds).
+        repo(bundled = mapOf("basis.json" to bytes(pack("basis", questions = 14))), key = "basis:1:neu").ensureReady()
+        assertEquals(14, db.questionDao().count())
+    }
+
+    @Test
+    fun cancelledCheckDoesNotLeaveTheLibraryStuck() = runTest {
+        val content = repo()
+        content.ensureReady()
+        publish(pack("mythen", category = "mythen"))
+        web.duringFetch = { throw kotlinx.coroutines.CancellationException("Bildschirm verlassen") }
+        assertTrue(runCatching { content.checkForUpdates() }.isFailure)
+        assertEquals(io.github.michaelstetefeldt.pfotenwissen.data.repo.UpdateState.Idle, content.updateState.value)
+    }
+
+    @Test
+    fun aRunningCheckDoesNotUndoSourceChanges() = runTest {
+        val content = repo()
+        content.ensureReady()
+        val slowUrl = "https://slow.example.net/index.json"
+        publishTo(slowUrl, pack("extra", category = "extra"))
+        assertTrue(content.addSource(slowUrl).isSuccess)
+        val goneUrl = "https://gone.example.net/index.json"
+        publishTo(goneUrl, pack("noch", category = "noch"))
+        assertTrue(content.addSource(goneUrl).isSuccess)
+
+        // While the official index loads, the user switches one source off and deletes the other.
+        web.duringFetch = { url ->
+            if (url == indexUrl) {
+                content.setSourceEnabled(db.contentDao().source(slowUrl)!!, false)
+                content.removeSource(goneUrl)
+            }
+        }
+        content.checkForUpdates()
+        assertEquals(false, db.contentDao().source(slowUrl)?.enabled, "stays switched off")
+        assertNull(db.contentDao().source(goneUrl), "stays deleted")
+        assertFalse(slowUrl in web.requests.drop(2), "switched-off source is not fetched any more")
+    }
+
+    @Test
+    fun aSinglePackFileIsNotAcceptedAsSource() = runTest {
+        val content = repo()
+        content.ensureReady()
+        val packUrl = "https://example.org/content/packs/mythen.json"
+        web.pages[packUrl] = bytes(pack("mythen", category = "mythen"))
+        val result = content.addSource(packUrl)
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull()!!.message!!.contains("Paketliste"))
+        assertNull(db.contentDao().source(packUrl))
+    }
+
+    @Test
+    fun switchingAllSourcesOffIsReported() = runTest {
+        val content = repo()
+        content.ensureReady()
+        content.setSourceEnabled(db.contentDao().source(indexUrl)!!, false)
+        val done = content.checkForUpdates()
+        assertTrue(done.noSourceEnabled)
+        assertTrue(web.requests.isEmpty())
+    }
+
+    @Test
+    fun movingAPackToAnotherTopicRemovesTheEmptyOldTopic() = runTest {
+        val content = repo()
+        content.ensureReady()
+        val v1 = pack("katzen", category = "spiel").copy(topic = PackTopic("katze", "Katze", icon = "🐈"))
+        assertTrue(content.importFile(bytes(v1)).isSuccess)
+        val v2 = v1.copy(version = 2, topic = PackTopic("katzen", "Katzen", icon = "🐈"))
+        assertTrue(content.importFile(bytes(v2)).isSuccess)
+        assertEquals(listOf("hundeerziehung", "katzen"), db.contentDao().topics().map { it.id }.sorted())
+        assertTrue(db.contentDao().categories("katze").isEmpty())
+    }
+
+    @Test
+    fun sizeLimitsAreReadable() {
+        assertEquals("512 KB", io.github.michaelstetefeldt.pfotenwissen.data.content.formatBytes(512L * 1024))
+        assertEquals("10 MB", io.github.michaelstetefeldt.pfotenwissen.data.content.formatBytes(10L * 1024 * 1024))
     }
 }

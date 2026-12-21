@@ -78,6 +78,13 @@ interface ContentDao {
     @Upsert
     suspend fun upsertSource(source: SourceEntity)
 
+    /** Column-targeted on purpose: does nothing if the source was deleted meanwhile, and keeps `enabled` as it is. */
+    @Query("UPDATE sources SET name = :name, lastChecked = :checked, lastError = :error WHERE url = :url")
+    suspend fun updateSourceCheck(url: String, name: String, checked: Long, error: String?)
+
+    @Query("UPDATE sources SET enabled = :enabled WHERE url = :url")
+    suspend fun setSourceEnabled(url: String, enabled: Boolean)
+
     @Query("DELETE FROM sources WHERE url = :url AND builtIn = 0")
     suspend fun deleteSource(url: String)
 }
@@ -107,6 +114,10 @@ interface QuestionDao {
 
     @Query("DELETE FROM questions WHERE packId = :packId")
     suspend fun deleteForPack(packId: String)
+
+    /** Which of [ids] already belong to another pack (at most [MAX_SQL_ARGS] ids per call). */
+    @Query("SELECT id, packId FROM questions WHERE id IN (:ids) AND packId != :packId")
+    suspend fun ownedByOtherPacks(ids: List<String>, packId: String): List<IdOwner>
 
     @Query("SELECT qt.questionId, qt.tagId FROM question_tags qt JOIN questions q ON q.id = qt.questionId WHERE q.topicId = :topicId")
     fun observeQuestionTags(topicId: String): Flow<List<QuestionTagEntity>>
@@ -162,6 +173,10 @@ interface GameDao {
     @Query("DELETE FROM game_items WHERE packId = :packId")
     suspend fun deleteForPack(packId: String)
 
+    /** Which of [ids] already belong to another pack (at most [MAX_SQL_ARGS] ids per call). */
+    @Query("SELECT id, packId FROM game_items WHERE id IN (:ids) AND packId != :packId")
+    suspend fun ownedByOtherPacks(ids: List<String>, packId: String): List<IdOwner>
+
     @Insert
     suspend fun insertResult(result: GameResultEntity)
 
@@ -174,3 +189,9 @@ interface GameDao {
     @Query("DELETE FROM game_results")
     suspend fun clearResults()
 }
+
+/** Result row: an item id and the pack it belongs to. */
+data class IdOwner(val id: String, val packId: String)
+
+/** SQLite on older Android versions allows at most 999 bound arguments per statement. */
+const val MAX_SQL_ARGS = 900

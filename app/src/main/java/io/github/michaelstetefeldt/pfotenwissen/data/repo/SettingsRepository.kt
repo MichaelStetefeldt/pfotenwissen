@@ -24,7 +24,8 @@ data class AppSettings(
     val lastUpdateCheck: Long = 0,
     val roundsSinceInterlude: Int = 0,
     val lastGameId: String? = null,
-    val bundledCheckedVersion: Int = 0,
+    /** [ContentRepository] key of the bundled content that was last imported. */
+    val bundledCheckedKey: String = "",
 ) {
     fun focusFor(topicId: String?): Focus = topicId?.let { focusByTopic[it] } ?: Focus()
 
@@ -64,7 +65,7 @@ class SettingsRepository(context: Context) {
             lastUpdateCheck = prefs.getLong(K_LAST_CHECK, 0),
             roundsSinceInterlude = prefs.getInt(K_ROUNDS_SINCE, 0),
             lastGameId = prefs.getString(K_LAST_GAME, null),
-            bundledCheckedVersion = prefs.getInt(K_BUNDLED, 0),
+            bundledCheckedKey = prefs.getString(K_BUNDLED, null).orEmpty(),
         )
     }
 
@@ -81,7 +82,8 @@ class SettingsRepository(context: Context) {
             putLong(K_LAST_CHECK, s.lastUpdateCheck)
             putInt(K_ROUNDS_SINCE, s.roundsSinceInterlude)
             putString(K_LAST_GAME, s.lastGameId)
-            putInt(K_BUNDLED, s.bundledCheckedVersion)
+            putString(K_BUNDLED, s.bundledCheckedKey)
+            remove(K_BUNDLED_OLD)
         }
     }
 
@@ -129,6 +131,7 @@ class SettingsRepository(context: Context) {
         const val K_LAST_CHECK = "last_update_check"
         const val K_ROUNDS_SINCE = "rounds_since_interlude"
         const val K_LAST_GAME = "last_game"
-        const val K_BUNDLED = "bundled_checked_version"
+        const val K_BUNDLED = "bundled_checked_key"
+        const val K_BUNDLED_OLD = "bundled_checked_version"
     }
 }

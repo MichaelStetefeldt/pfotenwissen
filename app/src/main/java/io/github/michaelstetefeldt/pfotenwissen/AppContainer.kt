@@ -37,7 +37,7 @@ class AppContainer(
         fetcher = fetcher,
         bundled = bundled,
         defaultIndexUrl = indexUrl,
-        appVersionCode = BuildConfig.VERSION_CODE,
+        bundledContentKey = BuildConfig.BUNDLED_CONTENT_KEY,
         clock = clock,
     )
 

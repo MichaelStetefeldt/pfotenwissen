@@ -1,5 +1,6 @@
 package io.github.michaelstetefeldt.pfotenwissen.data.repo
 
+import io.github.michaelstetefeldt.pfotenwissen.core.content.CONTENT_FORMAT
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackOffer
@@ -30,7 +31,13 @@ import kotlinx.serialization.SerializationException
 sealed interface UpdateState {
     data object Idle : UpdateState
     data object Checking : UpdateState
-    data class Done(val offers: List<PackOffer>, val errors: List<String>, val checkedAt: Long) : UpdateState {
+    data class Done(
+        val offers: List<PackOffer>,
+        val errors: List<String>,
+        val checkedAt: Long,
+        /** Every source is switched off: nothing was checked. */
+        val noSourceEnabled: Boolean = false,
+    ) : UpdateState {
         val actionable: List<PackOffer> get() = offers.filter { it.status == PackStatus.NEW || it.status == PackStatus.UPDATE_AVAILABLE }
     }
 }
@@ -45,7 +52,8 @@ class ContentRepository(
     private val fetcher: ContentFetcher,
     private val bundled: BundledAssets,
     private val defaultIndexUrl: String,
-    private val appVersionCode: Int,
+    /** Identifies the bundled content of this APK (id, version and checksum of each bundled pack). */
+    private val bundledContentKey: String,
     private val clock: AppClock,
 ) {
     private val importer = ContentImporter(db)
@@ -70,48 +78,99 @@ class ContentRepository(
             if (content.source(defaultIndexUrl) == null) {
                 content.upsertSource(SourceEntity(defaultIndexUrl, "Pfotenwissen (offiziell)", enabled = true, builtIn = true, lastChecked = null, lastError = null))
             }
-            val alreadyChecked = settings.current.bundledCheckedVersion == appVersionCode && db.questionDao().count() > 0
-            if (!alreadyChecked) {
-                importBundled()
-                settings.update { it.copy(bundledCheckedVersion = appVersionCode) }
+            // The key changes whenever the APK brings other bundled content - also for local builds,
+            // which all have versionCode 1.
+            val alreadyChecked = settings.current.bundledCheckedKey == bundledContentKey && db.questionDao().count() > 0
+            if (!alreadyChecked && importBundled()) {
+                settings.update { it.copy(bundledCheckedKey = bundledContentKey) }
             }
         }
     }
 
-    private suspend fun importBundled() {
+    /** Returns false if a pack could not be imported; then the next start tries again. */
+    private suspend fun importBundled(): Boolean {
+        var allImported = true
         for (file in bundled.packFiles()) {
             val pack = runCatching { ContentJson.parsePack(bundled.read(file).decodeToString()) }.getOrNull() ?: continue
             if (!PackValidator.validate(pack).isValid) continue
             val installed = content.pack(pack.id)
-            if (installed == null || installed.version < pack.version) {
+            // Same version again only if it came from the APK: content may have changed in a local build.
+            // A newer version downloaded from the library is never replaced by an older bundled one.
+            val wanted = installed == null || installed.version < pack.version ||
+                (installed.origin == PackOrigin.BUNDLED && installed.version == pack.version)
+            if (!wanted) continue
+            try {
                 importer.import(pack, PackOrigin.BUNDLED, sourceUrl = null, now = clock.now())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // E.g. a pack imported from a file already uses some of these ids. Keep the app usable.
+                allImported = false
             }
         }
+        return allImported
+    }
+
+    /**
+     * Where updates for an installed pack may come from: only from the source it was installed from
+     * (bundled packs: the official source). Otherwise any added source could replace a checked pack.
+     */
+    private fun mayUpdate(installed: PackEntity, sourceUrl: String): Boolean = when (installed.origin) {
+        PackOrigin.BUNDLED -> sourceUrl == defaultIndexUrl
+        PackOrigin.DOWNLOAD -> sourceUrl == installed.sourceUrl
+        PackOrigin.FILE -> true
+    }
+
+    /** For packs the official source offers, offers of the same pack from other sources are dropped. */
+    private fun preferOfficial(offers: List<PackOffer>): List<PackOffer> {
+        val official = offers
+            .filter { it.sourceUrl == defaultIndexUrl && it.status != PackStatus.INCOMPATIBLE }
+            .map { it.entry.id }
+            .toSet()
+        return offers.filter { it.sourceUrl == defaultIndexUrl || it.entry.id !in official }
     }
 
     /** Fetches the index of every enabled source and compares it with the installed packs. */
     suspend fun checkForUpdates(): UpdateState.Done = withContext(Dispatchers.IO) {
+        val before = _updateState.value
         _updateState.value = UpdateState.Checking
+        try {
+            runCheck()
+        } catch (t: Throwable) {
+            // Cancelled or failed: never leave the library stuck at "Suche …".
+            _updateState.compareAndSet(UpdateState.Checking, before)
+            throw t
+        }
+    }
+
+    private suspend fun runCheck(): UpdateState.Done {
         val now = clock.now()
-        val installed = content.packs().associate { it.id to it.version }
+        val installedPacks = content.packs().associateBy { it.id }
+        val installed = installedPacks.mapValues { it.value.version }
         val offers = mutableListOf<PackOffer>()
         val errors = mutableListOf<String>()
-        for (source in content.sources().filter { it.enabled }) {
+        val sources = content.sources().filter { it.enabled }.sortedByDescending { it.builtIn } // official first
+        for (source in sources) {
+            // The user may switch a source off or delete it while an earlier one is still loading.
+            if (content.source(source.url)?.enabled != true) continue
             try {
                 val bytes = fetcher.fetch(source.url, MAX_INDEX_BYTES)
                 val index = ContentJson.parseIndex(bytes.decodeToString())
-                offers += UpdatePlanner.plan(source.url, index, installed)
-                content.upsertSource(source.copy(name = index.name.ifBlank { source.name }, lastChecked = now, lastError = null))
+                offers += UpdatePlanner.plan(source.url, index, installed).filter { offer ->
+                    installedPacks[offer.entry.id]?.let { mayUpdate(it, source.url) } ?: true
+                }
+                content.updateSourceCheck(source.url, index.name.ifBlank { source.name }, now, null)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 val message = e.toUserMessage()
                 errors += "${source.name}: $message"
-                content.upsertSource(source.copy(lastChecked = now, lastError = message))
+                content.updateSourceCheck(source.url, source.name, now, message)
             }
         }
-        settings.update { it.copy(lastUpdateCheck = now) }
-        UpdateState.Done(UpdatePlanner.merge(offers), errors, now).also { _updateState.value = it }
+        if (sources.isNotEmpty()) settings.update { it.copy(lastUpdateCheck = now) }
+        return UpdateState.Done(UpdatePlanner.merge(preferOfficial(offers)), errors, now, noSourceEnabled = sources.isEmpty())
+            .also { _updateState.value = it }
     }
 
     /** Silent daily check at start (only if the user allows it). */
@@ -130,11 +189,23 @@ class ContentRepository(
 
     suspend fun install(offer: PackOffer): Result<String> = withContext(Dispatchers.IO) {
         resultOf {
-            val bytes = fetcher.fetch(offer.packUrl, MAX_PACK_BYTES)
-            offer.entry.sha256?.let { expected ->
-                if (!sha256Hex(bytes).equals(expected, ignoreCase = true)) {
-                    throw IllegalStateException("Prüfsumme stimmt nicht – der Download ist beschädigt oder wurde verändert.")
+            val expected = offer.entry.sha256?.trim()?.takeIf { it.isNotEmpty() }
+                ?: throw IllegalStateException("Die Quelle gibt keine Prüfsumme an – das Paket wird nicht installiert.")
+            val declaredSize = offer.entry.size?.takeIf { it > 0 }
+            if (declaredSize != null && declaredSize > MAX_PACK_BYTES) {
+                throw IllegalStateException("Das Paket ist zu groß (${declaredSize / 1024} KB).")
+            }
+            content.pack(offer.entry.id)?.let { installed ->
+                if (!mayUpdate(installed, offer.sourceUrl)) {
+                    throw IllegalStateException("Dieses Paket stammt aus einer anderen Quelle und wird nur von dort aktualisiert.")
                 }
+            }
+            val bytes = fetcher.fetch(offer.packUrl, declaredSize?.toInt() ?: MAX_PACK_BYTES)
+            if (declaredSize != null && bytes.size.toLong() != declaredSize) {
+                throw IllegalStateException("Die Größe stimmt nicht – der Download ist unvollständig oder wurde verändert.")
+            }
+            if (!sha256Hex(bytes).equals(expected, ignoreCase = true)) {
+                throw IllegalStateException("Prüfsumme stimmt nicht – der Download ist beschädigt oder wurde verändert.")
             }
             val pack = parseAndValidate(bytes)
             if (pack.id != offer.entry.id) throw IllegalStateException("Das Paket passt nicht zum Index (${pack.id}).")
@@ -164,8 +235,16 @@ class ContentRepository(
             val clean = url.trim()
             require(UpdatePlanner.isValidSourceUrl(clean)) { "Bitte eine https-Adresse einer index.json angeben." }
             val index = ContentJson.parseIndex(fetcher.fetch(clean, MAX_INDEX_BYTES).decodeToString())
+            // ContentIndex tolerates unknown fields, so a single pack file would parse as an empty list.
+            require(index.packs.isNotEmpty()) {
+                "Unter dieser Adresse liegt keine Paketliste (index.json). Einzelne Pakete bitte über „Paket aus Datei“ importieren."
+            }
+            require(index.format <= CONTENT_FORMAT) { "Diese Paketliste braucht eine neuere Version der App." }
             val name = index.name.ifBlank { clean.substringAfter("://").substringBefore('/') }
-            content.upsertSource(SourceEntity(clean, name, enabled = true, builtIn = false, lastChecked = clock.now(), lastError = null))
+            val existing = content.source(clean)
+            content.upsertSource(
+                SourceEntity(clean, name, enabled = true, builtIn = existing?.builtIn ?: false, lastChecked = clock.now(), lastError = null),
+            )
             name
         }
     }
@@ -173,7 +252,7 @@ class ContentRepository(
     suspend fun removeSource(url: String) = withContext(Dispatchers.IO) { content.deleteSource(url) }
 
     suspend fun setSourceEnabled(source: SourceEntity, enabled: Boolean) = withContext(Dispatchers.IO) {
-        content.upsertSource(source.copy(enabled = enabled))
+        content.setSourceEnabled(source.url, enabled)
     }
 
     private fun parseAndValidate(bytes: ByteArray): ContentPack {

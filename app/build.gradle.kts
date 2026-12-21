@@ -13,16 +13,23 @@ plugins {
 val contentDir: Directory = rootProject.layout.projectDirectory.dir("content")
 
 /** Packs marked `"bundled": true` in content/index.json are shipped inside the APK (offline from the first start). */
-val bundledPackFiles: List<String> = run {
+val bundledPacks: List<Map<String, Any?>> = run {
     val index = contentDir.file("index.json").asFile
     if (!index.exists()) {
         emptyList()
     } else {
         @Suppress("UNCHECKED_CAST")
         val packs = (JsonSlurper().parse(index) as Map<String, Any?>)["packs"] as List<Map<String, Any?>>
-        packs.filter { it["bundled"] == true }.map { it["file"] as String }
+        packs.filter { it["bundled"] == true }
     }
 }
+val bundledPackFiles: List<String> = bundledPacks.map { it["file"] as String }
+
+/**
+ * Changes whenever the bundled content changes (id, version, checksum). The app re-imports its bundled
+ * packs when this differs from the last start - versionCode alone would not do: local builds always have 1.
+ */
+val bundledContentKey: String = bundledPacks.joinToString(";") { "${it["id"]}:${it["version"]}:${it["sha256"]}" }
 
 abstract class BundleContentTask : DefaultTask() {
     @get:InputFiles
@@ -65,6 +72,7 @@ android {
             "\"https://raw.githubusercontent.com/MichaelStetefeldt/pfotenwissen/main/content/index.json\"",
         )
         buildConfigField("String", "PROJECT_URL", "\"https://github.com/MichaelStetefeldt/pfotenwissen\"")
+        buildConfigField("String", "BUNDLED_CONTENT_KEY", "\"$bundledContentKey\"")
     }
 
     signingConfigs {

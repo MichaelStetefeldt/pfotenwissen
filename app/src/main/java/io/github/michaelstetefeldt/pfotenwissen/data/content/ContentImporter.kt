@@ -7,6 +7,8 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.GameItemCodec
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import io.github.michaelstetefeldt.pfotenwissen.data.db.CategoryEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.GameItemEntity
+import io.github.michaelstetefeldt.pfotenwissen.data.db.IdOwner
+import io.github.michaelstetefeldt.pfotenwissen.data.db.MAX_SQL_ARGS
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackOrigin
 import io.github.michaelstetefeldt.pfotenwissen.data.db.QuestionEntity
@@ -14,9 +16,15 @@ import io.github.michaelstetefeldt.pfotenwissen.data.db.QuestionTagEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.TagEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.TopicEntity
 
+/** A pack reuses ids that belong to another installed pack; nothing was changed. */
+class ForeignIdException(message: String) : IllegalStateException(message)
+
 /**
  * Writes a validated pack into the database in one transaction: either the whole pack is
  * replaced or nothing changes. Learning progress is untouched (it is keyed by question id).
+ *
+ * Item ids are owned by the pack that brought them. A pack that reuses another pack's ids is
+ * refused: otherwise it would silently take over those questions (and removing it would delete them).
  */
 class ContentImporter(private val db: AppDatabase) {
 
@@ -64,6 +72,20 @@ class ContentImporter(private val db: AppDatabase) {
             val content = db.contentDao()
             val questionDao = db.questionDao()
             val gameDao = db.gameDao()
+
+            val foreign = buildList<IdOwner> {
+                questions.map { it.id }.chunked(MAX_SQL_ARGS).forEach { addAll(questionDao.ownedByOtherPacks(it, pack.id)) }
+                games.map { it.id }.chunked(MAX_SQL_ARGS).forEach { addAll(gameDao.ownedByOtherPacks(it, pack.id)) }
+            }
+            if (foreign.isNotEmpty()) {
+                val owners = foreign.map { it.packId }.distinct().map { content.pack(it)?.title ?: it }
+                throw ForeignIdException(
+                    "${foreign.size} Einträge haben IDs, die schon zu „${owners.joinToString("“, „")}“ gehören " +
+                        "(z. B. ${foreign.first().id}). Ein Paket braucht eigene IDs – es wurde nichts geändert.",
+                )
+            }
+            val previous = content.pack(pack.id)
+
             content.upsertTopic(TopicEntity(topicId, pack.topic.title, pack.topic.description, pack.topic.icon))
             content.upsertCategories(
                 pack.categories.mapIndexed { i, c -> CategoryEntity(topicId, c.id, c.title, c.description, i) },
@@ -90,6 +112,8 @@ class ContentImporter(private val db: AppDatabase) {
                 ),
             )
             content.deleteUnusedCategories(topicId)
+            // The pack moved to another topic: tidy up the old one like an uninstall would.
+            if (previous != null && previous.topicId != topicId) removeTopicIfUnused(previous.topicId)
         }
     }
 
@@ -101,12 +125,18 @@ class ContentImporter(private val db: AppDatabase) {
             db.questionDao().deleteForPack(packId)
             db.gameDao().deleteForPack(packId)
             content.deletePack(packId)
-            if (content.packCount(pack.topicId) == 0) {
-                content.deleteCategories(pack.topicId)
-                content.deleteTopic(pack.topicId)
-            } else {
-                content.deleteUnusedCategories(pack.topicId)
-            }
+            removeTopicIfUnused(pack.topicId)
+        }
+    }
+
+    /** Call inside a transaction. */
+    private suspend fun removeTopicIfUnused(topicId: String) {
+        val content = db.contentDao()
+        if (content.packCount(topicId) == 0) {
+            content.deleteCategories(topicId)
+            content.deleteTopic(topicId)
+        } else {
+            content.deleteUnusedCategories(topicId)
         }
     }
 }

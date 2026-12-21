@@ -13,21 +13,26 @@ content/
 
 ## Wie Updates in die App kommen
 
-1. Paketdatei ändern oder neu anlegen, dabei die `version` im Paket **erhöhen**.
+1. Paketdatei ändern oder neu anlegen, dabei die `version` im Paket **erhöhen**. Die Datei heißt immer `<id>.json`.
 2. `python3 tools/build_index.py` ausführen – das trägt Prüfsumme (SHA-256), Größe und Zähler in `index.json` ein.
 3. Committen und pushen. Die App holt sich `index.json` von
    `https://raw.githubusercontent.com/MichaelStetefeldt/pfotenwissen/main/content/index.json`
    und bietet neue oder aktualisierte Pakete in der Bibliothek an.
 
-**Warum die Prüfsumme?** Die App installiert ein Paket nur, wenn die heruntergeladene Datei exakt zur Prüfsumme im
-Index passt. So landet weder ein abgebrochener Download noch eine unterwegs veränderte Datei in der Datenbank.
-Danach prüft die App den Inhalt noch einmal selbst (Format, IDs, Lösungen, Längen).
+**Warum die Prüfsumme?** Die App installiert ein Paket nur, wenn die heruntergeladene Datei exakt zu Prüfsumme und
+Größe im Index passt; ein Index ohne Prüfsumme wird nicht installiert. So landet weder ein abgebrochener Download noch
+eine unterwegs veränderte Datei in der Datenbank. Danach prüft die App den Inhalt noch einmal selbst (Format, IDs,
+Lösungen, Längen).
 
 Damit das funktioniert, muss das Repository **öffentlich** sein – private Repos liefern über
 `raw.githubusercontent.com` nichts ohne Anmeldung aus.
 
 Eigene Quellen sind möglich: Jede https-Adresse einer `index.json` im selben Format kann in der App unter
 „Bibliothek → Quellen“ eingetragen werden. Einzelne Paketdateien lassen sich auch direkt per „Paket aus Datei“ importieren.
+
+Damit eine zusätzliche Quelle die geprüften Inhalte nicht still ersetzen kann, gilt: Ein installiertes Paket wird nur
+aus der Quelle aktualisiert, aus der es stammt – mitgelieferte Pakete nur aus der offiziellen Quelle. Bietet die
+offizielle Quelle ein Paket an, hat sie Vorrang vor anderen Quellen mit derselben Paket-ID.
 
 ## Paketformat (Format 1)
 
@@ -49,6 +54,9 @@ Eigene Quellen sind möglich: Jede https-Adresse einer `index.json` im selben Fo
 
 - **IDs** sind dauerhaft: Der Lernfortschritt hängt an der Fragen-ID. Beim Überarbeiten einer Frage die ID behalten,
   bei einer inhaltlich neuen Frage eine neue ID vergeben. Muster: `hund-<kapitel>-<art>-<nummer>`, z. B. `hund-leine-mc-007`.
+- IDs gehören dem Paket, das sie mitbringt. **Eigene Pakete brauchen ein eigenes Präfix** (z. B. `hundeschule-…` statt
+  `hund-…`): Die App lehnt ein Paket ab, das IDs eines anderen installierten Pakets verwendet. Sonst würde es dessen
+  Fragen still übernehmen.
 - **Tags** sind die „Wunschfokus“-Themen. Eine Frage darf mehrere Tags haben; die Beschriftung steht im Paket unter `tags`.
 - Ein neues **Thema** (z. B. Katzen) ist einfach ein Paket mit einer anderen `topic.id`. Die App zeigt dann eine Themenauswahl.
 

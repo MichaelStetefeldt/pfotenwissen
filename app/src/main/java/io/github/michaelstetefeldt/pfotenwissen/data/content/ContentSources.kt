@@ -59,7 +59,7 @@ class HttpContentFetcher(private val userAgent: String) : ContentFetcher {
                 }
                 if (code != HttpURLConnection.HTTP_OK) throw ContentFetchException(messageFor(code))
                 val declared = conn.contentLengthLong
-                if (declared > maxBytes) throw ContentFetchException("Datei zu groß (${declared / 1024} KB).")
+                if (declared > maxBytes) throw ContentFetchException("Datei zu groß (${formatBytes(declared)}).")
                 return conn.inputStream.use { it.readLimited(maxBytes) }
             } finally {
                 conn.disconnect()
@@ -89,10 +89,17 @@ internal fun InputStream.readLimited(maxBytes: Int): ByteArray {
         val n = read(buffer)
         if (n < 0) break
         total += n
-        if (total > maxBytes) throw ContentFetchException("Datei zu groß (über ${maxBytes / 1024 / 1024} MB).")
+        if (total > maxBytes) throw ContentFetchException("Datei zu groß (über ${formatBytes(maxBytes.toLong())}).")
         out.write(buffer, 0, n)
     }
     return out.toByteArray()
+}
+
+/** "512 KB", "10 MB": whole units, so a limit never reads as "0 MB". */
+internal fun formatBytes(bytes: Long): String = when {
+    bytes >= 1024L * 1024 -> "${bytes / (1024L * 1024)} MB"
+    bytes >= 1024 -> "${bytes / 1024} KB"
+    else -> "$bytes Bytes"
 }
 
 /** Read access to the packs shipped inside the APK. */
