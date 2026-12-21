@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "name": "Pfotenwissen",
+  "updated": "2026-12-21",
+  "packs": [
+    {
+      "id": "hundeerziehung-grundwissen",
+      "topic": "hundeerziehung",
+      "title": "Hundeerziehung – Grundwissen",
+      "description": "Lernen, Belohnung, Signale, Leine, Welpen, Körpersprache, Stress, Alltag und Problemverhalten.",
+      "version": 1,
+      "file": "packs/hundeerziehung-grundwissen.json",
+      "sha256": "86df3d7b2764bc28d04d30750d6ab7167b4d4d4f6273da4c800587708f5d5aeb",
+      "size": 462597,
+      "questions": 241,
+      "gameItems": 239,
+      "format": 1,
+      "bundled": true
+    },
+    {
+      "id": "hundeerziehung-mythen",
+      "topic": "hundeerziehung",
+      "title": "Mythen & Faktencheck",
+      "description": "Verbreitete Irrtümer über Hunde – und was der aktuelle Wissensstand dazu sagt.",
+      "version": 1,
+      "file": "packs/hundeerziehung-mythen.json",
+      "sha256": "d0d0f84a39865f1ff7ca2cc46a926e90d8d8953b68245755c1b8e0f0f6c27357",
+      "size": 53497,
+      "questions": 28,
+      "gameItems": 24,
+      "format": 1,
+      "bundled": false
+    }
+  ]
+}

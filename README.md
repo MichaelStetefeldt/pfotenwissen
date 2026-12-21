@@ -85,18 +85,23 @@ eigene Klasse ohne UI schreiben (wie `MemoryBoard` oder `BlocksState`), dann las
 
 ## Inhalte
 
-Mitgeliefert (offline ab dem ersten Start): **Hundeerziehung – Grundwissen** mit neun Kapiteln: So lernen Hunde ·
-Belohnung, Timing & Marker · Signale & Grundgehorsam · Leine & Spaziergang · Welpen & Junghunde · Körpersprache &
-Kommunikation · Stress, Angst & Wohlbefinden · Alltag & Zusammenleben · Problemverhalten verstehen.
+Mitgeliefert (offline ab dem ersten Start): **Hundeerziehung – Grundwissen** mit 241 Fragen und 239 Spielinhalten in
+neun Kapiteln: So lernen Hunde · Belohnung, Timing & Marker · Signale & Grundgehorsam · Leine & Spaziergang · Welpen &
+Junghunde · Körpersprache & Kommunikation · Stress, Angst & Wohlbefinden · Alltag & Zusammenleben · Problemverhalten
+verstehen.
 
-Online in der Bibliothek: **Mythen & Faktencheck** – auch als Beispiel dafür, wie Updates und neue Pakete ankommen.
+Online in der Bibliothek: **Mythen & Faktencheck** (28 Fragen, 24 Spielinhalte) – auch als Beispiel dafür, wie
+Updates und neue Pakete ankommen.
 
 **So sind die Fragen entstanden – und wo die Grenzen liegen:** Die Inhalte wurden KI-gestützt nach einer festen
 Vorgabe erstellt ([`content/SPEC.md`](content/SPEC.md)): belohnungsbasiertes Training nach aktuellem Wissensstand,
-keine Dominanz-Mythen, ehrliche Hinweise, wo die Forschung uneinig ist. Jede Frage wurde danach von einem zweiten,
-kritisch prüfenden Durchgang gegengelesen, bei Korrekturen ein drittes Mal. Zusätzlich gab es einen Abgleich auf
-Dopplungen und Widersprüche und eine Prüfung der angegebenen Quellen. **Eine Prüfung durch eine zertifizierte
-Hundetrainerin oder einen Hundetrainer steht noch aus.** Wer einen Fehler findet: bitte ein Issue mit Frage-ID anlegen.
+keine Dominanz-Mythen, ehrliche Hinweise, wo die Forschung uneinig ist. Danach haben unabhängige KI-Prüfdurchgänge
+jeden Inhalt mindestens zweimal geprüft und jede Korrektur gegengeprüft. Außerdem wurden Dopplungen und Widersprüche
+zwischen den Kapiteln bereinigt, alle Quellenangaben recherchiert und Ratehilfen beseitigt. In einer abschließenden
+Zufallsstichprobe von 80 Inhalten war keine Lösung falsch; 2 Erklärungen waren zu einseitig oder zu absolut und wurden
+korrigiert. Wie genau geprüft wurde und was das aussagt: [`content/SPEC.md`, Abschnitt 7](content/SPEC.md#7-so-wurden-die-mitgelieferten-inhalte-geprüft).
+**Eine Prüfung durch eine zertifizierte Hundetrainerin oder einen Hundetrainer steht noch aus.** Wer einen Fehler
+findet: bitte ein Issue mit der Frage-ID anlegen – die App zeigt sie unter jeder Erklärung.
 
 Die App ersetzt keinen tierärztlichen Rat und keine Verhaltensberatung.
 

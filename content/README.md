@@ -94,7 +94,8 @@ Jedes Spielelement hat außerdem `id`, `category` und `tags`.
 
 ## Inhaltliche Leitlinien
 
-Die mitgelieferten Fragen wurden nach diesen Regeln erstellt und mehrfach gegengeprüft (siehe `SPEC.md`):
+Die mitgelieferten Fragen wurden nach diesen Regeln erstellt und mehrfach gegengeprüft. Die vollständige Vorgabe und
+den Prüfweg mit Zahlen beschreibt [`SPEC.md`](SPEC.md). Kurz:
 
 - Stand des Wissens: belohnungsbasiertes, gewaltfreies Training (LIMA-Prinzip). Keine Dominanz- oder „Rudelführer“-Erklärungen.
 - Ehrlich bei Unsicherheit: Wo die Forschung uneinig ist, steht das in `nuance`.
@@ -102,7 +103,8 @@ Die mitgelieferten Fragen wurden nach diesen Regeln erstellt und mehrfach gegeng
 - Ansprache mit „du“, Alltagssprache, Fachbegriffe kurz erklärt.
 - Falsche Antworten sind plausible Irrtümer, keine Scherzantworten.
 
-Fehler gefunden? Bitte ein Issue im Repository anlegen – mit Frage-ID und Begründung, gern mit Quelle.
+Fehler gefunden? Bitte ein Issue im Repository anlegen – mit Frage-ID (steht in der App unter jeder Erklärung) und
+Begründung, gern mit Quelle.
 
 ## Lizenz
 

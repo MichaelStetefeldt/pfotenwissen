@@ -202,6 +202,12 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
+                "Wie die Inhalte entstanden sind: KI-gestützt nach einer festen fachlichen Vorgabe geschrieben und in " +
+                    "mehreren unabhängigen Durchgängen geprüft – von einer Fachperson aber noch nicht. Fehler entdeckt? " +
+                    "Melde ihn gern auf GitHub, mit der Frage-ID, die unter jeder Erklärung steht.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
                 "Lizenzen: Programmcode MIT, Fragen und Erklärungen CC BY-SA 4.0. " +
                     "Verwendete Bibliotheken (AndroidX, Kotlin) stehen unter der Apache-Lizenz 2.0.",
                 style = MaterialTheme.typography.bodySmall,

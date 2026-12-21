@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -215,6 +216,15 @@ private fun QuestionView(
                         Text(
                             "Diese Frage kommt ins Fehlertraining und taucht bald wieder auf.",
                             style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    // Outside the live-region card, so TalkBack does not read it after every answer. Copyable,
+                    // because an error report needs it (see "Über" in the settings).
+                    SelectionContainer {
+                        Text(
+                            "Frage-ID: ${q.id}",
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
