@@ -67,6 +67,10 @@ class LibraryViewModel(private val c: AppContainer) : ViewModel() {
         _message.value = null
     }
 
+    fun showMessage(text: String) {
+        _message.value = text
+    }
+
     fun selectTopic(id: String) = c.settings.update { it.copy(selectedTopic = id) }
 
     fun checkForUpdates() = launchAction("check") {
@@ -74,6 +78,7 @@ class LibraryViewModel(private val c: AppContainer) : ViewModel() {
         when {
             result.noSourceEnabled -> "Keine Quelle eingeschaltet – unter „Quellen“ eine aktivieren."
             result.errors.isNotEmpty() && result.offers.isEmpty() -> "Keine Quelle erreichbar. Bist du online?"
+            result.errors.isNotEmpty() && result.actionable.isEmpty() -> "Nicht alle Quellen erreichbar – bei den anderen gibt es nichts Neues."
             result.actionable.isEmpty() -> "Alles aktuell ✓"
             else -> null
         }

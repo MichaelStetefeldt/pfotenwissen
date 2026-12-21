@@ -13,6 +13,7 @@ import io.github.michaelstetefeldt.pfotenwissen.core.learn.WeeklyGoal
 import io.github.michaelstetefeldt.pfotenwissen.data.db.ActivityDayEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import io.github.michaelstetefeldt.pfotenwissen.data.db.CategoryEntity
+import io.github.michaelstetefeldt.pfotenwissen.data.db.MAX_SQL_ARGS
 import io.github.michaelstetefeldt.pfotenwissen.data.db.ProgressEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.QuestionEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.TagEntity
@@ -51,6 +52,8 @@ data class QuizQuestion(
     val source: String?,
     val difficulty: Int,
     val tags: List<String>,
+    /** Original answer index for each shown option - kept so that a round can be restored exactly. */
+    val answerOrder: List<Int> = options.indices.toList(),
 ) {
     val isMulti: Boolean get() = correct.size > 1
 }
@@ -96,7 +99,25 @@ class QuizRepository(private val db: AppDatabase, private val clock: AppClock) {
         }
         val byId = pool.associateBy { it.id }
         val titles = db.contentDao().categories(topicId).associate { it.id to it.title }
-        ids.mapNotNull { byId[it] }.map { it.toQuiz(titles[it.categoryId] ?: it.categoryId, random) }
+        ids.mapNotNull { byId[it] }.map { it.toQuiz(titles[it.categoryId] ?: it.categoryId, AnswerOrder.shuffled(it.answers.size, random)) }
+    }
+
+    /**
+     * The same round again - same questions, same answer order - after Android ended the app in the
+     * background. Null if a question is gone or has a different number of answers by now (e.g. after a
+     * pack update); then the caller starts a new round instead.
+     */
+    suspend fun restoreRound(ids: List<String>, answerOrders: List<List<Int>>): List<QuizQuestion>? = withContext(Dispatchers.IO) {
+        if (ids.isEmpty() || ids.size != answerOrders.size || ids.size > MAX_SQL_ARGS) return@withContext null
+        val byId = questions.byIds(ids).associateBy { it.id }
+        val titles = mutableMapOf<String, Map<String, String>>()
+        ids.mapIndexed { i, id ->
+            val q = byId[id] ?: return@withContext null
+            val order = answerOrders[i]
+            if (order.sorted() != q.answers.indices.toList()) return@withContext null
+            val categoryTitles = titles.getOrPut(q.topicId) { db.contentDao().categories(q.topicId).associate { it.id to it.title } }
+            q.toQuiz(categoryTitles[q.categoryId] ?: q.categoryId, AnswerOrder(order))
+        }
     }
 
     /** Number of due questions in the flashcard box (respects the focus). */
@@ -206,8 +227,7 @@ class QuizRepository(private val db: AppDatabase, private val clock: AppClock) {
         }
     }
 
-    private fun QuestionEntity.toQuiz(categoryTitle: String, random: Random): QuizQuestion {
-        val order = AnswerOrder.shuffled(answers.size, random)
+    private fun QuestionEntity.toQuiz(categoryTitle: String, order: AnswerOrder): QuizQuestion {
         return QuizQuestion(
             id = id,
             categoryId = categoryId,
@@ -220,6 +240,7 @@ class QuizRepository(private val db: AppDatabase, private val clock: AppClock) {
             source = source,
             difficulty = difficulty,
             tags = tags,
+            answerOrder = order.order,
         )
     }
 }

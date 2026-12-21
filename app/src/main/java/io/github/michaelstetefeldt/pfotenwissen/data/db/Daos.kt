@@ -180,11 +180,11 @@ interface GameDao {
     @Insert
     suspend fun insertResult(result: GameResultEntity)
 
-    @Query("SELECT gameId, MAX(score) AS best, COUNT(*) AS plays FROM game_results GROUP BY gameId")
-    fun observeBests(): Flow<List<GameBest>>
+    @Query("SELECT gameId, score, maxScore FROM game_results WHERE maxScore > 0")
+    fun observeScores(): Flow<List<GameScore>>
 
-    @Query("SELECT MAX(score) FROM game_results WHERE gameId = :gameId")
-    suspend fun best(gameId: String): Int?
+    @Query("SELECT gameId, score, maxScore FROM game_results WHERE gameId = :gameId AND maxScore > 0")
+    suspend fun scores(gameId: String): List<GameScore>
 
     @Query("DELETE FROM game_results")
     suspend fun clearResults()

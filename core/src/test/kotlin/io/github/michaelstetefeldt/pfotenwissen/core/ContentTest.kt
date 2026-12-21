@@ -70,6 +70,32 @@ class ContentTest {
     }
 
     @Test
+    fun `oversized texts anywhere in the pack are refused`() {
+        // A single huge row would not fit into Android's 2 MB cursor window and crash the app at start.
+        val huge = "x".repeat(3_000_001)
+        val base = pack()
+        val variants = listOf(
+            base.copy(topic = base.topic.copy(description = huge)),
+            base.copy(tags = mapOf("t1" to huge)),
+            base.copy(categories = listOf(PackCategory("c1", "Kapitel 1", huge))),
+            base.copy(description = huge),
+            base.copy(games = base.games.copy(truefalse = listOf(TrueFalseItem("tf1", "c1", "Aussage", true, huge)))),
+            base.copy(
+                games = base.games.copy(
+                    categorize = listOf(base.games.categorize.single().let { it.copy(items = it.items + CategorizeEntry("e", 0, why = huge)) }),
+                ),
+            ),
+        )
+        variants.forEachIndexed { i, variant ->
+            val result = PackValidator.validate(variant)
+            assertFalse(result.isValid, "variant $i should be refused")
+            assertTrue(result.errors.any { "zu lang" in it }, "variant $i: ${result.errors}")
+        }
+        val manyEntries = base.games.categorize.single().let { set -> set.copy(items = List(200) { CategorizeEntry("e$it", it % 2) }) }
+        assertFalse(PackValidator.validate(base.copy(games = base.games.copy(categorize = listOf(manyEntries)))).isValid)
+    }
+
+    @Test
     fun `newer format is refused`() {
         val result = PackValidator.validate(pack().copy(format = 99))
         assertFalse(result.isValid)

@@ -10,12 +10,13 @@ import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.Focus
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.WeeklyGoal
+import io.github.michaelstetefeldt.pfotenwissen.data.db.CategoryEntity
+import io.github.michaelstetefeldt.pfotenwissen.data.db.GameScore
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppSettings
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.BoxStats
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.TagOption
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.Totals
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.UpdateState
-import io.github.michaelstetefeldt.pfotenwissen.data.db.CategoryEntity
 import io.github.michaelstetefeldt.pfotenwissen.games.GameOutcome
 import io.github.michaelstetefeldt.pfotenwissen.games.GameSettings
 import io.github.michaelstetefeldt.pfotenwissen.games.MiniGames
@@ -183,7 +184,7 @@ class ScreenshotTest {
         GamesScreen(
             GamesUiState(
                 loading = false,
-                games = MiniGames.all.map { GameCardState(it, playable = true, best = if (it.id == "memory") 88 else null) },
+                games = MiniGames.all.map { GameCardState(it, playable = true, best = if (it.id == "memory") GameScore("memory", 88, 100) else null) },
             ),
             {}, noop,
         )
@@ -191,7 +192,7 @@ class ScreenshotTest {
 
     @Test
     fun gameIntro() = shot("07_spiel_intro") {
-        GameHostScreen(MiniGames.byId("blocks"), null, GameHostState.Intro(focusIgnored = false, best = 7), play, noop, {}, noop)
+        GameHostScreen(MiniGames.byId("blocks"), null, GameHostState.Intro(focusIgnored = false, best = GameScore("blocks", 7, 10)), play, noop, {}, noop)
     }
 
     @Test

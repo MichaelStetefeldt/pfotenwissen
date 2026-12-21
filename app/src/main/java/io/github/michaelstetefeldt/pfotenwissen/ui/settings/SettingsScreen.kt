@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -30,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -186,7 +188,8 @@ fun SettingsScreen(
             OutlinedButton(onClick = { confirmReset = true }) { Text("Lernfortschritt zurücksetzen") }
             if (resetDone) Text("Fortschritt wurde zurückgesetzt.", style = MaterialTheme.typography.bodySmall)
             Text(
-                "Alle Daten bleiben auf deinem Gerät. Die App sammelt nichts und braucht kein Konto.",
+                "Deine Daten bleiben auf deinem Gerät – und in deiner Android-Sicherung, falls du sie eingeschaltet hast " +
+                    "(so zieht dein Fortschritt mit aufs nächste Handy). Die App selbst sendet nichts und braucht kein Konto.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -198,7 +201,22 @@ fun SettingsScreen(
                     "Sie ersetzen keinen tierärztlichen Rat und keine Verhaltensberatung – bei Schmerzen, Angst oder Aggression bitte Fachleute fragen.",
                 style = MaterialTheme.typography.bodySmall,
             )
-            TextButton(onClick = { uriHandler.openUri(BuildConfig.PROJECT_URL) }) { Text("Projekt auf GitHub öffnen") }
+            Text(
+                "Lizenzen: Programmcode MIT, Fragen und Erklärungen CC BY-SA 4.0. " +
+                    "Verwendete Bibliotheken (AndroidX, Kotlin) stehen unter der Apache-Lizenz 2.0.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            var linkFailed by remember { mutableStateOf(false) }
+            TextButton(onClick = {
+                // No browser (e.g. a restricted profile) must not crash the app.
+                linkFailed = runCatching { uriHandler.openUri(BuildConfig.PROJECT_URL) }.isFailure
+            }) { Text("Projekt auf GitHub öffnen") }
+            if (linkFailed) {
+                SelectionContainer {
+                    Text("Kein Browser gefunden. Adresse: ${BuildConfig.PROJECT_URL}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
         }
     }
     if (confirmReset) {

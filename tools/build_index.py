@@ -8,6 +8,7 @@ number of questions and game items. Settings that only live in the index (e.g. "
     python3 tools/build_index.py --check  # only check (exit code 1 if the index is outdated), used in CI
 
 The app checks sha256 and size on download, so the index must be rebuilt after every pack change.
+A pack whose content changed needs a higher "version" - otherwise installed apps never get the change.
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import datetime
 import hashlib
 import json
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -23,6 +25,7 @@ CONTENT = ROOT / "content"
 INDEX = CONTENT / "index.json"
 PACKS = CONTENT / "packs"
 GAME_KINDS = ("truefalse", "pairs", "categorize", "sequences", "scenarios")
+PACK_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")  # same rule as the app (PackValidator)
 
 
 def load_json(path: pathlib.Path):
@@ -33,6 +36,11 @@ def load_json(path: pathlib.Path):
 def entry_for(path: pathlib.Path, previous: dict | None) -> dict:
     raw = path.read_bytes()
     pack = json.loads(raw.decode("utf-8"))
+    if not PACK_ID.match(pack["id"]):
+        raise SystemExit(f"{path.name}: ungültige Paket-ID '{pack['id']}' (erlaubt: a-z, 0-9, Bindestrich).")
+    # The app recognises its bundled packs by file name, so the name must be the pack id.
+    if path.name != f"{pack['id']}.json":
+        raise SystemExit(f"{path.name}: Die Datei muss '{pack['id']}.json' heißen (wie die Paket-ID).")
     games = pack.get("games", {})
     entry = {
         "id": pack["id"],
@@ -49,7 +57,12 @@ def entry_for(path: pathlib.Path, previous: dict | None) -> dict:
         "bundled": bool(previous.get("bundled", False)) if previous else False,
     }
     if previous and previous.get("version", 0) > entry["version"]:
-        raise SystemExit(f"{path.name}: version {entry['version']} is lower than in the index ({previous['version']}).")
+        raise SystemExit(f"{path.name}: version {entry['version']} ist niedriger als im Index ({previous['version']}).")
+    if previous and previous.get("version") == entry["version"] and previous.get("sha256") not in (None, entry["sha256"]):
+        raise SystemExit(
+            f"{path.name}: Inhalt geändert, aber 'version' nicht erhöht (weiterhin {entry['version']}). "
+            "Installierte Apps würden die Änderung nie bekommen – bitte 'version' im Paket um 1 erhöhen."
+        )
     return entry
 
 

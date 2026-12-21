@@ -124,7 +124,9 @@ fun WeekGoalCard(week: WeeklyGoal.Week, today: Long, modifier: Modifier = Modifi
     val missing = (week.goal - week.activeCount).coerceAtLeast(0)
     val message = when {
         week.reached -> "Wochenziel erreicht! 🎉 Alles, was jetzt kommt, ist Bonus."
-        todayDone -> "Heute zählt schon ✓ – noch ${dayWord(missing)} diese Woche."
+        todayDone && WeeklyGoal.stillPossible(week, today) -> "Heute zählt schon ✓ – noch ${dayWord(missing)} diese Woche."
+        // Only promise days that this week still has.
+        todayDone -> "Heute zählt schon ✓ – jeder Tag hilft. Montag geht es frisch los."
         WeeklyGoal.stillPossible(week, today) -> "Noch ${dayWord(missing)} bis zum Ziel. Heute zählt ab 5 Fragen oder 1 Spiel."
         else -> "Diese Woche wird es knapp – jeder Tag zählt trotzdem. Montag geht es frisch los."
     }

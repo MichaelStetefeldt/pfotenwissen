@@ -29,6 +29,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.michaelstetefeldt.pfotenwissen.AppContainer
+import io.github.michaelstetefeldt.pfotenwissen.data.db.GameScore
 import io.github.michaelstetefeldt.pfotenwissen.games.GameContent
 import io.github.michaelstetefeldt.pfotenwissen.games.GameOutcome
 import io.github.michaelstetefeldt.pfotenwissen.games.GameSettings
@@ -51,9 +52,15 @@ import kotlinx.coroutines.launch
 sealed interface GameHostState {
     data object Loading : GameHostState
     data class Unavailable(val message: String) : GameHostState
-    data class Intro(val focusIgnored: Boolean, val best: Int?) : GameHostState
+    data class Intro(val focusIgnored: Boolean, val best: GameScore?) : GameHostState
     data class Playing(val seed: Long) : GameHostState
-    data class Result(val outcome: GameOutcome, val newBest: Boolean, val saving: Boolean) : GameHostState
+    data class Result(
+        val outcome: GameOutcome,
+        val newBest: Boolean,
+        val saving: Boolean,
+        /** Best result so far (this one included). */
+        val best: GameScore? = null,
+    ) : GameHostState
 }
 
 class GameHostViewModel(
@@ -105,7 +112,7 @@ class GameHostViewModel(
         _state.value = GameHostState.Result(outcome, newBest = false, saving = true)
         viewModelScope.launch {
             val newBest = c.games.record(g.id, outcome.score, outcome.maxScore, outcome.durationMs)
-            _state.value = GameHostState.Result(outcome, newBest = newBest, saving = false)
+            _state.value = GameHostState.Result(outcome, newBest = newBest, saving = false, best = c.games.best(g.id))
         }
     }
 }
@@ -173,7 +180,7 @@ private fun GameIntro(game: MiniGame, state: GameHostState.Intro, onStart: () ->
         if (state.focusIgnored) {
             InfoNote("Zu deinem Fokus gibt es für dieses Spiel zu wenig Inhalte – es nutzt deshalb alles aus dem Thema.", emoji = "🎛️")
         }
-        state.best?.let { Text("Dein Bestwert: $it", style = MaterialTheme.typography.titleMedium) }
+        state.best?.let { Text("Dein Bestwert: ${it.label}", style = MaterialTheme.typography.titleMedium) }
         Button(onClick = onStart, modifier = Modifier.fillMaxWidth().height(56.dp)) { Text("Los geht’s") }
     }
 }
@@ -189,10 +196,11 @@ private fun GameResult(state: GameHostState.Result, onAgain: () -> Unit, onClose
     ) {
         Text(if (state.newBest) "🎉" else "✨", style = MaterialTheme.typography.displaySmall)
         Text(outcome.headline, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        // The headline already says how it went; below only the comparison with the best result.
         if (state.newBest) {
-            Text("Neuer Bestwert: ${outcome.score} Punkte!", style = MaterialTheme.typography.titleMedium, color = feedback.good)
+            Text("Neuer Bestwert!", style = MaterialTheme.typography.titleMedium, color = feedback.good)
         } else {
-            Text("${outcome.score} Punkte", style = MaterialTheme.typography.titleMedium)
+            state.best?.let { Text("Dein Bestwert: ${it.label}", style = MaterialTheme.typography.titleMedium) }
         }
         Text(
             "Zählt für dein Wochenziel ✓",

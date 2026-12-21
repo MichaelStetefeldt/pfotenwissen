@@ -113,7 +113,7 @@ fun ProgressScreen(state: ProgressUiState, onSettings: () -> Unit) {
             return@Scaffold
         }
         LazyColumn(
-            Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+            Modifier.fillMaxSize().padding(padding), // full padding: side system bars in landscape
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

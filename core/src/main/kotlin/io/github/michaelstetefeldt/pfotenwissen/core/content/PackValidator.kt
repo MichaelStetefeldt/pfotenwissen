@@ -3,6 +3,10 @@ package io.github.michaelstetefeldt.pfotenwissen.core.content
 /**
  * Checks a pack before it goes into the database. The app refuses packs with errors,
  * so a broken or hostile download can never corrupt the local database.
+ *
+ * Every text has an upper length limit: Android cannot read a database row larger than its 2 MB
+ * cursor window, and an oversized row would crash the app at every start.
+ * (Ids already owned by another installed pack are refused by the importer, which knows the database.)
  */
 object PackValidator {
 
@@ -16,6 +20,13 @@ object PackValidator {
     const val MAX_QUESTIONS = 10_000
     const val MAX_GAME_ITEMS = 10_000
     private const val MAX_TEXT = 3_000
+    private const val MAX_DESCRIPTION = 1_000
+    private const val MAX_TITLE = 200
+    private const val MAX_TAG_LABEL = 60
+    private const val MAX_ICON = 16
+    private const val MAX_TAGS_PER_PACK = 500
+    private const val MAX_TAGS_PER_ITEM = 20
+    private const val MAX_SORT_ENTRIES = 60
 
     fun validate(pack: ContentPack, supportedFormat: Int = CONTENT_FORMAT): Result {
         val errors = mutableListOf<String>()
@@ -25,35 +36,52 @@ object PackValidator {
             errors += "Das Paket braucht eine neuere App-Version (Format ${pack.format})."
             return Result(errors, warnings)
         }
-        if (!PACK_ID.matches(pack.id)) errors += "Ungültige Paket-ID '${pack.id}'."
+        fun checkLength(owner: String, field: String, value: String, max: Int, required: Boolean = false) {
+            if (required && value.isBlank()) errors += "$owner: '$field' ist leer."
+            if (value.length > max) errors += "$owner: '$field' ist zu lang (${value.length} von höchstens $max Zeichen)."
+        }
+
+        if (!PACK_ID.matches(pack.id)) errors += "Ungültige Paket-ID '${pack.id.take(80)}'."
         if (pack.version < 1) errors += "Ungültige Paketversion ${pack.version}."
-        if (pack.title.isBlank()) errors += "Paket ohne Titel."
-        if (!PACK_ID.matches(pack.topic.id)) errors += "Ungültige Themen-ID '${pack.topic.id}'."
-        if (pack.topic.title.isBlank()) errors += "Thema ohne Titel."
+        checkLength("Paket", "title", pack.title, MAX_TITLE, required = true)
+        checkLength("Paket", "description", pack.description, MAX_DESCRIPTION)
+        checkLength("Paket", "language", pack.language, 16)
+        if (!PACK_ID.matches(pack.topic.id)) errors += "Ungültige Themen-ID '${pack.topic.id.take(80)}'."
+        checkLength("Thema", "title", pack.topic.title, MAX_TITLE, required = true)
+        checkLength("Thema", "description", pack.topic.description, MAX_DESCRIPTION)
+        checkLength("Thema", "icon", pack.topic.icon, MAX_ICON)
+        if (pack.tags.size > MAX_TAGS_PER_PACK) errors += "Zu viele Tags (${pack.tags.size})."
+        for ((tag, label) in pack.tags) {
+            if (!ITEM_ID.matches(tag)) errors += "Ungültige Tag-ID '${tag.take(80)}'."
+            checkLength("Tag '${tag.take(80)}'", "label", label, MAX_TAG_LABEL, required = true)
+        }
         if (pack.questions.size > MAX_QUESTIONS) errors += "Zu viele Fragen (${pack.questions.size})."
         if (pack.games.size > MAX_GAME_ITEMS) errors += "Zu viele Spielinhalte (${pack.games.size})."
         if (pack.questions.isEmpty() && pack.games.size == 0) errors += "Das Paket enthält keine Inhalte."
 
         val categoryIds = mutableSetOf<String>()
         for (c in pack.categories) {
-            if (!ITEM_ID.matches(c.id)) errors += "Ungültige Kategorie-ID '${c.id}'."
+            if (!ITEM_ID.matches(c.id)) errors += "Ungültige Kategorie-ID '${c.id.take(80)}'."
             if (!categoryIds.add(c.id)) errors += "Kategorie '${c.id}' ist doppelt."
-            if (c.title.isBlank()) errors += "Kategorie '${c.id}' hat keinen Titel."
+            checkLength("Kategorie '${c.id.take(80)}'", "title", c.title, MAX_TITLE, required = true)
+            checkLength("Kategorie '${c.id.take(80)}'", "description", c.description, MAX_DESCRIPTION)
         }
         val knownTags = pack.tags.keys
         val ids = mutableSetOf<String>()
 
         fun checkCommon(id: String, category: String, tags: List<String>) {
-            if (!ITEM_ID.matches(id)) errors += "Ungültige ID '$id'."
+            if (!ITEM_ID.matches(id)) errors += "Ungültige ID '${id.take(80)}'."
             if (!ids.add(id)) errors += "ID '$id' ist doppelt."
-            if (category !in categoryIds) errors += "$id: unbekannte Kategorie '$category'."
-            for (t in tags) if (t !in knownTags) warnings += "$id: Tag '$t' hat keine Beschriftung."
+            if (category !in categoryIds) errors += "$id: unbekannte Kategorie '${category.take(80)}'."
+            if (tags.size > MAX_TAGS_PER_ITEM) errors += "$id: zu viele Tags (${tags.size})."
+            for (t in tags) {
+                if (!ITEM_ID.matches(t)) errors += "$id: ungültiger Tag '${t.take(80)}'."
+                else if (t !in knownTags) warnings += "$id: Tag '$t' hat keine Beschriftung."
+            }
         }
 
-        fun checkText(id: String, field: String, value: String, required: Boolean = true) {
-            if (required && value.isBlank()) errors += "$id: '$field' ist leer."
-            if (value.length > MAX_TEXT) errors += "$id: '$field' ist zu lang."
-        }
+        fun checkText(id: String, field: String, value: String, required: Boolean = true) =
+            checkLength(id.take(100), field, value, MAX_TEXT, required)
 
         for (q in pack.questions) {
             checkCommon(q.id, q.category, q.tags)
@@ -73,6 +101,7 @@ object PackValidator {
         for (t in pack.games.truefalse) {
             checkCommon(t.id, t.category, t.tags)
             checkText(t.id, "statement", t.statement)
+            checkText(t.id, "explanation", t.explanation, required = false)
         }
         for (p in pack.games.pairs) {
             checkCommon(p.id, p.category, p.tags)
@@ -81,25 +110,31 @@ object PackValidator {
         }
         for (s in pack.games.categorize) {
             checkCommon(s.id, s.category, s.tags)
-            checkText(s.id, "title", s.title)
+            checkLength(s.id, "title", s.title, MAX_TITLE, required = true)
+            checkText(s.id, "explanation", s.explanation, required = false)
             if (s.categories.size !in 2..4) errors += "${s.id}: braucht 2–4 Kategorien."
-            if (s.items.size < 4) errors += "${s.id}: braucht mindestens 4 Einträge."
-            s.categories.forEach { checkText(s.id, "category", it) }
+            if (s.items.size !in 4..MAX_SORT_ENTRIES) errors += "${s.id}: braucht 4–$MAX_SORT_ENTRIES Einträge."
+            s.categories.forEach { checkLength(s.id, "category", it, MAX_TITLE, required = true) }
             s.items.forEach { e ->
                 checkText(s.id, "item", e.text)
-                if (e.category !in s.categories.indices) errors += "${s.id}: Eintrag '${e.text}' hat einen ungültigen Kategorie-Index."
+                e.why?.let { checkLength(s.id, "why", it, MAX_DESCRIPTION) }
+                if (e.category !in s.categories.indices) errors += "${s.id}: Eintrag '${e.text.take(80)}' hat einen ungültigen Kategorie-Index."
             }
         }
         for (s in pack.games.sequences) {
             checkCommon(s.id, s.category, s.tags)
-            checkText(s.id, "title", s.title)
+            checkLength(s.id, "title", s.title, MAX_TITLE, required = true)
+            checkLength(s.id, "instruction", s.instruction, MAX_DESCRIPTION)
+            checkText(s.id, "explanation", s.explanation, required = false)
             if (s.steps.size !in 3..8) errors += "${s.id}: braucht 3–8 Schritte."
             s.steps.forEach { checkText(s.id, "step", it) }
             if (s.steps.map { it.trim().lowercase() }.toSet().size != s.steps.size) errors += "${s.id}: doppelte Schritte."
         }
         for (s in pack.games.scenarios) {
             checkCommon(s.id, s.category, s.tags)
+            checkLength(s.id, "title", s.title, MAX_TITLE, required = true)
             checkText(s.id, "situation", s.situation)
+            checkText(s.id, "explanation", s.explanation, required = false)
             checkText(s.id, "question", s.question)
             if (s.options.size !in 2..6) errors += "${s.id}: braucht 2–6 Optionen."
             s.options.forEach { checkText(s.id, "option", it) }

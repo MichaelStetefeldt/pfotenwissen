@@ -51,6 +51,10 @@ jobs:
             echo "VERSION_NAME=dev-${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           fi
 
+      - name: Hinweis zur Signatur
+        if: env.PFOTEN_KEYSTORE_B64 == ''
+        run: echo "::notice title=Signatur::Kein privater Schlüssel hinterlegt – die APK wird mit dem öffentlichen Schlüssel aus keystore/ signiert (siehe README, Signieren)."
+
       - name: Privaten Release-Schlüssel bereitstellen
         if: env.PFOTEN_KEYSTORE_B64 != ''
         run: |

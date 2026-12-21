@@ -1,5 +1,6 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.library
 
+import android.content.ActivityNotFoundException
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
@@ -45,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,7 +84,13 @@ fun LibraryRoute(onSettings: () -> Unit) {
         onCheck = vm::checkForUpdates,
         onInstall = vm::install,
         onUninstall = vm::uninstall,
-        onImportFile = { picker.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+        onImportFile = {
+            try {
+                picker.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+            } catch (_: ActivityNotFoundException) {
+                vm.showMessage("Auf diesem Gerät gibt es keine Dateiauswahl.")
+            }
+        },
         onSelectTopic = vm::selectTopic,
         onAddSource = vm::addSource,
         onRemoveSource = vm::removeSource,
@@ -127,7 +137,8 @@ fun LibraryScreen(
             return@Scaffold
         }
         LazyColumn(
-            Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+            // Full padding: in landscape a side navigation bar arrives as start/end padding.
+            Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -200,11 +211,15 @@ private fun TopicCard(
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = selected, onClick = onSelect)
+            // The whole row is the radio button, so the topic name is part of it (and TalkBack reads it).
+            Row(
+                Modifier.fillMaxWidth().selectable(selected = selected, onClick = onSelect, role = Role.RadioButton),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("${group.topic.icon} ${group.topic.title}", style = MaterialTheme.typography.titleMedium)
-                    Text(if (selected) "Aktives Thema" else "Tippen zum Lernen", style = MaterialTheme.typography.labelMedium)
+                    Text(if (selected) "Aktives Thema" else "Antippen, um es zu lernen", style = MaterialTheme.typography.labelMedium)
                 }
             }
             group.packs.forEach { installed ->
@@ -253,12 +268,20 @@ private fun UpdateSection(state: LibraryUiState, onCheck: () -> Unit, onInstall:
             Text("Zuletzt gesucht: ${formatTime(state.lastCheck)}", style = MaterialTheme.typography.bodySmall)
         }
         if (update is UpdateState.Done) {
+            if (update.noSourceEnabled) {
+                Text("Keine Quelle eingeschaltet – unten unter „Quellen“ eine aktivieren.", style = MaterialTheme.typography.bodyMedium)
+            }
             update.errors.forEach { Text("⚠ $it", style = MaterialTheme.typography.bodySmall, color = feedback.almost) }
             val actionable = update.actionable
-            if (actionable.isEmpty() && update.offers.isNotEmpty()) {
+            if (actionable.isEmpty() && update.offers.isNotEmpty() && update.errors.isEmpty()) {
                 Text("Alles aktuell ✓", style = MaterialTheme.typography.bodyMedium, color = feedback.good)
             }
-            actionable.forEach { offer -> OfferCard(offer, busy = offer.entry.id in state.busy, onInstall = { onInstall(offer) }) }
+            // Offers from added sources say where they come from; the official source needs no label.
+            val sources = state.sources.associateBy { it.url }
+            actionable.forEach { offer ->
+                val from = sources[offer.sourceUrl]?.takeIf { !it.builtIn }?.name
+                OfferCard(offer, from, busy = offer.entry.id in state.busy, onInstall = { onInstall(offer) })
+            }
             update.offers.filter { it.status == PackStatus.INCOMPATIBLE }.forEach { offer ->
                 Text(
                     "„${offer.entry.title}“ braucht eine neuere App-Version.",
@@ -271,7 +294,7 @@ private fun UpdateSection(state: LibraryUiState, onCheck: () -> Unit, onInstall:
 }
 
 @Composable
-private fun OfferCard(offer: PackOffer, busy: Boolean, onInstall: () -> Unit) {
+private fun OfferCard(offer: PackOffer, sourceName: String?, busy: Boolean, onInstall: () -> Unit) {
     val entry = offer.entry
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -284,6 +307,7 @@ private fun OfferCard(offer: PackOffer, busy: Boolean, onInstall: () -> Unit) {
                 "Neu · Version ${entry.version}"
             }
             Text("$status · ${entry.questions} Fragen · ${entry.gameItems} Spielinhalte$size", style = MaterialTheme.typography.bodySmall)
+            if (sourceName != null) Text("Aus der Quelle „$sourceName“", style = MaterialTheme.typography.bodySmall)
             Button(onClick = onInstall, enabled = !busy) {
                 if (busy) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -301,17 +325,29 @@ private fun OfferCard(offer: PackOffer, busy: Boolean, onInstall: () -> Unit) {
 private fun SourceRow(source: SourceEntity, enabled: Boolean, onToggle: (Boolean) -> Unit, onRemove: () -> Unit) {
     val feedback = LocalFeedbackColors.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Switch(checked = source.enabled, onCheckedChange = onToggle, enabled = enabled)
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(source.name, style = MaterialTheme.typography.bodyLarge)
-            if (source.builtIn) {
-                Text("Standardquelle – lässt sich abschalten, nicht löschen", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Switch and text form one control, so the source name is read together with the switch.
+        Row(
+            Modifier.weight(1f).toggleable(value = source.enabled, enabled = enabled, role = Role.Switch, onValueChange = onToggle),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Switch(checked = source.enabled, onCheckedChange = null, enabled = enabled)
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text(source.name, style = MaterialTheme.typography.bodyLarge)
+                if (source.builtIn) {
+                    Text(
+                        "Standardquelle – lässt sich abschalten, nicht löschen",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(source.url, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                source.lastError?.let { Text("⚠ $it", style = MaterialTheme.typography.bodySmall, color = feedback.almost) }
             }
-            Text(source.url, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-            source.lastError?.let { Text("⚠ $it", style = MaterialTheme.typography.bodySmall, color = feedback.almost) }
         }
         if (!source.builtIn) {
-            IconButton(onClick = onRemove, enabled = enabled) { Icon(Icons.Rounded.Delete, contentDescription = "Quelle entfernen") }
+            IconButton(onClick = onRemove, enabled = enabled) {
+                Icon(Icons.Rounded.Delete, contentDescription = "Quelle „${source.name}“ entfernen")
+            }
         }
     }
 }

@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.Lifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -89,21 +91,26 @@ fun AppNavigation(nav: NavHostController = rememberNavController()) {
             startDestination = Routes.HOME,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            composable(Routes.HOME) {
+            // Every navigation callback goes through ifResumed: a fast second tap lands while the screen is
+            // already animating out (it stays visible and clickable for a moment) and must do nothing.
+            composable(Routes.HOME) { entry ->
                 HomeRoute(
-                    onStartQuiz = { mode, category -> nav.navigate(Routes.quiz(mode, category)) },
-                    onFocus = { nav.navigate(Routes.FOCUS) },
-                    onSettings = { nav.navigate(Routes.SETTINGS) },
-                    onLibrary = { nav.navigateToTab(Routes.LIBRARY) },
+                    onStartQuiz = { mode, category -> entry.ifResumed { nav.navigate(Routes.quiz(mode, category)) } },
+                    onFocus = { entry.ifResumed { nav.navigate(Routes.FOCUS) } },
+                    onSettings = { entry.ifResumed { nav.navigate(Routes.SETTINGS) } },
+                    onLibrary = { entry.ifResumed { nav.navigateToTab(Routes.LIBRARY) } },
                 )
             }
-            composable(Routes.GAMES) {
-                GamesRoute(onPlay = { nav.navigate(Routes.game(it)) }, onSettings = { nav.navigate(Routes.SETTINGS) })
+            composable(Routes.GAMES) { entry ->
+                GamesRoute(
+                    onPlay = { id -> entry.ifResumed { nav.navigate(Routes.game(id)) } },
+                    onSettings = { entry.ifResumed { nav.navigate(Routes.SETTINGS) } },
+                )
             }
-            composable(Routes.PROGRESS) { ProgressRoute(onSettings = { nav.navigate(Routes.SETTINGS) }) }
-            composable(Routes.LIBRARY) { LibraryRoute(onSettings = { nav.navigate(Routes.SETTINGS) }) }
-            composable(Routes.SETTINGS) { SettingsRoute(onBack = { nav.popBackStack() }) }
-            composable(Routes.FOCUS) { FocusRoute(onBack = { nav.popBackStack() }) }
+            composable(Routes.PROGRESS) { entry -> ProgressRoute(onSettings = { entry.ifResumed { nav.navigate(Routes.SETTINGS) } }) }
+            composable(Routes.LIBRARY) { entry -> LibraryRoute(onSettings = { entry.ifResumed { nav.navigate(Routes.SETTINGS) } }) }
+            composable(Routes.SETTINGS) { entry -> SettingsRoute(onBack = { entry.ifResumed { nav.back() } }) }
+            composable(Routes.FOCUS) { entry -> FocusRoute(onBack = { entry.ifResumed { nav.back() } }) }
             composable(
                 Routes.QUIZ,
                 arguments = listOf(
@@ -118,19 +125,32 @@ fun AppNavigation(nav: NavHostController = rememberNavController()) {
                 QuizRoute(
                     mode = entry.arguments?.getString("mode") ?: "learn",
                     categoryId = entry.arguments?.getString("category"),
-                    onClose = { nav.popBackStack() },
+                    onClose = { entry.ifResumed { nav.back() } },
                     // The game replaces the finished round, so "back" from the game leads home.
                     onPlayGame = { id ->
-                        nav.navigate(Routes.game(id)) { popUpTo(Routes.HOME) }
+                        entry.ifResumed { nav.navigate(Routes.game(id)) { popUpTo(Routes.HOME) } }
                     },
-                    onFocus = { nav.navigate(Routes.FOCUS) { popUpTo(Routes.HOME) } },
+                    onFocus = { entry.ifResumed { nav.navigate(Routes.FOCUS) { popUpTo(Routes.HOME) } } },
                 )
             }
             composable(Routes.GAME, arguments = listOf(navArgument("gameId") { type = NavType.StringType })) { entry ->
-                GameHostRoute(gameId = entry.arguments?.getString("gameId").orEmpty(), onClose = { nav.popBackStack() })
+                GameHostRoute(
+                    gameId = entry.arguments?.getString("gameId").orEmpty(),
+                    onClose = { entry.ifResumed { nav.back() } },
+                )
             }
         }
     }
+}
+
+/** Only the screen in front may navigate; see the comment in [AppNavigation]. */
+private inline fun NavBackStackEntry.ifResumed(action: () -> Unit) {
+    if (lifecycle.currentState == Lifecycle.State.RESUMED) action()
+}
+
+/** Back, but never past the start screen (that would leave an empty window). */
+private fun NavHostController.back() {
+    if (previousBackStackEntry != null) popBackStack()
 }
 
 private fun NavHostController.navigateToTab(route: String) {

@@ -147,7 +147,7 @@ fun HomeScreen(
                 modifier = Modifier.padding(padding),
                 action = { Button(onClick = onLibrary) { Text("Zur Bibliothek") } },
             )
-            else -> HomeList(state, PaddingValues(top = padding.calculateTopPadding()), onStartQuiz, onFocus, onSelectTopic)
+            else -> HomeList(state, padding, onStartQuiz, onFocus, onSelectTopic) // full padding: side system bars in landscape
         }
     }
 }

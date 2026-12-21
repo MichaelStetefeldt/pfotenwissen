@@ -24,7 +24,8 @@ Voraussetzung: Android 8.0 oder neuer.
 
 - **Lernrunden** mit 5 Fragen (einstellbar: 5/10/15/20). Nach jeder Antwort: Erklärung, „Gut zu wissen“ und ggf. Quelle.
 - **Fehlertraining** (Karteikasten): Falsch beantwortete Fragen kommen noch am selben Tag wieder, richtige wandern ein
-  Fach weiter und kommen in wachsenden Abständen (1, 2, 4, 8, 16 Tage).
+  Fach weiter und kommen in wachsenden Abständen (2, 4, 8, 16 Tage). Wer eine Frage vor ihrem Termin noch einmal
+  richtig beantwortet, übt zusätzlich – die Frage rückt dadurch aber nicht vor, sonst ginge der Abstand verloren.
 - **Fokus**: Kapitel, Themen (z. B. „Rückruf“, „Leine“) und Schwierigkeit frei kombinieren.
 - **Wochenziel** statt Tages-Serie, z. B. 4 von 7 Tagen. Ein Tag zählt ab 5 Fragen oder einem Spiel.
 - **8 Minispiele** (je etwa eine Minute), auf Wunsch als Pause nach einer Lernrunde angeboten.
@@ -40,7 +41,7 @@ Voraussetzung: Android 8.0 oder neuer.
 | „Weiß ich nicht“-Knopf | Ehrlich statt geraten: Die Frage kommt dann gezielt wieder, statt zufällig als „gewusst“ zu gelten. |
 | Bernstein statt Rot bei Fehlern | Fehler gehören zum Lernen. Ein Alarm-Rot fühlt sich nach Versagen an; das hält eher vom Weitermachen ab. |
 | Wochenziel statt Serie | Serien („Streaks“) erzeugen Druck – reißt die Serie, fühlt sich alles verloren an. Ein Wochenziel verzeiht einen schlechten Tag. |
-| Keine Punkte, Level oder Abzeichen | Bewusst weggelassen: Motivation kommt aus sichtbarem Fortschritt und Abwechslung, nicht aus Sammelzwang. |
+| Keine Level, Abzeichen oder Punktekonto | Bewusst weggelassen: Motivation kommt aus sichtbarem Fortschritt und Abwechslung, nicht aus Sammelzwang. Die Minispiele zeigen nur dein Ergebnis und deinen persönlichen Bestwert (z. B. „8 von 10“) – als Vergleich mit dir selbst. |
 | Freiwillige Zwischenspiele | Abwechslung hilft, dranzubleiben. Das Angebot ist immer mit einem Tipp abzulehnen und lässt sich ganz abschalten. |
 | Vibration aus, „Bewegungen reduzieren“ möglich | Was den einen motiviert, lenkt die andere ab. Beides ist einstellbar; die Android-Einstellung „Animationen entfernen“ wird beachtet. |
 
@@ -48,7 +49,7 @@ Voraussetzung: Android 8.0 oder neuer.
 
 | Spiel | Inhalt | Ablauf | Zeitdruck |
 |---|---|---|---|
-| ⚡ Blitzrunde | Wahr/Falsch | 10 Aussagen in 60 Sekunden; Raten lohnt sich nicht, es zählt, was stimmt | ja |
+| ⚡ Blitzrunde | Wahr/Falsch | Bis zu 10 Aussagen in 60 Sekunden; Raten lohnt sich nicht, es zählt, was stimmt | ja |
 | 🧠 Memory | Begriff ↔ Bedeutung | 6 Paare; Kartenrückseite verrät „Begriff“ oder „Bedeutung“ | nein |
 | 🔢 Reihenfolge | Abläufe | Schritte der Reihe nach antippen (geht auch einhändig und mit Screenreader) | nein |
 | 🐕 Hund verstehen | Alltagssituationen | Situation lesen, Deutung wählen, Erklärung lesen | nein |
@@ -119,16 +120,19 @@ Aufbau:
 - `app/` – Android-App: Jetpack Compose (Material 3), Room-Datenbank, Download und Import, Minispiele.
 - `content/` – die Fragenpakete und `index.json`.
 
-Die GitHub Action baut bei jedem Push, führt alle Tests aus und legt die APK als Artefakt ab. Für ein Tag `v*`
-(z. B. `v1.0.0`) erstellt sie zusätzlich ein Release mit der APK.
+Die GitHub Action baut bei jedem Push auf `main` und bei Pull Requests, führt alle Tests aus und legt die APK als
+Artefakt ab. Für ein Tag `v*` (z. B. `v1.0.0`) erstellt sie zusätzlich ein Release mit der APK; Tags mit Bindestrich
+(z. B. `v1.0.0-beta.1`) werden als Vorabversion markiert.
 
 ## Signieren – und warum der Schlüssel im Repo liegt
 
 Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert ist wie die installierte App.
 Zurzeit signiert der Build mit einem **öffentlichen Schlüssel** aus `keystore/debug.keystore`.
 
-- **Pro:** Einfach. Jede Build-Umgebung (CI, eigener Rechner) erzeugt APKs, die sich gegenseitig aktualisieren können.
-  Es gibt kein Geheimnis, das verloren gehen kann.
+- **Pro:** Einfach. Jede Build-Umgebung (CI, eigener Rechner) signiert gleich, ihre APKs können sich also gegenseitig
+  aktualisieren. Es gibt kein Geheimnis, das verloren gehen kann. Einschränkung: Android lehnt ein Update mit
+  kleinerer Versionsnummer ab. Ein lokaler Build hat `versionCode` 1, CI-Builds die Laufnummer. Über eine Version
+  aus den Releases also lokal mit höherer Nummer bauen: `./gradlew :app:assembleDebug -PversionCode=1000`.
 - **Contra:** Da der Schlüssel öffentlich ist, könnte jemand eine manipulierte APK bauen, die sich als Update ausgibt.
   Darum: APKs nur von der Release-Seite dieses Repositorys installieren. Die App speichert nur Lernfortschritt, der
   mögliche Schaden ist also klein.

@@ -107,8 +107,10 @@ class GameLogicTest {
         val deck = List(3) { TrueFalseItem("tf$it", "c", "Aussage $it", isTrue = it % 2 == 0, explanation = "Erklärung") }
         val state = BlitzState(deck, durationMs = 1000)
         assertTrue(state.answer(true)!!.correct)
+        assertNull(state.answer(true), "a double tap must not answer the next statement unseen")
+        state.tick(BlitzState.READ_DELAY_MS)
         assertFalse(state.answer(true)!!.correct)
-        state.tick(999)
+        state.tick(1000 - BlitzState.READ_DELAY_MS - 1)
         assertFalse(state.finished)
         state.tick(5)
         assertTrue(state.finished)

@@ -1,5 +1,6 @@
 package io.github.michaelstetefeldt.pfotenwissen
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -44,6 +45,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * The manifest keeps the activity alive on configuration changes (see the comment there).
+     * The system bar icons were styled for the old light/dark mode, so they are styled again.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        enableEdgeToEdge()
     }
 
     /** "Animationen entfernen" in the Android accessibility settings counts like our own switch. */

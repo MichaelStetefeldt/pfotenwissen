@@ -61,18 +61,19 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalFeedbackColors
 import kotlin.random.Random
 
 /**
- * "Blitzrunde": 10 statements, 60 seconds, true or false.
+ * "Blitzrunde": up to 10 statements, 60 seconds, true or false.
  *
- * The deck is deliberately limited: score = correct answers out of 10. Guessing fast therefore does not pay
- * (expected 5 of 10), reading carefully does. The time limit only adds a little urgency.
+ * The deck is deliberately limited: score = correct answers out of the deck. Guessing fast therefore does not pay
+ * (expected half of them), reading carefully does. The time limit only adds a little urgency.
+ * With a narrow focus the deck can be smaller (at least [minItems]), so the texts say "bis zu 10".
  */
 object BlitzGame : MiniGame {
     override val id = "blitz"
     override val title = "Blitzrunde"
     override val emoji = "⚡"
-    override val tagline = "10 Aussagen in 60 Sekunden: wahr oder falsch?"
+    override val tagline = "Bis zu 10 Aussagen in 60 Sekunden: wahr oder falsch?"
     override val howTo = "Lies jede Aussage und tippe auf „Wahr“ oder „Falsch“. " +
-        "Du hast 60 Sekunden für 10 Aussagen. Raten lohnt sich nicht – es zählt, wie viele stimmen. " +
+        "Du hast 60 Sekunden für bis zu 10 Aussagen. Raten lohnt sich nicht – es zählt, wie viele stimmen. " +
         "Am Ende siehst du jede Aussage mit Erklärung."
     override val kind = GameContentKind.TRUE_FALSE
     override val minItems = 6
@@ -102,6 +103,9 @@ class BlitzState(val deck: List<TrueFalseItem>, val durationMs: Long) {
         private set
     val answers = mutableStateListOf<Answer>()
 
+    /** Game time of the last accepted answer; game time pauses with the game, unlike the wall clock. */
+    private var lastAnswerAt = -READ_DELAY_MS
+
     val current: TrueFalseItem? get() = deck.getOrNull(index)
     val timeUp: Boolean get() = remainingMs <= 0
     val finished: Boolean get() = timeUp || index >= deck.size
@@ -111,15 +115,27 @@ class BlitzState(val deck: List<TrueFalseItem>, val durationMs: Long) {
         if (!finished) remainingMs = (remainingMs - deltaMs).coerceAtLeast(0)
     }
 
-    /** Returns the answer, or null if the game is over. */
+    /**
+     * Returns the answer, or null if the game is over or the tap came within [READ_DELAY_MS] of the
+     * previous answer. Such a tap is a double tap or a bouncing finger: the next statement is not even
+     * visible yet, so it must not be answered by accident.
+     */
     fun answer(saysTrue: Boolean): Answer? {
         val item = current ?: return null
         if (finished) return null
+        val now = durationMs - remainingMs
+        if (now - lastAnswerAt < READ_DELAY_MS) return null
+        lastAnswerAt = now
         val answer = Answer(item, saysTrue)
         answers += answer
         last = answer
         index++
         return answer
+    }
+
+    companion object {
+        /** Nobody reads a new statement this fast; Android's own double-tap window is 300 ms. */
+        const val READ_DELAY_MS = 350L
     }
 
     fun outcome(durationMs: Long): GameOutcome {

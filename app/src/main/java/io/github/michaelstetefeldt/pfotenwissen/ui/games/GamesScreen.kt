@@ -21,6 +21,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.michaelstetefeldt.pfotenwissen.AppContainer
+import io.github.michaelstetefeldt.pfotenwissen.data.db.GameScore
 import io.github.michaelstetefeldt.pfotenwissen.games.MiniGame
 import io.github.michaelstetefeldt.pfotenwissen.games.MiniGames
 import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModel
@@ -37,7 +38,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 
-data class GameCardState(val game: MiniGame, val playable: Boolean, val best: Int?)
+data class GameCardState(val game: MiniGame, val playable: Boolean, val best: GameScore?)
 
 data class GamesUiState(val loading: Boolean = true, val games: List<GameCardState> = emptyList())
 
@@ -78,7 +79,7 @@ fun GamesScreen(state: GamesUiState, onPlay: (String) -> Unit, onSettings: () ->
             return@Scaffold
         }
         LazyColumn(
-            Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+            Modifier.fillMaxSize().padding(padding), // full padding: side system bars in landscape
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -94,7 +95,7 @@ fun GamesScreen(state: GamesUiState, onPlay: (String) -> Unit, onSettings: () ->
                     append(game.tagline)
                     append('\n')
                     append(if (game.calm) "Ohne Zeitdruck" else "Mit Zeitlimit")
-                    if (card.best != null) append(" · Bestwert: ${card.best}")
+                    if (card.best != null) append(" · Bestwert: ${card.best.label}")
                     if (!card.playable) append(" · Braucht mehr Inhalte")
                 }
                 ActionCard(

@@ -130,4 +130,8 @@ data class QuestionMeta(val id: String, val categoryId: String, val difficulty: 
 
 data class KindCount(val kind: String, val count: Int)
 
-data class GameBest(val gameId: String, val best: Int, val plays: Int)
+/** One game result, as needed to find the best one. */
+data class GameScore(val gameId: String, val score: Int, val maxScore: Int) {
+    /** "7 von 10": the maximum depends on the content that was dealt, so raw points are not comparable. */
+    val label: String get() = "$score von $maxScore"
+}

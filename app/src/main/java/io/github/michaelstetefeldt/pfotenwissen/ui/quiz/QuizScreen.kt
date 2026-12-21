@@ -1,6 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.quiz
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.ui.semantics.heading
 import androidx.compose.runtime.remember
 import androidx.compose.material3.HorizontalDivider
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
 import io.github.michaelstetefeldt.pfotenwissen.games.MiniGame
-import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModel
+import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModelWithState
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.EmptyState
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
@@ -62,7 +62,7 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalFeedbackColors
 @Composable
 fun QuizRoute(mode: String, categoryId: String?, onClose: () -> Unit, onPlayGame: (String) -> Unit, onFocus: () -> Unit) {
     val quizMode = QuizMode.fromKey(mode)
-    val vm = appViewModel(key = "quiz-$mode-$categoryId") { QuizViewModel(it, quizMode, categoryId) }
+    val vm = appViewModelWithState(key = "quiz-$mode-$categoryId") { container, saved -> QuizViewModel(container, quizMode, categoryId, saved) }
     val state by vm.state.collectAsStateWithLifecycle()
     QuizScreen(
         state = state,
@@ -150,7 +150,17 @@ private fun QuestionView(
                 modifier = Modifier.fillMaxWidth(),
                 drawStopIndicator = {},
             )
-            AssistChip(onClick = {}, enabled = false, label = { Text(q.categoryTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) })
+            // A plain label, not a (disabled) chip: it is information, not a control.
+            Text(
+                q.categoryTitle,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            )
             Text(q.text, style = MaterialTheme.typography.titleLarge)
             if (q.isMulti) {
                 Text(

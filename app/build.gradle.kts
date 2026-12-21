@@ -63,6 +63,7 @@ android {
         minSdk = 26
         targetSdk = 36
         // CI passes -PversionCode (run number) and -PversionName (from the git tag); local builds use the defaults.
+        // To install a local build over a CI build, pass a higher number: -PversionCode=1000.
         versionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 1
         versionName = providers.gradleProperty("versionName").orNull ?: "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -77,7 +78,8 @@ android {
 
     signingConfigs {
         getByName("debug") {
-            // Shared, non-secret debug key so that debug builds from every machine can update each other.
+            // Shared, non-secret key so that builds from every machine can update each other - as long as the
+            // versionCode is higher (Android refuses downgrades; see -PversionCode below).
             storeFile = rootProject.file("keystore/debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
@@ -85,12 +87,24 @@ android {
         }
         create("release") {
             // The real release key never lives in the repository: CI passes it in via secrets.
-            val storePath = providers.environmentVariable("PFOTEN_KEYSTORE").orNull
-            if (!storePath.isNullOrBlank()) {
+            // Blank values count as unset (GitHub passes "" for a missing secret).
+            fun env(name: String) = providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
+            val storePath = env("PFOTEN_KEYSTORE")
+            val keyVars = listOf("PFOTEN_KEYSTORE_PASSWORD", "PFOTEN_KEY_ALIAS", "PFOTEN_KEY_PASSWORD")
+            if (storePath == null && keyVars.any { env(it) != null }) {
+                // Half a configuration must not silently fall back to the public key.
+                throw GradleException(
+                    "Release-Signatur unvollständig: ${keyVars.filter { env(it) != null }.joinToString()} gesetzt, " +
+                        "aber kein Keystore (PFOTEN_KEYSTORE bzw. Secret PFOTEN_KEYSTORE_B64).",
+                )
+            }
+            if (storePath != null) {
+                val password = env("PFOTEN_KEYSTORE_PASSWORD")
+                    ?: throw GradleException("PFOTEN_KEYSTORE ist gesetzt, aber PFOTEN_KEYSTORE_PASSWORD fehlt.")
                 storeFile = file(storePath)
-                storePassword = providers.environmentVariable("PFOTEN_KEYSTORE_PASSWORD").orNull
-                keyAlias = providers.environmentVariable("PFOTEN_KEY_ALIAS").getOrElse("pfotenwissen")
-                keyPassword = providers.environmentVariable("PFOTEN_KEY_PASSWORD").orNull
+                storePassword = password
+                keyAlias = env("PFOTEN_KEY_ALIAS") ?: "pfotenwissen"
+                keyPassword = env("PFOTEN_KEY_PASSWORD") ?: password
             }
         }
     }

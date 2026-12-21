@@ -1,5 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.quiz
 
+import android.os.SystemClock
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.michaelstetefeldt.pfotenwissen.AppContainer
@@ -53,42 +55,115 @@ class QuizViewModel(
     private val c: AppContainer,
     private val mode: QuizMode,
     private val categoryId: String?,
+    /** Keeps the running round when Android ends the app in the background (see [restore]). */
+    private val saved: SavedStateHandle = SavedStateHandle(),
     private val seedSource: () -> Long = { System.nanoTime() },
+    private val uptimeMs: () -> Long = { SystemClock.uptimeMillis() },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(QuizUiState(title = titleFor(null)))
     val state: StateFlow<QuizUiState> = _state.asStateFlow()
 
-    init {
-        load()
+    /**
+     * Answers are ignored for a moment after a question appears. "Weiß ich nicht" and "Prüfen" sit
+     * where "Weiter" was: without this, the second tap of a double tap would answer a question
+     * nobody has read yet - and send it back to compartment 1.
+     */
+    private var inputAllowedAt = 0L
+
+    private fun settle() {
+        inputAllowedAt = uptimeMs() + SETTLE_MS
     }
 
+    private fun settling(): Boolean = uptimeMs() < inputAllowedAt
+
+    init {
+        viewModelScope.launch { if (!restore()) newRound() }
+        viewModelScope.launch { state.collect { if (!it.loading) persist(it) } }
+    }
+
+    /** Deals a new round ("Noch eine Runde"). */
     fun load() {
-        viewModelScope.launch {
-            _state.value = QuizUiState(loading = true, title = _state.value.title)
-            val topic = c.currentTopic().first()
-            if (topic == null) {
-                _state.value = QuizUiState(loading = false, emptyMessage = "Es sind noch keine Fragen installiert. Schau in die Bibliothek.")
-                return@launch
-            }
-            val settings = c.settings.current
-            val focus = if (categoryId != null) Focus() else settings.focusFor(topic.id)
-            val questions = c.quiz.buildRound(
-                topicId = topic.id,
-                mode = mode.session,
-                focus = focus,
-                categoryId = categoryId,
-                size = settings.roundSize,
-                seed = seedSource(),
-                practiceWeakestIfNothingDue = mode == QuizMode.WEAKEST,
-            )
-            val title = titleFor(questions.firstOrNull()?.categoryTitle)
-            _state.value = if (questions.isEmpty()) {
-                QuizUiState(loading = false, title = title, emptyMessage = emptyMessage(focus))
-            } else {
-                QuizUiState(loading = false, title = title, questions = questions)
-            }
+        viewModelScope.launch { newRound() }
+    }
+
+    private suspend fun newRound() {
+        _state.value = QuizUiState(loading = true, title = _state.value.title)
+        val topic = c.currentTopic().first()
+        if (topic == null) {
+            _state.value = QuizUiState(loading = false, emptyMessage = "Es sind noch keine Fragen installiert. Schau in die Bibliothek.")
+            return
         }
+        val settings = c.settings.current
+        val focus = if (categoryId != null) Focus() else settings.focusFor(topic.id)
+        val questions = c.quiz.buildRound(
+            topicId = topic.id,
+            mode = mode.session,
+            focus = focus,
+            categoryId = categoryId,
+            size = settings.roundSize,
+            seed = seedSource(),
+            practiceWeakestIfNothingDue = mode == QuizMode.WEAKEST,
+        )
+        val title = titleFor(questions.firstOrNull()?.categoryTitle)
+        _state.value = if (questions.isEmpty()) {
+            QuizUiState(loading = false, title = title, emptyMessage = emptyMessage(focus))
+        } else {
+            settle()
+            QuizUiState(loading = false, title = title, questions = questions)
+        }
+    }
+
+    /**
+     * Android may end the app while it is in the background - e.g. while you quickly check a message.
+     * The ViewModel is gone then, but [saved] is not: we continue the same round at the same question
+     * instead of dealing a new one. False if there is nothing (usable) to restore.
+     */
+    private suspend fun restore(): Boolean {
+        val ids = saved.get<ArrayList<String>>(KEY_IDS)?.takeIf { it.isNotEmpty() } ?: return false
+        val orders = saved.get<String>(KEY_ORDERS)?.split(";")?.map { part -> part.split(",").mapNotNull { it.toIntOrNull() } }
+            ?: return false
+        val questions = c.quiz.restoreRound(ids, orders) ?: return false
+        val index = saved.get<Int>(KEY_INDEX) ?: return false
+        val results = saved.get<BooleanArray>(KEY_RESULTS)?.toList().orEmpty()
+        if (index !in questions.indices || results.size > questions.size) return false
+        val answered = when (saved.get<Int>(KEY_ANSWERED)) {
+            ANSWER_WRONG -> Answered(correct = false, gaveUp = false)
+            ANSWER_RIGHT -> Answered(correct = true, gaveUp = false)
+            ANSWER_GAVE_UP -> Answered(correct = false, gaveUp = true)
+            else -> null
+        }
+        settle()
+        _state.value = QuizUiState(
+            loading = false,
+            title = saved.get<String>(KEY_TITLE) ?: titleFor(questions.first().categoryTitle),
+            questions = questions,
+            index = index,
+            selected = saved.get<IntArray>(KEY_SELECTED)?.toSet().orEmpty(),
+            answered = answered,
+            results = results,
+            finished = saved.get<Boolean>(KEY_FINISHED) ?: false,
+            interlude = saved.get<String>(KEY_INTERLUDE)?.let { MiniGames.byId(it) },
+        )
+        return true
+    }
+
+    /** Only small, Bundle-friendly values: ids and positions, never the question texts. */
+    private fun persist(st: QuizUiState) {
+        saved[KEY_IDS] = ArrayList(st.questions.map { it.id })
+        saved[KEY_ORDERS] = st.questions.joinToString(";") { q -> q.answerOrder.joinToString(",") }
+        saved[KEY_INDEX] = st.index
+        saved[KEY_SELECTED] = st.selected.toIntArray()
+        saved[KEY_ANSWERED] = when {
+            st.answered == null -> ANSWER_NONE
+            st.answered.gaveUp -> ANSWER_GAVE_UP
+            st.answered.correct -> ANSWER_RIGHT
+            else -> ANSWER_WRONG
+        }
+        saved[KEY_RESULTS] = st.results.toBooleanArray()
+        saved[KEY_FINISHED] = st.finished
+        saved[KEY_INTERLUDE] = st.interlude?.id
+        saved[KEY_TITLE] = st.title
     }
 
     private fun titleFor(categoryTitle: String?): String = when {
@@ -99,6 +174,8 @@ class QuizViewModel(
 
     private fun emptyMessage(focus: Focus): String = when {
         mode == QuizMode.REVIEW -> "Im Fehlertraining ist gerade nichts fällig. Stark! 💪"
+        mode == QuizMode.WEAKEST && !focus.isEmpty ->
+            "Zu deinem Fokus hast du noch keine Fragen beantwortet. Starte eine Lernrunde oder wähle „Alles gemischt“."
         mode == QuizMode.WEAKEST -> "Du hast noch keine Fragen beantwortet. Starte zuerst eine Lernrunde."
         !focus.isEmpty && categoryId == null -> "Zu deinem Fokus passen gerade keine Fragen. Passe den Fokus an oder wähle „Alles gemischt“."
         else -> "Hier gibt es noch keine Fragen."
@@ -108,7 +185,7 @@ class QuizViewModel(
     fun select(option: Int) {
         val st = _state.value
         val q = st.current ?: return
-        if (st.answered != null || option !in q.options.indices) return
+        if (st.answered != null || option !in q.options.indices || settling()) return
         if (!q.isMulti) {
             submit(setOf(option), gaveUp = false)
             return
@@ -118,11 +195,14 @@ class QuizViewModel(
 
     fun check() {
         val st = _state.value
+        if (settling()) return
         if (st.current?.isMulti == true && st.selected.isNotEmpty()) submit(st.selected, gaveUp = false)
     }
 
     /** "Weiß ich nicht" is honest and counts like a wrong answer: the question comes back soon. */
-    fun dontKnow() = submit(emptySet(), gaveUp = true)
+    fun dontKnow() {
+        if (!settling()) submit(emptySet(), gaveUp = true)
+    }
 
     private fun submit(selected: Set<Int>, gaveUp: Boolean) {
         val st = _state.value
@@ -137,6 +217,7 @@ class QuizViewModel(
         val st = _state.value
         if (st.answered == null) return
         if (!st.isLastQuestion) {
+            settle()
             _state.value = st.copy(index = st.index + 1, selected = emptySet(), answered = null)
         } else {
             viewModelScope.launch {
@@ -161,5 +242,24 @@ class QuizViewModel(
         val game = MiniGames.nextInterlude(c.games.observeCounts(topic.id).first(), s.lastGameId) ?: return null
         c.settings.update { it.copy(roundsSinceInterlude = 0, lastGameId = game.id) }
         return game
+    }
+
+    private companion object {
+        const val SETTLE_MS = 400L
+
+        const val KEY_IDS = "round_ids"
+        const val KEY_ORDERS = "round_answer_orders"
+        const val KEY_INDEX = "round_index"
+        const val KEY_SELECTED = "round_selected"
+        const val KEY_ANSWERED = "round_answered"
+        const val KEY_RESULTS = "round_results"
+        const val KEY_FINISHED = "round_finished"
+        const val KEY_INTERLUDE = "round_interlude"
+        const val KEY_TITLE = "round_title"
+
+        const val ANSWER_NONE = -1
+        const val ANSWER_WRONG = 0
+        const val ANSWER_RIGHT = 1
+        const val ANSWER_GAVE_UP = 2
     }
 }

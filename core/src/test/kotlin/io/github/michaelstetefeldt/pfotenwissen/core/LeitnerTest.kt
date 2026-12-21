@@ -33,10 +33,44 @@ class LeitnerTest {
     @Test
     fun `compartment never exceeds the maximum`() {
         var s: ReviewState? = null
-        repeat(10) { s = Leitner.next(s, correct = true, today = today) }
+        var day = today
+        repeat(10) {
+            s = Leitner.next(s, correct = true, today = day)
+            day = s!!.dueDay // answer each time it is due again
+        }
         val last = s!!
         assertEquals(Leitner.MAX_BOX, last.box)
-        assertEquals(today + Leitner.intervalFor(Leitner.MAX_BOX), last.dueDay)
+        assertEquals(10, last.correct)
+    }
+
+    @Test
+    fun `correct answer before the due day counts but does not move the card`() {
+        val first = Leitner.next(null, correct = true, today = today) // compartment 2, due in 2 days
+        val again = Leitner.next(first, correct = true, today = today) // same sitting
+        assertEquals(first.box, again.box)
+        assertEquals(first.dueDay, again.dueDay)
+        assertEquals(2, again.seen)
+        assertEquals(2, again.correct)
+
+        // Many extra rounds on the same day never reach "sicher".
+        var s = again
+        repeat(10) { s = Leitner.next(s, correct = true, today = today) }
+        assertTrue(s.box < Leitner.SAFE_BOX)
+
+        // On the due day the card moves on as usual.
+        val due = Leitner.next(s, correct = true, today = first.dueDay)
+        assertEquals(3, due.box)
+        assertEquals(first.dueDay + Leitner.intervalFor(3), due.dueDay)
+    }
+
+    @Test
+    fun `wrong answer before the due day still sends the card back`() {
+        val first = Leitner.next(null, correct = true, today = today)
+        val wrong = Leitner.next(first, correct = false, today = today)
+        assertEquals(1, wrong.box)
+        assertTrue(Leitner.isDue(wrong, today))
+        // Compartment 1 is due today, so the next correct answer moves it up right away.
+        assertEquals(2, Leitner.next(wrong, correct = true, today = today).box)
     }
 
     @Test

@@ -21,8 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -342,21 +340,24 @@ private fun Block(
     content: Color,
     border: Color,
 ) {
-    Card(
-        modifier = Modifier
+    // A plain Box, not a Card: a Card (Surface) swallows touches, so a tap on a block would never
+    // reach the column underneath. Blocks are only pictures; the columns take the taps.
+    val shape = RoundedCornerShape(10.dp)
+    Box(
+        Modifier
             .offset(x = x, y = y)
             .size(width = width, height = height)
-            .padding(3.dp),
-        colors = CardDefaults.cardColors(containerColor = container, contentColor = content),
-        border = BorderStroke(2.dp, border),
-        shape = RoundedCornerShape(10.dp),
+            .padding(3.dp)
+            .clip(shape)
+            .background(container)
+            .border(BorderStroke(2.dp, border), shape)
+            .padding(4.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.fillMaxSize().padding(4.dp), contentAlignment = Alignment.Center) {
-            BasicText(
-                text,
-                style = MaterialTheme.typography.labelLarge.copy(color = content, textAlign = TextAlign.Center),
-                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 15.sp),
-            )
-        }
+        BasicText(
+            text,
+            style = MaterialTheme.typography.labelLarge.copy(color = content, textAlign = TextAlign.Center),
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 15.sp),
+        )
     }
 }

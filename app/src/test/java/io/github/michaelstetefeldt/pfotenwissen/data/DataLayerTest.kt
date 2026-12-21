@@ -275,7 +275,12 @@ class DataLayerTest {
 
         assertTrue(games.record("blitz", 5, 10, 1000) == false, "first result is no 'new best'")
         assertTrue(games.record("blitz", 7, 10, 1000))
-        assertEquals(7, games.best("blitz"))
+        assertEquals(7, games.best("blitz")?.score)
+        // Sets differ in size, so a best is the better share, not the higher raw score.
+        assertFalse(games.record("baskets", 7, 10, 1000))
+        assertTrue(games.record("baskets", 6, 6, 1000), "all 6 of 6 beats 7 of 10")
+        assertFalse(games.record("baskets", 8, 10, 1000), "8 of 10 is no new best after a perfect round")
+        assertEquals("6 von 6", games.best("baskets")?.label)
         val week = quiz.observeWeeks(kotlinx.coroutines.flow.flowOf(4), 1).first().single()
         assertEquals(1, week.activeCount, "a game also makes the day count")
     }

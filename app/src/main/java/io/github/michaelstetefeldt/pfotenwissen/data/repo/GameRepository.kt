@@ -6,6 +6,7 @@ import io.github.michaelstetefeldt.pfotenwissen.core.learn.Focus
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import io.github.michaelstetefeldt.pfotenwissen.data.db.GameItemEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.GameResultEntity
+import io.github.michaelstetefeldt.pfotenwissen.data.db.GameScore
 import io.github.michaelstetefeldt.pfotenwissen.games.GameContent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -48,15 +49,28 @@ class GameRepository(
         rows.mapNotNull { row -> GameContentKind.fromKey(row.kind)?.let { it to row.count } }.toMap()
     }
 
-    fun observeBests(): Flow<Map<String, Int>> = games.observeBests().map { rows -> rows.associate { it.gameId to it.best } }
+    fun observeBests(): Flow<Map<String, GameScore>> = games.observeScores().map { rows ->
+        rows.groupBy { it.gameId }.mapValues { (_, scores) -> scores.maxWith(BEST_FIRST) }
+    }
 
-    suspend fun best(gameId: String): Int? = withContext(Dispatchers.IO) { games.best(gameId) }
+    suspend fun best(gameId: String): GameScore? = withContext(Dispatchers.IO) { games.scores(gameId).maxWithOrNull(BEST_FIRST) }
 
     /** Stores the result and counts the game for the weekly goal. Returns true for a new personal best. */
     suspend fun record(gameId: String, score: Int, maxScore: Int, durationMs: Long): Boolean = withContext(Dispatchers.IO) {
-        val previous = games.best(gameId)
+        val previous = best(gameId)
         games.insertResult(GameResultEntity(gameId = gameId, playedAt = clock.now(), score = score, maxScore = maxScore, durationMs = durationMs))
         quiz.recordGamePlayed()
-        previous != null && score > previous
+        previous != null && maxScore > 0 && BEST_FIRST.compare(GameScore(gameId, score, maxScore), previous) > 0
+    }
+
+    private companion object {
+        /**
+         * Better share first ("6 von 6" beats "7 von 10"), then more points. Compared as cross products,
+         * so there is no rounding.
+         */
+        val BEST_FIRST = Comparator<GameScore> { a, b ->
+            val share = (a.score.toLong() * b.maxScore).compareTo(b.score.toLong() * a.maxScore)
+            if (share != 0) share else a.score.compareTo(b.score)
+        }
     }
 }
