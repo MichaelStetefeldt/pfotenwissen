@@ -154,5 +154,42 @@ inhaltliche Korrektur gegengeprüft.
   eine zertifizierte Hundetrainerin, einen Hundetrainer oder eine Fachtierärztin bzw. einen Fachtierarzt für
   Verhaltenskunde steht noch aus.**
 
+### Hintergrund-Artikel und Änderungen in Version 2
+
+Version 2 beider Pakete bringt 60 Hintergrund-Artikel, 6 je Kapitel. Geschrieben sind sie nach dem Abschnitt
+„Hintergrund-Artikel („Wissen“)“, geprüft so:
+
+| Schritt | Was geprüft wurde | Ergebnis |
+|---|---|---|
+| 1. Erstellen | 10 Kapitel, je 6 Kernthemen passend zu den vorhandenen Fragen | 60 Artikel; 268 der 269 Multiple-Choice-Fragen führen zu einem Artikel |
+| 2. Prüfung | jeder Artikel: Fakten, Widersprüche zu den Fragen des Kapitels, Verknüpfungen, Aufbau, Vorlesbarkeit, Sicherheit, Quellen | 32 korrigiert: 20 fachlich (meist zu absolut oder ungenau), 5 Aufbau, 4 Quellenangaben, 2 Widersprüche, 1 sonstiges |
+| 3. Querprüfung | Überschneidungen zwischen den Kapiteln; Widersprüche zwischen allen Artikeln und allen Fragen und Spielinhalten | 5 Artikel auf den Blickwinkel ihres Kapitels geschärft; 6 Widersprüche behoben, meist uneinheitliche Fachbegriffe, einmal ein Praxistipp, der einer Frage widersprach |
+| 4. Hinweise | 41 Meldungen zu 32 bestehenden Fragen und Spielinhalten, die beim Schreiben und Prüfen der Artikel auffielen | 23 korrigiert, 9 unbegründet. Eine Lösung hat sich geändert: Im Auto ist eine gut befestigte Box am sichersten, ein Sicherheitsgeschirr nur nach bestandenem unabhängigem Crashtest (im Test von Stiftung Warentest und TCS 2018 waren alle sechs Geschirre unsicher) |
+| 5. Quellen | alle 162 verschiedenen Quellenangaben der Artikel | alle gefunden und richtig zitiert; nach Abstracts und Katalogeinträgen stützt jede die Aussagen, für die sie steht |
+| 6. Abnahme-Stichprobe | 20 zufällig gezogene Artikel (2 je Kapitel), geprüft ohne Kenntnis der bisherigen Prüfungen | 5 korrigiert: 3 ungenau wiedergegebene Studien, 1 zu weit gehende Empfehlung in der Kurzfassung (Futter verteidigen: fachliche Hilfe schon bei Knurren oder Schnappen), 1 ungenaue Beschreibung |
+| 7. Endkontrolle | die übrigen 40 Artikel, genauso gründlich – weil die Stichprobe noch zu viel fand | 10 korrigiert, 7 davon in der Kurzfassung: Meist fehlte dort der Hinweis, wann fachliche Hilfe nötig ist, oder eine Aussage war zu absolut. Dazu 2 Spielinhalte: Im Auto nie am Halsband anschnallen; „Trigger-Stacking“ ist eine Vermutung, keine gesicherte Erklärung |
+| 8. Gezielte Runde | alle 60 Artikel mit engem Auftrag, weil Stichprobe und Endkontrolle immer wieder dieselben Muster fanden: in der Kurzfassung Hilfe- und Sicherheitshinweise, zu absolute Aussagen und weggelassene Bedingungen; in „Mehr Tiefe“ jede erwähnte Studie gegen ihr Abstract; danach alle Änderungen über alle Kapitel abgeglichen | 50 Artikel geändert. Kurzfassung bei 37 nachgeschärft: Meist steht jetzt in der Kurzfassung selbst, wann fachliche Hilfe nötig ist, oder „oft“ wurde zu „manchmal“, wo die Belege nicht mehr tragen. Studienangaben und Fachbegriffe bei 28 präzisiert, meist Studienform, Gruppen, untersuchte Hunde oder Zahlen. 26 Fragen und Spielinhalte angeglichen, meist an die vorsichtigere Formulierung |
+| 9. Abnahme 2 | 12 neu ausgeloste Artikel, geprüft ohne Kenntnis der bisherigen Prüfungen | 4 korrigiert, inhaltlich davon 2: Eine Studie zur Nasenarbeit war einseitig beschrieben (die Halterinnen und Halter berichteten danach auch von mehr Unruhe), und eine Aussage war zu absolut. Sonst ging es um Sprache und Aufbau: ein mehrdeutiger Kernsatz, ein unerklärter Fachbegriff, eine Wiederholung in „Mehr Tiefe“. Danach 3 Fragen und 1 Spielinhalt an die korrigierten Artikel angeglichen |
+
+Jede Korrektur wurde unabhängig gegengeprüft, bis eine Runde nichts mehr fand (höchstens drei Runden, ab Schritt 8
+vier). Die Gegenprüfungen besserten 16 Korrekturen nach. Mehrmals hatte eine Korrektur dabei selbst einen neuen
+Widerspruch oder eine neue Unschärfe eingebaut. Auch deshalb wird nicht beliebig oft nachgebessert: Jede Änderung ist
+eine neue Fehlerquelle.
+
+**Was das aussagt:** In der ersten Abnahme-Stichprobe brauchte jeder vierte Artikel noch eine inhaltliche Korrektur
+(5 von 20, mit 95 % Sicherheit zwischen etwa 11 und 47 %). Zwei davon betrafen die Sicherheit: die Impf- und
+Entwurmungsvoraussetzungen für Welpenkurse und die Hilfeschwelle, wenn ein Hund Futter verteidigt. Die Endkontrolle
+fand bei den übrigen 40 Artikeln genauso viel (10 von 40). Die gezielte Runde zeigte dann, dass breite Prüfungen eine
+Fehlerart unterschätzen: Mit engem Auftrag fanden sich in 37 von 60 Kurzfassungen fehlende Hilfehinweise, zu
+sichere Formulierungen oder weggelassene Bedingungen. Meist stand die nötige Vorsicht schon in „Mehr Tiefe“, aber
+nicht in der Kurzfassung, die die meisten lesen; ein falscher Rat war selten. In der zweiten Stichprobe danach hatten 2
+von 12 Artikeln noch eine inhaltliche Ungenauigkeit (mit 95 % Sicherheit zwischen etwa 5 und 45 %); keine betraf die
+Sicherheit. Bei so kleinen Stichproben ist das ein Hinweis, kein Beweis, dass die Fehler seltener geworden sind. Dass
+jede neue Prüfung noch sprachliche Kleinigkeiten findet, ist bei Texten normal. Mit vereinzelten Ungenauigkeiten, vor
+allem in Studienbeschreibungen, ist weiter zu rechnen. Die Kurzfassungen sind bewusst vorsichtig formuliert; viele
+Studien in „Mehr Tiefe“ sind klein, und das steht dann dabei. Die Grenzen oben gelten genauso: Alle Prüfungen waren
+KI-Durchgänge, und die Quellenprüfung stützte sich auf Abstracts und Kataloge.
+
 Fehler gefunden? Bitte ein Issue mit der Frage-ID anlegen. Die App zeigt sie unter jeder Erklärung an
-(z. B. `hund-leine-mc-007`).
+(z. B. `hund-leine-mc-007`), bei Artikeln steht die Artikel-ID am Ende. Noch einfacher: In der App „Kommentar oder
+andere Meinung“ antippen und später gesammelt übertragen.

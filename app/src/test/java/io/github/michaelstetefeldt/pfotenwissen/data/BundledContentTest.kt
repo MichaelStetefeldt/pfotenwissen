@@ -54,6 +54,17 @@ class BundledContentTest {
             for (game in MiniGames.all) {
                 assertNotNull(container.games.load(topic.id, game.kind, Focus(), game.minItems), "${game.title}: zu wenig Inhalte")
             }
+
+            // Background articles: every chapter of the bundled pack has some, they open, and questions link to them.
+            val chapters = container.articles.observeChapters(topic.id).first()
+            assertEquals(9, chapters.size, "articles for every chapter of the bundled pack")
+            assertTrue(chapters.all { it.articles.size >= 5 }, chapters.joinToString { "${it.title}: ${it.articles.size}" })
+            for (item in chapters.flatMap { it.articles }) {
+                val article = assertNotNull(container.articles.observeArticle(item.id).first(), "${item.id} opens")
+                assertTrue(article.body.summary.size == 3 && article.body.sections.isNotEmpty() && article.body.tip.isNotBlank(), item.id)
+                assertTrue(item.minutes in 1..3, "${item.id}: the short version takes ${item.minutes} minutes")
+            }
+            assertTrue(round.count { it.article != null } >= round.size / 2, "most questions lead to an article")
         } finally {
             db.close()
         }

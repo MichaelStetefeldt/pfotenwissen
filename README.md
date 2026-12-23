@@ -95,13 +95,13 @@ eigene Klasse ohne UI schreiben (wie `MemoryBoard` oder `BlocksState`), dann las
 
 ## Inhalte
 
-Mitgeliefert (offline ab dem ersten Start): **Hundeerziehung – Grundwissen** mit 241 Fragen und 239 Spielinhalten in
-neun Kapiteln: So lernen Hunde · Belohnung, Timing & Marker · Signale & Grundgehorsam · Leine & Spaziergang · Welpen &
+Mitgeliefert (offline ab dem ersten Start): **Hundeerziehung – Grundwissen** mit 241 Fragen, 239 Spielinhalten und
+54 Hintergrund-Artikeln in neun Kapiteln: So lernen Hunde · Belohnung, Timing & Marker · Signale & Grundgehorsam · Leine & Spaziergang · Welpen &
 Junghunde · Körpersprache & Kommunikation · Stress, Angst & Wohlbefinden · Alltag & Zusammenleben · Problemverhalten
 verstehen.
 
-Online in der Bibliothek: **Mythen & Faktencheck** (28 Fragen, 24 Spielinhalte) – auch als Beispiel dafür, wie
-Updates und neue Pakete ankommen.
+Online in der Bibliothek: **Mythen & Faktencheck** (28 Fragen, 24 Spielinhalte, 6 Artikel) – auch als Beispiel dafür,
+wie Updates und neue Pakete ankommen.
 
 **So sind die Fragen entstanden – und wo die Grenzen liegen:** Die Inhalte wurden KI-gestützt nach einer festen
 Vorgabe erstellt ([`content/SPEC.md`](content/SPEC.md)): belohnungsbasiertes Training nach aktuellem Wissensstand,
@@ -109,9 +109,15 @@ keine Dominanz-Mythen, ehrliche Hinweise, wo die Forschung uneinig ist. Danach h
 jeden Inhalt mindestens zweimal geprüft und jede Korrektur gegengeprüft. Außerdem wurden Dopplungen und Widersprüche
 zwischen den Kapiteln bereinigt, alle Quellenangaben recherchiert und Ratehilfen beseitigt. In einer abschließenden
 Zufallsstichprobe von 80 Inhalten war keine Lösung falsch; 2 Erklärungen waren zu einseitig oder zu absolut und wurden
-korrigiert. Wie genau geprüft wurde und was das aussagt: [`content/SPEC.md`, Abschnitt 7](content/SPEC.md#7-so-wurden-die-mitgelieferten-inhalte-geprüft).
+korrigiert. Die 60 Artikel (seit Version 2 der Pakete) wurden genauso geprüft. Weil in ihrer Abnahme-Stichprobe noch
+jeder vierte eine Korrektur brauchte, bekamen danach alle eine Schlussprüfung und eine gezielte Runde für Kurzfassungen
+und Studienangaben. Dabei zeigte sich: In vielen Kurzfassungen fehlte der Hinweis, wann fachliche Hilfe nötig ist – er
+stand nur in „Mehr Tiefe“. In einer zweiten Stichprobe danach hatten 2 von 12 Artikeln noch eine inhaltliche
+Ungenauigkeit, keine davon sicherheitsrelevant. Wie genau geprüft wurde und was das aussagt:
+[`content/SPEC.md`, Abschnitt 7](content/SPEC.md#7-so-wurden-die-mitgelieferten-inhalte-geprüft).
 **Eine Prüfung durch eine zertifizierte Hundetrainerin oder einen Hundetrainer steht noch aus.** Wer einen Fehler
-findet: bitte ein Issue mit der Frage-ID anlegen – die App zeigt sie unter jeder Erklärung.
+findet: in der App „Kommentar oder andere Meinung“ antippen und später gesammelt übertragen, oder ein Issue mit der
+Frage- bzw. Artikel-ID anlegen – die App zeigt sie unter jeder Erklärung und am Ende jedes Artikels.
 
 Die App ersetzt keinen tierärztlichen Rat und keine Verhaltensberatung.
 
