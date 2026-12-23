@@ -44,12 +44,30 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.WeeklyGoal
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalFeedbackColors
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
-        title = { Text(title, maxLines = 1) },
+        // Long chapter names ("Stress, Angst & Wohlbefinden") would otherwise wrap and lose their second line without
+        // any sign: first a smaller font, then an ellipsis.
+        title = {
+            val style = LocalTextStyle.current
+            BasicText(
+                title,
+                style = style.copy(color = LocalContentColor.current),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = style.fontSize),
+            )
+        },
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
