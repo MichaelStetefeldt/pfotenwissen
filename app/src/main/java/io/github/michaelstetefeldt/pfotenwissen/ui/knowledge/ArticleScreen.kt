@@ -1,5 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.knowledge
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -16,11 +18,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -43,6 +47,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
@@ -59,11 +64,12 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModel
 import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentDialog
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.EmptyState
-import io.github.michaelstetefeldt.pfotenwissen.ui.components.InfoNote
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalFeedbackColors
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalReduceMotion
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -113,6 +119,9 @@ fun ArticleRoute(articleId: String, onBack: () -> Unit, onComments: () -> Unit) 
     val reader = remember { ArticleReader(context) }
     DisposableEffect(reader) { onDispose { reader.shutdown() } }
     val readerState by reader.state.collectAsStateWithLifecycle()
+    val readAloud by reader.finished.collectAsStateWithLifecycle()
+    // Listening to the whole article counts like reading it.
+    LaunchedEffect(readAloud) { if (readAloud > 0) vm.markRead() }
     var deeperOpen by rememberSaveable { mutableStateOf(false) }
 
     ArticleScreen(
@@ -124,6 +133,13 @@ fun ArticleRoute(articleId: String, onBack: () -> Unit, onComments: () -> Unit) 
             state.article?.let { a -> reader.speak(ArticleReader.partsFor(a.title, a.teaser, a.body, withDeeper = deeperOpen)) }
         },
         onStopReading = reader::stop,
+        onRetryReader = reader::retry,
+        onOpenSpeechSettings = {
+            // Not every device has this screen; then the general settings are the best we can do.
+            val tts = Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(tts) }
+                .recoverCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        },
         onReachedEnd = vm::markRead,
         onAddComment = vm::addComment,
         onComments = onComments,
@@ -144,18 +160,37 @@ fun ArticleScreen(
     onComments: () -> Unit,
     onBack: () -> Unit,
     listState: LazyListState = rememberLazyListState(),
+    onRetryReader: () -> Unit = {},
+    onOpenSpeechSettings: () -> Unit = {},
 ) {
     var writing by rememberSaveable { mutableStateOf(false) }
+    var explainReader by rememberSaveable { mutableStateOf(false) }
     val article = state.article
     Scaffold(
         topBar = {
             AppTopBar(article?.categoryTitle?.ifBlank { "Wissen" } ?: "Wissen", onBack = onBack, actions = {
-                if (article != null && readerState !is ReaderState.Unavailable) {
+                if (article != null) {
                     val speaking = readerState is ReaderState.Speaking || readerState is ReaderState.Preparing
-                    IconButton(onClick = if (speaking) onStopReading else onRead) {
+                    val unavailable = readerState is ReaderState.Unavailable
+                    // Stays visible when no voice is there: a tap explains why and tries again (a voice may be installed by now).
+                    IconButton(onClick = {
+                        when {
+                            unavailable -> { onRetryReader(); explainReader = true }
+                            speaking -> onStopReading()
+                            else -> onRead()
+                        }
+                    }) {
                         Icon(
-                            if (speaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
-                            contentDescription = if (speaking) "Vorlesen stoppen" else "Vorlesen",
+                            when {
+                                unavailable -> Icons.AutoMirrored.Rounded.VolumeOff
+                                speaking -> Icons.Rounded.Stop
+                                else -> Icons.AutoMirrored.Rounded.VolumeUp
+                            },
+                            contentDescription = when {
+                                unavailable -> "Vorlesen nicht verfügbar"
+                                speaking -> "Vorlesen stoppen"
+                                else -> "Vorlesen"
+                            },
                         )
                     }
                 }
@@ -170,8 +205,22 @@ fun ArticleScreen(
                 text = "Vielleicht wurde das Paket entfernt oder aktualisiert.",
                 modifier = Modifier.padding(padding),
             )
-            else -> ArticleContent(article, state, deeperOpen, onToggleDeeper, readerState, onReachedEnd, { writing = true }, onComments, listState, Modifier.padding(padding))
+            else -> ArticleContent(article, state, deeperOpen, onToggleDeeper, onReachedEnd, { writing = true }, onComments, listState, Modifier.padding(padding))
         }
+    }
+    if (explainReader && readerState is ReaderState.Unavailable) {
+        AlertDialog(
+            onDismissRequest = { explainReader = false },
+            title = { Text("Vorlesen geht gerade nicht") },
+            text = { Text(readerState.message) },
+            confirmButton = {
+                TextButton(onClick = {
+                    explainReader = false
+                    onOpenSpeechSettings()
+                }) { Text("Zu den Einstellungen") }
+            },
+            dismissButton = { TextButton(onClick = { explainReader = false }) { Text("OK") } },
+        )
     }
     if (writing && article != null) {
         CommentDialog(
@@ -192,7 +241,6 @@ private fun ArticleContent(
     state: ArticleUiState,
     deeperOpen: Boolean,
     onToggleDeeper: () -> Unit,
-    readerState: ReaderState,
     onReachedEnd: () -> Unit,
     onWrite: () -> Unit,
     onComments: () -> Unit,
@@ -201,12 +249,18 @@ private fun ArticleContent(
 ) {
     val feedback = LocalFeedbackColors.current
     val reduceMotion = LocalReduceMotion.current
-    // Read = the end of the short part (the tip) was on screen. Opening alone does not count.
+    // Read = the end of the short part (the tip) was completely on screen, and the article was open for a
+    // moment. Opening alone does not count - also not on a tablet that shows the whole article at once.
     LaunchedEffect(article.id, state.read) {
         if (state.read) return@LaunchedEffect
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.any { it.key == END_OF_SHORT_PART } }
-            .filter { it }
-            .first()
+        coroutineScope {
+            val minimumTime = launch { delay(MIN_OPEN_MS) }
+            snapshotFlow {
+                val info = listState.layoutInfo
+                info.visibleItemsInfo.any { it.key == END_OF_SHORT_PART && it.offset + it.size <= info.viewportEndOffset }
+            }.filter { it }.first()
+            minimumTime.join()
+        }
         onReachedEnd()
     }
     LazyColumn(
@@ -215,13 +269,12 @@ private fun ArticleContent(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        if (readerState is ReaderState.Unavailable) {
-            item(key = "reader") { InfoNote("Vorlesen geht gerade nicht: ${readerState.message}", emoji = "🔇") }
-        }
         item(key = "title") {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(article.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-                Text(article.teaser, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (article.teaser.isNotBlank()) {
+                    Text(article.teaser, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Text("Etwa ${article.minutes} Min. Lesezeit", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -307,10 +360,14 @@ private fun Section(section: ArticleSection) {
 
 @Composable
 private fun Bullet(text: String, style: androidx.compose.ui.text.TextStyle) {
-    Row(Modifier.fillMaxWidth()) {
-        Text("•", style = style, modifier = Modifier.padding(end = 8.dp))
+    // One TalkBack stop per point; the dot itself is decoration.
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        Text("•", style = style, modifier = Modifier.padding(end = 8.dp).clearAndSetSemantics {})
         Text(text, style = style, modifier = Modifier.weight(1f))
     }
 }
 
 private const val END_OF_SHORT_PART = "tip"
+
+/** Minimum time an article is open before it can count as read. */
+private const val MIN_OPEN_MS = 8_000L

@@ -103,8 +103,12 @@ klappt man auf; die App kann Artikel vorlesen. Unter der Erklärung jeder Frage 
 ```
 
 - `questions` dürfen nur Fragen **desselben Pakets** nennen; die App prüft das beim Import.
-- Ältere App-Versionen ignorieren `articles` einfach. Ein Paket mit Artikeln braucht deshalb kein neues Format.
-- Inhaltliche Regeln (Länge, Aufbau, Vorlesbarkeit): [`SPEC.md`](SPEC.md), Abschnitt „Hintergrund-Artikel“.
+- Ältere App-Versionen ignorieren `articles` einfach. Ein Paket mit Artikeln braucht deshalb kein neues Format, aber
+  weiterhin Fragen oder Spielinhalte: Ein Paket nur aus Artikeln würde die erste Beta anbieten und erst nach dem
+  Download ablehnen. Bekommt ein Paket Artikel dazu, erhöhe die Version – die App holt fehlende Artikel aber auch bei
+  gleicher Version nach.
+- Ein Artikel ist in der App eine Datenbankzeile: höchstens 60 000 Zeichen insgesamt, keine Steuerzeichen.
+- Inhaltliche Regeln (Länge, Aufbau, Vorlesbarkeit): [`SPEC.md`](SPEC.md), Abschnitt „Hintergrund-Artikel („Wissen“)“.
 
 ### Minispiel-Inhalte
 

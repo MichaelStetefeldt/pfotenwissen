@@ -199,8 +199,8 @@ fun SettingsScreen(
                 Text(if (unsentComments > 0) "Meine Kommentare ($unsentComments noch nicht übertragen)" else "Meine Kommentare")
             }
             Text(
-                "Kommentare zu Fragen, Artikeln und zur App bleiben auf deinem Handy, bis du sie selbst überträgst – " +
-                    "als GitHub-Issue oder über „Teilen“, zum Beispiel per E-Mail.",
+                "Kommentare zu Fragen, Artikeln und zur App bleiben auf deinem Handy (und in deiner Android-Sicherung, falls eingeschaltet), " +
+                    "bis du sie selbst überträgst – als GitHub-Issue oder über „Teilen“, zum Beispiel per E-Mail.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

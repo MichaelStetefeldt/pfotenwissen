@@ -33,8 +33,9 @@ Voraussetzung: Android 8.0 oder neuer.
   aufklappbarem „Mehr Tiefe“ (Studienlage, Hintergründe), Quellen und Gelesen-Häkchen; auf Wunsch vorgelesen.
   Unter passenden Erklärungen führt „Mehr dazu“ direkt zum Artikel.
 - **Kommentare**: zu jeder Frage (auch zu einer bestimmten Antwort), zu jedem Artikel und zur App. Sie bleiben auf dem
-  Handy, lassen sich ändern und löschen und werden nur auf Knopfdruck übertragen – als vorausgefülltes GitHub-Issue oder
-  über „Teilen“ (zum Beispiel per E-Mail).
+  Handy (und in der Android-Sicherung, falls eingeschaltet), lassen sich ändern und löschen und werden nur auf Knopfdruck
+  übertragen – als vorausgefülltes GitHub-Issue oder über „Teilen“ (zum Beispiel per E-Mail). Mit dabei sind dann die
+  Frage bzw. der Artikeltitel, die gewählte Antwort und die Version von App und betroffenen Paketen.
 - **Bibliothek**: installierte Pakete, Updates, eigene Quellen, Import einer Paketdatei.
 
 ## Warum so? Die Gestaltungsentscheidungen
@@ -148,8 +149,9 @@ Zurzeit signiert der Build mit einem **öffentlichen Schlüssel** aus `keystore/
   kleinerer Versionsnummer ab. Ein lokaler Build hat `versionCode` 1, CI-Builds die Laufnummer. Über eine Version
   aus den Releases also lokal mit höherer Nummer bauen: `./gradlew :app:assembleDebug -PversionCode=1000`.
 - **Contra:** Da der Schlüssel öffentlich ist, könnte jemand eine manipulierte APK bauen, die sich als Update ausgibt.
-  Darum: APKs nur von der Release-Seite dieses Repositorys installieren. Die App speichert nur Lernfortschritt, der
-  mögliche Schaden ist also klein.
+  Sie könnte dann alles lesen, was die App gespeichert hat: Lernfortschritt und deine Kommentare. Darum: APKs nur von
+  der Release-Seite dieses Repositorys installieren – und auf einen privaten Schlüssel wechseln, bevor viele Menschen
+  die App nutzen.
 
 Wechsel auf einen **privaten Schlüssel**: Keystore erzeugen und in den Repository-Secrets hinterlegen:
 `PFOTEN_KEYSTORE_B64` (Keystore als Base64), `PFOTEN_KEYSTORE_PASSWORD`, `PFOTEN_KEY_ALIAS`, `PFOTEN_KEY_PASSWORD`.

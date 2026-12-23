@@ -8,6 +8,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.db.ArticleRow
 import io.github.michaelstetefeldt.pfotenwissen.data.db.MAX_SQL_ARGS
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -51,7 +52,8 @@ class ArticleRepository(private val db: AppDatabase, private val clock: AppClock
             if (orphans.isEmpty()) known else known + ArticleChapter("", "Weitere", orphans.map { it.toItem() })
         }
 
-    fun observeArticle(id: String): Flow<Article?> = articles.observe(id).map { e ->
+    /** A row that cannot be read (should be impossible after validation) shows as "not found" instead of crashing. */
+    fun observeArticle(id: String): Flow<Article?> = articles.observe(id).catch { emit(null) }.map { e ->
         if (e == null) return@map null
         val title = withContext(Dispatchers.IO) { db.contentDao().categories(e.topicId) }.firstOrNull { it.id == e.categoryId }?.title.orEmpty()
         Article(

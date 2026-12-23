@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackArticle
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackCategory
@@ -11,6 +12,9 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.PackQuestion
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackTopic
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.Focus
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.SessionMode
+import io.github.michaelstetefeldt.pfotenwissen.data.content.BundledAssets
+import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetchException
+import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetcher
 import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentImporter
 import io.github.michaelstetefeldt.pfotenwissen.data.content.ForeignIdException
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
@@ -20,7 +24,9 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppClock
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentSubject
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizRepository
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.SettingsRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -126,6 +132,28 @@ class ArticlesAndCommentsTest {
     }
 
     @Test
+    fun articlesDroppedByTheFirstBetaAreFetchedAtTheSameVersion() = runTest {
+        // Beta 1 knew no articles: it installed version 2 from the library and kept only questions.
+        val withArticles = pack(version = 2, articles = listOf(article("basis-a1", "grund", listOf("basis-q-0"))))
+        ContentImporter(db).import(withArticles.copy(articles = emptyList()), PackOrigin.DOWNLOAD, "https://example.org/index.json", clock.now())
+        assertEquals(0, db.contentDao().pack("basis")?.articleCount)
+
+        // The new app brings the same version with articles in the APK.
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().clear().commit()
+        val bundled = object : BundledAssets {
+            override fun packFiles() = listOf("basis.json")
+            override fun read(name: String) = ContentJson.encodePack(withArticles).encodeToByteArray()
+        }
+        val offline = object : ContentFetcher {
+            override suspend fun fetch(url: String, maxBytes: Int): ByteArray = throw ContentFetchException("offline")
+        }
+        ContentRepository(db, SettingsRepository(context), offline, bundled, "https://example.org/index.json", "basis:2:x", clock).ensureReady()
+        assertEquals(1, db.contentDao().pack("basis")?.articleCount, "missing articles are imported although the version is the same")
+        assertEquals(1, ArticleRepository(db, clock).observeChapters("hundeerziehung").first().single().articles.size)
+    }
+
+    @Test
     fun anotherPackCannotTakeOverArticles() = runTest {
         val importer = ContentImporter(db)
         importer.import(pack(articles = listOf(article("shared-article", "grund", listOf("basis-q-0")))), PackOrigin.BUNDLED, null, clock.now())
@@ -135,6 +163,18 @@ class ArticlesAndCommentsTest {
         assertTrue(error.message!!.contains("Paket basis"), error.message)
         assertNull(db.contentDao().pack("fremd"), "nothing of the other pack was written")
         assertNotNull(ArticleRepository(db, clock).observeArticle("shared-article").first(), "the first pack keeps its article")
+    }
+
+    @Test
+    fun onlyThePacksOfTheCommentsGoIntoAHandOver() = runTest {
+        val importer = ContentImporter(db)
+        importer.import(pack(articles = listOf(article("basis-a1", "grund", listOf("basis-q-0")))), PackOrigin.BUNDLED, null, clock.now())
+        importer.import(pack(id = "hundeschule-intern", articles = emptyList()), PackOrigin.FILE, null, clock.now())
+        val comments = CommentRepository(db, clock)
+        comments.add(CommentSubject(CommentTarget.QUESTION, "basis-q-1", "Frage 1?"), "Zur Frage", answerIndex = null)
+        comments.add(CommentSubject(CommentTarget.ARTICLE, "basis-a1", "Artikel"), "Zum Artikel", answerIndex = null)
+        comments.add(CommentSubject.App, "Zur App", answerIndex = null)
+        assertEquals(listOf("basis v1"), comments.packLabelsFor(comments.observeAll().first()), "the private pack stays private")
     }
 
     @Test
@@ -166,6 +206,13 @@ class ArticlesAndCommentsTest {
 
         comments.add(question, "x".repeat(CommentRepository.MAX_TEXT + 100), answerIndex = null)
         assertEquals(CommentRepository.MAX_TEXT, comments.observeAll().first().maxOf { it.text.length })
+
+        // Saving the same text again changes nothing - otherwise it would be sent twice.
+        comments.markSent(listOf(id))
+        comments.update(id, "Nach dem Artikel: doch nicht.", first.answerIndex, first.answerText)
+        assertTrue(comments.observeAll().first().single { it.id == id }.sent)
+        comments.markUnsent(id)
+        assertFalse(comments.observeAll().first().single { it.id == id }.sent, "can be marked as new by hand")
 
         comments.delete(id)
         assertEquals(2, comments.observeAll().first().size)

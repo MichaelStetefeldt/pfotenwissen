@@ -3,6 +3,7 @@ package io.github.michaelstetefeldt.pfotenwissen.data.repo
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import io.github.michaelstetefeldt.pfotenwissen.data.db.CommentEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.CommentTarget
+import io.github.michaelstetefeldt.pfotenwissen.data.db.MAX_SQL_ARGS
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -66,15 +67,29 @@ class CommentRepository(private val db: AppDatabase, private val clock: AppClock
         )
     }
 
-    /** Editing a comment that was already handed over makes it "not yet sent" again. */
+    /**
+     * Editing a comment that was already handed over makes it "not yet sent" again - but only a real change:
+     * saving the same text again must not send it twice.
+     */
     suspend fun update(id: Long, text: String, answerIndex: Int?, answerText: String?) = withContext(Dispatchers.IO) {
-        comments.update(id, text.trim().take(MAX_TEXT), answerIndex, answerText, clock.now())
+        val clean = text.trim().take(MAX_TEXT)
+        val current = comments.get(id) ?: return@withContext
+        if (current.text == clean && current.answerIndex == answerIndex) return@withContext
+        comments.update(id, clean, answerIndex, answerText, clock.now())
     }
 
     suspend fun delete(id: Long) = withContext(Dispatchers.IO) { comments.delete(id) }
 
     suspend fun markSent(ids: List<Long>) = withContext(Dispatchers.IO) {
         if (ids.isNotEmpty()) comments.markSent(ids, clock.now())
+    }
+
+    suspend fun markUnsent(id: Long) = withContext(Dispatchers.IO) { comments.markUnsent(id) }
+
+    /** The packs the comments are about (not every installed pack: a private one is nobody's business). */
+    suspend fun packLabelsFor(selected: List<Comment>): List<String> = withContext(Dispatchers.IO) {
+        val ids = selected.mapNotNull { it.targetId }.distinct()
+        ids.chunked(MAX_SQL_ARGS / 2).flatMap { comments.packLabelsFor(it) }.distinct().sorted()
     }
 
     private fun CommentEntity.toComment() = Comment(

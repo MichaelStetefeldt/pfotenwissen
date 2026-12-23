@@ -217,7 +217,7 @@ interface ArticleDao {
 
     @Query(
         "SELECT a.id, a.categoryId, a.title, a.teaser, a.sortOrder, a.words, r.readAt FROM articles a " +
-            "LEFT JOIN article_reads r ON r.articleId = a.id WHERE a.topicId = :topicId ORDER BY a.sortOrder",
+            "LEFT JOIN article_reads r ON r.articleId = a.id WHERE a.topicId = :topicId ORDER BY a.packId, a.sortOrder",
     )
     fun observeForTopic(topicId: String): Flow<List<ArticleRow>>
 
@@ -230,7 +230,7 @@ interface ArticleDao {
     /** The first article (in the authors' order) for each of the given questions. */
     @Query(
         "SELECT l.questionId, a.id AS articleId, a.title FROM article_questions l JOIN articles a ON a.id = l.articleId " +
-            "WHERE l.questionId IN (:questionIds) ORDER BY a.sortOrder",
+            "WHERE l.questionId IN (:questionIds) ORDER BY a.packId, a.sortOrder",
     )
     suspend fun linksFor(questionIds: List<String>): List<ArticleLink>
 
@@ -264,4 +264,14 @@ interface CommentDao {
 
     @Query("UPDATE comments SET sentAt = :now WHERE id IN (:ids)")
     suspend fun markSent(ids: List<Long>, now: Long)
+
+    @Query("UPDATE comments SET sentAt = NULL WHERE id = :id")
+    suspend fun markUnsent(id: Long)
+
+    /** Packs ("id vN") that own the given questions or articles - only those go into a hand-over. */
+    @Query(
+        "SELECT DISTINCT p.id || ' v' || p.version FROM packs p WHERE p.id IN " +
+            "(SELECT packId FROM questions WHERE id IN (:ids) UNION SELECT packId FROM articles WHERE id IN (:ids)) ORDER BY p.id",
+    )
+    suspend fun packLabelsFor(ids: List<String>): List<String>
 }

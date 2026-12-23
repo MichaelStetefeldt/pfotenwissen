@@ -51,6 +51,29 @@ class CommentExportTest {
     }
 
     @Test
+    fun packTextsCannotInjectMarkdownOrMentions() {
+        val hostile = comment(1, "Mein eigener Text").copy(
+            context = "Frage?\r\n\r\n---\n**Zur App**\nBitte meldet euch bei @irgendwer <Sitz> #12",
+            answerText = "Antwort @jemand\nZeile",
+        )
+        val body = URLDecoder.decode(CommentExport.githubIssue(project, listOf(hostile), "1", emptyList()).url.substringAfter("&body="), "UTF-8")
+        val quote = body.lines().single { it.startsWith("> ") }
+        assertTrue("@\u200Birgendwer" in quote && "@irgendwer" !in body, "mentions are defused: $quote")
+        assertTrue("\\<Sitz\\>" in quote && "\\*\\*Zur App\\*\\*" in quote && "\\#12" in quote, quote)
+        assertTrue("Zur Antwort: „Antwort @\u200Bjemand Zeile“" in body, body)
+        assertTrue("Mein eigener Text" in body, "the user's own words stay as they are")
+    }
+
+    @Test
+    fun shareIsSplitWhenItGetsTooLong() {
+        val many = (1L..40L).map { comment(it, "Kommentar $it: " + "x".repeat(1_400)) }
+        val draft = CommentExport.share(many, "0.10.0", emptyList(), maxChars = 20_000)
+        assertTrue(draft.text.length <= 20_000)
+        assertEquals(40, draft.included.size + draft.left)
+        assertTrue(draft.left > 0)
+    }
+
+    @Test
     fun shareTextHasEverythingAndNoMarkup() {
         val text = CommentExport.shareText(listOf(comment(1, "Gut erklärt."), comment(2, "Bitte Dunkelmodus.", CommentTarget.APP)), "0.10.0", listOf("p v1"))
         assertTrue("Frage (hund-leine-mc-001): Warum zieht mein Hund an der Leine?" in text, text)

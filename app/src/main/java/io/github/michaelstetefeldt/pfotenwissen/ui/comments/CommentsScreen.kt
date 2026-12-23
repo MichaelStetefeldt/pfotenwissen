@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -38,7 +40,6 @@ import androidx.lifecycle.viewModelScope
 import io.github.michaelstetefeldt.pfotenwissen.AppContainer
 import io.github.michaelstetefeldt.pfotenwissen.BuildConfig
 import io.github.michaelstetefeldt.pfotenwissen.data.db.CommentTarget
-import io.github.michaelstetefeldt.pfotenwissen.data.db.PackEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.Comment
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentExport
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentSubject
@@ -51,7 +52,7 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.SectionTitle
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -61,7 +62,6 @@ import java.time.format.DateTimeFormatter
 data class CommentsUiState(
     val loading: Boolean = true,
     val comments: List<Comment> = emptyList(),
-    val packs: List<String> = emptyList(),
 ) {
     val unsent: List<Comment> get() = comments.filter { !it.sent }
     val sent: List<Comment> get() = comments.filter { it.sent }
@@ -71,9 +71,12 @@ data class CommentsUiState(
 data class Handover(val ids: List<Long>, val left: Int, val viaGitHub: Boolean)
 
 class CommentsViewModel(private val c: AppContainer) : ViewModel() {
-    val state: StateFlow<CommentsUiState> = combine(c.comments.observeAll(), c.content.packs) { comments, packs ->
-        CommentsUiState(loading = false, comments = comments, packs = packs.map(PackEntity::label))
+    val state: StateFlow<CommentsUiState> = c.comments.observeAll().map { comments ->
+        CommentsUiState(loading = false, comments = comments)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CommentsUiState())
+
+    /** Only the packs the comments are about go into the text. */
+    suspend fun packsFor(comments: List<Comment>): List<String> = c.comments.packLabelsFor(comments)
 
     fun update(comment: Comment, text: String) {
         viewModelScope.launch { c.comments.update(comment.id, text, comment.answerIndex, comment.answerText) }
@@ -90,9 +93,11 @@ class CommentsViewModel(private val c: AppContainer) : ViewModel() {
     fun markSent(ids: List<Long>) {
         viewModelScope.launch { c.comments.markSent(ids) }
     }
-}
 
-private fun PackEntity.label() = "$id v$version"
+    fun markUnsent(comment: Comment) {
+        viewModelScope.launch { c.comments.markUnsent(comment.id) }
+    }
+}
 
 @Composable
 fun CommentsRoute(onBack: () -> Unit) {
@@ -103,6 +108,7 @@ fun CommentsRoute(onBack: () -> Unit) {
     // Not saveable (no Bundle type); losing the question after Android ended the app is harmless.
     var handover by remember { mutableStateOf<Handover?>(null) }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     CommentsScreen(
         state = state,
@@ -110,20 +116,30 @@ fun CommentsRoute(onBack: () -> Unit) {
         onEdit = vm::update,
         onDelete = vm::delete,
         onAddAppComment = vm::addAppComment,
+        onToggleSent = { comment -> if (comment.sent) vm.markUnsent(comment) else vm.markSent(listOf(comment.id)) },
         onGitHub = {
-            val draft = CommentExport.githubIssue(BuildConfig.PROJECT_URL, state.unsent, BuildConfig.VERSION_NAME, state.packs)
-            if (draft.included.isEmpty()) {
-                problem = "Der Kommentar ist zu lang für einen GitHub-Link. Nutze bitte „Teilen“."
-            } else {
-                runCatching { uriHandler.openUri(draft.url) }
-                    .onSuccess { handover = Handover(draft.included, draft.left, viaGitHub = true) }
-                    .onFailure { problem = "Kein Browser gefunden. Nutze bitte „Teilen“." }
+            scope.launch {
+                val comments = state.unsent
+                val draft = CommentExport.githubIssue(BuildConfig.PROJECT_URL, comments, BuildConfig.VERSION_NAME, vm.packsFor(comments))
+                if (draft.included.isEmpty()) {
+                    problem = "Der Kommentar ist zu lang für einen GitHub-Link. Nutze bitte „Teilen“."
+                } else {
+                    runCatching { uriHandler.openUri(draft.url) }
+                        .onSuccess { handover = Handover(draft.included, draft.left, viaGitHub = true) }
+                        .onFailure { problem = "Kein Browser gefunden. Nutze bitte „Teilen“." }
+                }
             }
         },
         onShare = {
-            val comments = state.unsent
-            val ok = share(context, CommentExport.shareSubject(comments.size), CommentExport.shareText(comments, BuildConfig.VERSION_NAME, state.packs))
-            if (ok) handover = Handover(comments.map { it.id }, left = 0, viaGitHub = false) else problem = "Keine App zum Teilen gefunden."
+            scope.launch {
+                val comments = state.unsent
+                val draft = CommentExport.share(comments, BuildConfig.VERSION_NAME, vm.packsFor(comments))
+                when (share(context, CommentExport.shareSubject(draft.included.size), draft.text)) {
+                    ShareResult.STARTED -> handover = Handover(draft.included, draft.left, viaGitHub = false)
+                    ShareResult.NO_APP -> problem = "Auf diesem Gerät gibt es keine App, die Text teilen kann."
+                    ShareResult.FAILED -> problem = "Das Teilen hat nicht geklappt. Versuch es bitte noch einmal oder nutze GitHub."
+                }
+            }
         },
     )
 
@@ -135,11 +151,19 @@ fun CommentsRoute(onBack: () -> Unit) {
                 Text(
                     buildString {
                         append(
-                            if (h.viaGitHub) "Im Browser öffnet sich ein vorausgefülltes GitHub-Issue. Erst mit „Submit new issue“ ist es abgeschickt (dafür brauchst du ein GitHub-Konto)."
-                            else "Erst wenn du die Nachricht in der gewählten App abschickst, ist sie unterwegs.",
+                            if (h.viaGitHub) {
+                                "Im Browser öffnet sich ein vorausgefülltes GitHub-Issue – der Text ist damit schon bei GitHub. " +
+                                    "Öffentlich wird er erst, wenn du dort auf den Knopf zum Erstellen („Create“) tippst; dafür brauchst du ein GitHub-Konto."
+                            } else {
+                                "Unterwegs ist die Nachricht erst, wenn du sie in der gewählten App abschickst."
+                            },
                         )
-                        if (h.left > 0) append(" ${h.left} weitere passen nicht in ein Issue – sende sie danach noch einmal.")
-                        append(" Sollen die Kommentare als übertragen markiert werden?")
+                        when {
+                            h.left == 1 -> append(" Ein weiterer Kommentar passt nicht mehr hinein – sende ihn danach noch einmal.")
+                            h.left > 1 -> append(" ${h.left} weitere passen nicht mehr hinein – sende sie danach noch einmal.")
+                        }
+                        append(if (h.ids.size == 1) " Soll der Kommentar als übertragen markiert werden?" else " Sollen die ${h.ids.size} Kommentare als übertragen markiert werden?")
+                        append(" Das geht auch später noch bei jedem Kommentar einzeln.")
                     },
                 )
             },
@@ -162,17 +186,23 @@ fun CommentsRoute(onBack: () -> Unit) {
     }
 }
 
-private fun share(context: Context, subject: String, text: String): Boolean {
+private enum class ShareResult { STARTED, NO_APP, FAILED }
+
+private fun share(context: Context, subject: String, text: String): ShareResult {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_SUBJECT, subject)
         putExtra(Intent.EXTRA_TEXT, text)
     }
+    // The chooser itself never fails, it just shows "no apps" - so look first (see <queries> in the manifest).
+    if (send.resolveActivity(context.packageManager) == null) return ShareResult.NO_APP
     return try {
         context.startActivity(Intent.createChooser(send, "Kommentare teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        true
+        ShareResult.STARTED
     } catch (_: ActivityNotFoundException) {
-        false
+        ShareResult.NO_APP
+    } catch (_: RuntimeException) {
+        ShareResult.FAILED // e.g. a too large transaction
     }
 }
 
@@ -185,6 +215,7 @@ fun CommentsScreen(
     onAddAppComment: (String) -> Unit,
     onGitHub: () -> Unit,
     onShare: () -> Unit,
+    onToggleSent: (Comment) -> Unit = {},
 ) {
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -201,8 +232,8 @@ fun CommentsScreen(
         ) {
             item {
                 InfoNote(
-                    "Deine Kommentare bleiben auf diesem Handy, bis du sie überträgst. Du kannst sie jederzeit ändern oder löschen – " +
-                        "eine Änderung macht einen schon übertragenen Kommentar wieder „neu“.",
+                    "Deine Kommentare bleiben auf diesem Handy (und in deiner Android-Sicherung, falls du sie eingeschaltet hast), bis du sie überträgst. " +
+                        "Du kannst sie jederzeit ändern oder löschen – eine Änderung macht einen schon übertragenen Kommentar wieder „neu“.",
                     emoji = "💬",
                 )
             }
@@ -223,11 +254,11 @@ fun CommentsScreen(
             }
             if (state.unsent.isNotEmpty()) {
                 item { SectionTitle("Noch nicht übertragen") }
-                items(state.unsent, key = { it.id }) { CommentCard(it, onEdit = { editing = it.id }, onDelete = { deleting = it.id }) }
+                items(state.unsent, key = { it.id }) { CommentCard(it, onEdit = { editing = it.id }, onDelete = { deleting = it.id }, onToggleSent = { onToggleSent(it) }) }
             }
             if (state.sent.isNotEmpty()) {
                 item { SectionTitle("Übertragen") }
-                items(state.sent, key = { it.id }) { CommentCard(it, onEdit = { editing = it.id }, onDelete = { deleting = it.id }) }
+                items(state.sent, key = { it.id }) { CommentCard(it, onEdit = { editing = it.id }, onDelete = { deleting = it.id }, onToggleSent = { onToggleSent(it) }) }
             }
         }
     }
@@ -282,8 +313,9 @@ private fun SendCard(count: Int, onGitHub: () -> Unit, onShare: () -> Unit) {
                 OutlinedButton(onClick = onShare, modifier = Modifier.weight(1f)) { Text("Teilen …") }
             }
             Text(
-                "GitHub-Issues sind öffentlich sichtbar und brauchen ein GitHub-Konto. „Teilen“ schickt den Text über eine App deiner Wahl, " +
-                    "zum Beispiel per E-Mail – die Adresse gibst du dort selbst ein. Mitgeschickt werden nur App- und Paketversion.",
+                "GitHub-Issues gehen öffentlich an das Pfotenwissen-Projekt und brauchen ein GitHub-Konto. „Teilen“ schickt den Text über eine " +
+                    "App deiner Wahl, zum Beispiel per E-Mail an eine Adresse, die du selbst eingibst. Mitgeschickt werden die Frage bzw. der " +
+                    "Artikeltitel, gegebenenfalls die gewählte Antwort sowie die Version der App und der betroffenen Pakete.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -291,7 +323,7 @@ private fun SendCard(count: Int, onGitHub: () -> Unit, onShare: () -> Unit) {
 }
 
 @Composable
-private fun CommentCard(comment: Comment, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun CommentCard(comment: Comment, onEdit: () -> Unit, onDelete: () -> Unit, onToggleSent: () -> Unit) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(contextLine(comment), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
@@ -306,9 +338,10 @@ private fun CommentCard(comment: Comment, onEdit: () -> Unit, onDelete: () -> Un
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = onEdit) { Text("Ändern") }
                 TextButton(onClick = onDelete) { Text("Löschen") }
+                TextButton(onClick = onToggleSent) { Text(if (comment.sent) "Als neu markieren" else "Als übertragen markieren") }
             }
         }
     }

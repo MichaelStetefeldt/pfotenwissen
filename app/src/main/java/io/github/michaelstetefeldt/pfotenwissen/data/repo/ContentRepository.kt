@@ -94,10 +94,11 @@ class ContentRepository(
             val pack = runCatching { ContentJson.parsePack(bundled.read(file).decodeToString()) }.getOrNull() ?: continue
             if (!PackValidator.validate(pack).isValid) continue
             val installed = content.pack(pack.id)
-            // Same version again only if it came from the APK: content may have changed in a local build.
+            // Same version again only if it came from the APK (content may have changed in a local build) or if
+            // its articles are missing: the first beta could not store articles and dropped them on download.
             // A newer version downloaded from the library is never replaced by an older bundled one.
             val wanted = installed == null || installed.version < pack.version ||
-                (installed.origin == PackOrigin.BUNDLED && installed.version == pack.version)
+                (installed.version == pack.version && (installed.origin == PackOrigin.BUNDLED || installed.articleCount < pack.articles.size))
             if (!wanted) continue
             try {
                 importer.import(pack, PackOrigin.BUNDLED, sourceUrl = null, now = clock.now())
@@ -147,6 +148,7 @@ class ContentRepository(
         val now = clock.now()
         val installedPacks = content.packs().associateBy { it.id }
         val installed = installedPacks.mapValues { it.value.version }
+        val installedArticles = installedPacks.mapValues { it.value.articleCount }
         val offers = mutableListOf<PackOffer>()
         val errors = mutableListOf<String>()
         val sources = content.sources().filter { it.enabled }.sortedByDescending { it.builtIn } // official first
@@ -156,7 +158,7 @@ class ContentRepository(
             try {
                 val bytes = fetcher.fetch(source.url, MAX_INDEX_BYTES)
                 val index = ContentJson.parseIndex(bytes.decodeToString())
-                offers += UpdatePlanner.plan(source.url, index, installed).filter { offer ->
+                offers += UpdatePlanner.plan(source.url, index, installed, installedArticles = installedArticles).filter { offer ->
                     installedPacks[offer.entry.id]?.let { mayUpdate(it, source.url) } ?: true
                 }
                 content.updateSourceCheck(source.url, index.name.ifBlank { source.name }, now, null)
@@ -273,16 +275,15 @@ class ContentRepository(
     /** After an install the cached offer list must reflect the new versions. */
     private suspend fun refreshOffers() {
         val state = _updateState.value as? UpdateState.Done ?: return
-        val installed = content.packs().associate { it.id to it.version }
+        val installed = content.packs().associateBy { it.id }
         val refreshed = state.offers.map { offer ->
-            val version = installed[offer.entry.id]
-            val status = when {
-                offer.status == PackStatus.INCOMPATIBLE -> PackStatus.INCOMPATIBLE
-                version == null -> PackStatus.NEW
-                offer.entry.version > version -> PackStatus.UPDATE_AVAILABLE
-                else -> PackStatus.INSTALLED
+            val pack = installed[offer.entry.id]
+            val status = if (offer.status == PackStatus.INCOMPATIBLE) {
+                PackStatus.INCOMPATIBLE
+            } else {
+                UpdatePlanner.statusFor(offer.entry, pack?.version, pack?.articleCount)
             }
-            offer.copy(status = status, installedVersion = version)
+            offer.copy(status = status, installedVersion = pack?.version)
         }
         _updateState.value = state.copy(offers = refreshed)
     }

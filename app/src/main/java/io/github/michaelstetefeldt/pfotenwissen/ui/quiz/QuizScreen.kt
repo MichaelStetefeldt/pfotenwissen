@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material3.Icon
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.semantics.heading
 import androidx.compose.runtime.remember
 import androidx.compose.material3.HorizontalDivider
@@ -154,13 +155,25 @@ private fun QuestionView(
         )
     }
     val scroll = rememberScrollState()
-    LaunchedEffect(state.index) { scroll.scrollTo(0) }
     val answered = state.answered
     val feedback = LocalFeedbackColors.current
+    // These run once per question - not again when coming back from an article ("Mehr dazu"): the saved
+    // scroll position is kept then.
+    var shownIndex by rememberSaveable { mutableIntStateOf(-1) }
+    var revealedIndex by rememberSaveable { mutableIntStateOf(-1) }
+    LaunchedEffect(state.index) {
+        if (shownIndex != state.index) {
+            scroll.scrollTo(0)
+            shownIndex = state.index
+        }
+    }
     // After answering, scroll the explanation into view: it is the point of the learning mode.
     val explanation = remember { BringIntoViewRequester() }
     LaunchedEffect(state.index, answered != null) {
-        if (answered != null) explanation.bringIntoView()
+        if (answered != null && revealedIndex != state.index) {
+            explanation.bringIntoView()
+            revealedIndex = state.index
+        }
     }
 
     Column(modifier.fillMaxSize()) {
@@ -261,6 +274,7 @@ private fun QuestionView(
                             "✓ Gespeichert. Übertragen kannst du ihn unter Einstellungen → „Meine Kommentare“.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
                     }
                     // Outside the live-region card, so TalkBack does not read it after every answer. Copyable,

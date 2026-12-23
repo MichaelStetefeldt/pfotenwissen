@@ -84,6 +84,33 @@ IDs sind dauerhaft, denn der Lernfortschritt hängt an ihnen. Muster: `<präfix>
 `re` (Reihenfolge), `si` (Situation). **Eigene Pakete brauchen ein eigenes Präfix:** Die App lehnt ein Paket ab,
 das IDs eines anderen installierten Pakets verwendet.
 
+## Hintergrund-Artikel („Wissen“)
+
+Optionale, kurze Hintergrundtexte. Sie erklären das *Warum* hinter mehreren Fragen eines Kapitels. In der App
+erreicht man sie über „Mehr dazu“ unter der Erklärung verknüpfter Fragen und über die Seite „Wissen“. Die App zeigt die
+Kurzfassung; „Mehr Tiefe“ klappt man bei Interesse auf. Die App kann Artikel vorlesen.
+
+**Aufbau:**
+1. `title` (10–70 Zeichen): sachlich und neugierig machend, keine reißerischen Fragen.
+2. `teaser` (30–140): ein Satz – worum es geht und was man davon hat.
+3. `summary` – „Das Wichtigste in Kürze“: genau 3 vollständige Sätze. Wer nur diese liest, kennt die Kernaussage.
+4. `sections` – die Kurzfassung: 2–4 Abschnitte mit Zwischenüberschrift, optional 2–6 Stichpunkte (`points`).
+5. `tip` – „Praxistipp“: ein konkreter, sofort umsetzbarer Tipp.
+6. `deeper` – „Mehr Tiefe“: Studienlage, Mechanismen, Grenzen des Wissens, verbreitete Missverständnisse.
+7. `sources`: nur sichere Quellen (Regeln wie Abschnitt 1.7). Wird im Text eine Studie erwähnt, steht sie hier.
+8. `questions`: die Multiple-Choice-Fragen desselben Kapitels, die der Artikel wirklich erklärt – jede Frage
+   höchstens mit einem Artikel.
+
+**Länge:** Kurzfassung (`summary` + `sections` + `tip`) 200–350 Wörter, also ein bis zwei Minuten Lesezeit;
+„Mehr Tiefe“ 200–400 Wörter. Je Kapitel 5–6 Artikel zu verschiedenen Kernthemen.
+
+**Sprache:** Alles aus Abschnitt 2, dazu: kurze Sätze (höchstens etwa 20 Wörter), ein Gedanke pro Absatz, Fachbegriffe
+beim ersten Auftreten erklären, reiner Text ohne Markdown. Gut vorlesbar: Abkürzungen ausschreiben („zum Beispiel“
+statt „z. B.“, „etwa“ statt „ca.“), keine Schrägstrich-Formen. Kein Bezug auf Fragen oder andere Artikel.
+
+**Fachlich:** Abschnitt 1 gilt vollständig. Artikel dürfen den Fragen, Erklärungen und Spielinhalten **nicht
+widersprechen**. In der Kurzfassung vorsichtig formulieren („oft“, „kann“), Details und Studienlage in „Mehr Tiefe“.
+
 ## 7. So wurden die mitgelieferten Inhalte geprüft
 
 Die Inhalte von Version 1 (beide Pakete) hat eine KI nach dieser Vorgabe geschrieben. Danach haben sie mehrere

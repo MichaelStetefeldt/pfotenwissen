@@ -15,20 +15,29 @@ data class PackOffer(
 /** Compares an online index with the installed packs and works out what can be installed or updated. */
 object UpdatePlanner {
 
+    /**
+     * [installedArticles]: articles per installed pack. An app version without article support (the first
+     * beta) installs a pack and silently drops its articles; at the same version the pack then counts as
+     * outdated, so the articles are fetched once the app can show them.
+     */
     fun plan(
         indexUrl: String,
         index: ContentIndex,
         installed: Map<String, Int>,
         supportedFormat: Int = CONTENT_FORMAT,
+        installedArticles: Map<String, Int> = emptyMap(),
     ): List<PackOffer> = index.packs.map { entry ->
         val installedVersion = installed[entry.id]
-        val status = when {
-            entry.format > supportedFormat -> PackStatus.INCOMPATIBLE
-            installedVersion == null -> PackStatus.NEW
-            entry.version > installedVersion -> PackStatus.UPDATE_AVAILABLE
-            else -> PackStatus.INSTALLED
-        }
+        val status = statusFor(entry, installedVersion, installedArticles[entry.id], supportedFormat)
         PackOffer(entry, indexUrl, resolve(indexUrl, entry.file), status, installedVersion)
+    }
+
+    fun statusFor(entry: IndexEntry, installedVersion: Int?, installedArticles: Int?, supportedFormat: Int = CONTENT_FORMAT): PackStatus = when {
+        entry.format > supportedFormat -> PackStatus.INCOMPATIBLE
+        installedVersion == null -> PackStatus.NEW
+        entry.version > installedVersion -> PackStatus.UPDATE_AVAILABLE
+        entry.version == installedVersion && installedArticles != null && entry.articles > installedArticles -> PackStatus.UPDATE_AVAILABLE
+        else -> PackStatus.INSTALLED
     }
 
     /** Keeps one offer per pack id: the highest version, preferring offers that can be installed. */

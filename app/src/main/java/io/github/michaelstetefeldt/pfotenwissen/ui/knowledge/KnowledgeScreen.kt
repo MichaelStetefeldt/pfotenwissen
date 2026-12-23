@@ -103,14 +103,15 @@ fun KnowledgeScreen(state: KnowledgeUiState, onOpen: (String) -> Unit, onSetting
             }
             item {
                 Text(
-                    "${state.read} von ${state.total} Artikeln gelesen",
+                    "${state.read} von ${state.total} ${if (state.total == 1) "Artikel" else "Artikeln"} gelesen",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             state.chapters.forEach { chapter ->
-                item(key = "chapter-${chapter.categoryId}") { SectionTitle(chapter.title) }
-                items(chapter.articles, key = { it.id }) { article -> ArticleCard(article) { onOpen(article.id) } }
+                // ':' never occurs in ids, so chapter and article keys cannot collide (duplicate keys crash a LazyColumn).
+                item(key = "chapter:${chapter.categoryId}") { SectionTitle(chapter.title) }
+                items(chapter.articles, key = { "article:${it.id}" }) { article -> ArticleCard(article) { onOpen(article.id) } }
             }
         }
     }
@@ -126,7 +127,9 @@ private fun ArticleCard(article: ArticleListItem, onClick: () -> Unit) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(article.title, style = MaterialTheme.typography.titleMedium)
-                Text(article.teaser, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (article.teaser.isNotBlank()) {
+                    Text(article.teaser, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 Text(
                     if (article.read) "Gelesen · etwa ${article.minutes} Min." else "Etwa ${article.minutes} Min. Lesezeit",
                     style = MaterialTheme.typography.labelMedium,

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentRepository
 
 /**
@@ -46,8 +47,22 @@ fun CommentDialog(
 ) {
     var text by rememberSaveable { mutableStateOf(initialText) }
     var answer by rememberSaveable { mutableStateOf<Int?>(null) }
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    // A tap next to the dialog must not throw away what someone just wrote; "Zurück" asks first.
+    val leave = { if (text.isNotBlank() && text != initialText) confirmDiscard = true else onDismiss() }
+    if (confirmDiscard) {
+        AlertDialog(
+            onDismissRequest = { confirmDiscard = false },
+            title = { Text("Entwurf verwerfen?") },
+            text = { Text("Was du geschrieben hast, wird nicht gespeichert.") },
+            confirmButton = { TextButton(onClick = onDismiss) { Text("Verwerfen") } },
+            dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("Weiterschreiben") } },
+        )
+        return
+    }
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -73,7 +88,7 @@ fun CommentDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    "Bleibt auf deinem Handy. Übertragen kannst du ihn später unter „Meine Kommentare“.",
+                    "Bleibt auf deinem Handy (und in deiner Android-Sicherung, falls eingeschaltet). Übertragen kannst du ihn später unter „Meine Kommentare“.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -82,7 +97,7 @@ fun CommentDialog(
         confirmButton = {
             TextButton(onClick = { onSave(text.trim(), answer) }, enabled = text.isNotBlank()) { Text(saveLabel) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = leave) { Text("Abbrechen") } },
     )
 }
 

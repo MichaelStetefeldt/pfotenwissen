@@ -132,9 +132,19 @@ class ContentTest {
     }
 
     @Test
-    fun `a pack may consist of articles only`() {
+    fun `articles alone are not a pack and huge articles are refused`() {
+        // The first beta would offer an articles-only pack and refuse it only after the download.
         val onlyArticles = pack(questions = emptyList()).copy(games = PackGames(), articles = listOf(article(questions = emptyList())))
-        assertTrue(PackValidator.validate(onlyArticles).isValid, PackValidator.validate(onlyArticles).errors.joinToString())
+        assertFalse(PackValidator.validate(onlyArticles).isValid)
+
+        // Every single text within its limit, the whole article not: one row must fit Android's cursor window.
+        val sections = List(12) { ArticleSection("Abschnitt $it", "x".repeat(2_900), points = List(12) { "y".repeat(2_900) }) }
+        val huge = article().copy(sections = sections, deeper = sections)
+        val errors = PackValidator.validate(pack().copy(articles = listOf(huge))).errors.joinToString()
+        assertTrue("Artikel ist zu lang" in errors, errors)
+
+        val control = article().copy(tip = "Tipp\u0001")
+        assertTrue("Steuerzeichen" in PackValidator.validate(pack().copy(articles = listOf(control))).errors.joinToString())
     }
 
     @Test
@@ -186,6 +196,15 @@ class ContentTest {
         assertEquals(PackStatus.INSTALLED, offers.getValue("c").status)
         assertEquals(PackStatus.INCOMPATIBLE, offers.getValue("d").status)
         assertEquals("https://example.org/content/packs/a.json", offers.getValue("a").packUrl)
+    }
+
+    @Test
+    fun `same version with articles the installed copy lacks counts as an update`() {
+        val entry = IndexEntry("p", "t", "P", version = 2, file = "packs/p.json", articles = 50)
+        assertEquals(PackStatus.UPDATE_AVAILABLE, UpdatePlanner.statusFor(entry, installedVersion = 2, installedArticles = 0))
+        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 2, installedArticles = 50))
+        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 2, installedArticles = null), "unknown: old behaviour")
+        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 3, installedArticles = 0), "never downgrade")
     }
 
     @Test

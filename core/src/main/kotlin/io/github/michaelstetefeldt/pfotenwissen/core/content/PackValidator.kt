@@ -24,6 +24,8 @@ object PackValidator {
     private const val MAX_POINTS = 12
     private const val MAX_SOURCES = 12
     private const val MAX_LINKS = 50
+    /** A whole article is one database row: even with 3-byte characters this stays far below 2 MB. */
+    private const val MAX_ARTICLE_CHARS = 60_000
     private const val MAX_TEXT = 3_000
     private const val MAX_DESCRIPTION = 1_000
     private const val MAX_TITLE = 200
@@ -63,7 +65,9 @@ object PackValidator {
         if (pack.questions.size > MAX_QUESTIONS) errors += "Zu viele Fragen (${pack.questions.size})."
         if (pack.games.size > MAX_GAME_ITEMS) errors += "Zu viele Spielinhalte (${pack.games.size})."
         if (pack.articles.size > MAX_ARTICLES) errors += "Zu viele Artikel (${pack.articles.size})."
-        if (pack.questions.isEmpty() && pack.games.size == 0 && pack.articles.isEmpty()) errors += "Das Paket enthält keine Inhalte."
+        // Articles alone are not enough: the first beta (no article support) would offer such a pack and
+        // only refuse it after the download.
+        if (pack.questions.isEmpty() && pack.games.size == 0) errors += "Das Paket enthält keine Fragen und keine Spielinhalte."
 
         val categoryIds = mutableSetOf<String>()
         for (c in pack.categories) {
@@ -171,6 +175,12 @@ object PackValidator {
             if (a.questions.size > MAX_LINKS) errors += "${a.id}: zu viele verknüpfte Fragen (${a.questions.size})."
             if (a.questions.toSet().size != a.questions.size) errors += "${a.id}: verknüpft eine Frage doppelt."
             a.questions.filter { it !in questionIds }.take(3).forEach { errors += "${a.id}: verknüpft die unbekannte Frage '${it.take(80)}'." }
+            val chars = a.title.length + a.teaser.length + a.tip.length + a.summary.sumOf { it.length } + a.sources.sumOf { it.length } +
+                (a.sections + a.deeper).sumOf { sec -> sec.heading.length + sec.text.length + sec.points.sumOf { it.length } }
+            if (chars > MAX_ARTICLE_CHARS) errors += "${a.id}: Artikel ist zu lang ($chars von höchstens $MAX_ARTICLE_CHARS Zeichen)."
+            val control = (a.summary + a.tip + (a.sections + a.deeper).flatMap { listOf(it.heading, it.text) + it.points })
+                .any { text -> text.any { it < ' ' && it != '\n' && it != '\t' } }
+            if (control) errors += "${a.id}: enthält Steuerzeichen."
         }
         return Result(errors.distinct(), warnings.distinct())
     }
