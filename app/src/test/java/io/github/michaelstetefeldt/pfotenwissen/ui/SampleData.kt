@@ -1,5 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui
 
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleBody
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CategorizeEntry
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CategorizeSet
 import io.github.michaelstetefeldt.pfotenwissen.core.content.IndexEntry
@@ -10,11 +12,17 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.ScenarioItem
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SequenceItem
 import io.github.michaelstetefeldt.pfotenwissen.core.content.TrueFalseItem
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.WeeklyGoal
+import io.github.michaelstetefeldt.pfotenwissen.data.db.CommentTarget
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackOrigin
 import io.github.michaelstetefeldt.pfotenwissen.data.db.SourceEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.TopicEntity
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.Article
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleChapter
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleListItem
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleRef
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CategoryStat
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.Comment
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
 
 /** Realistic sample content for screenshot tests (kept factually correct, as it may end up in the README). */
@@ -51,6 +59,69 @@ object SampleData {
         source = null,
         difficulty = 1,
         tags = listOf("marker", "timing"),
+        article = ArticleRef("hund-belohnung-ar-002", "Warum der Marker im richtigen Moment kommt"),
+    )
+
+    val article = Article(
+        id = "hund-belohnung-ar-002",
+        topicId = "hundeerziehung",
+        categoryTitle = "Belohnung, Timing & Marker",
+        title = "Warum der Marker im richtigen Moment kommt",
+        teaser = "Ein Markersignal sagt deinem Hund: genau das war es. Dafür muss es pünktlich sein.",
+        body = ArticleBody(
+            summary = listOf(
+                "Ein Marker kündigt die Belohnung an und hält den richtigen Moment fest.",
+                "Kommt er zu spät, belohnst du womöglich etwas anderes.",
+                "Auf jeden Marker folgt eine Belohnung – sonst verliert er seine Bedeutung.",
+            ),
+            sections = listOf(
+                ArticleSection(
+                    "Was ein Marker ist",
+                    "Ein Marker ist ein kurzes Signal, etwa ein Klick oder ein Wort wie „Yes“. Dein Hund lernt: Nach diesem Signal kommt etwas Gutes. " +
+                        "So kannst du ein Verhalten genau in dem Moment bestätigen, in dem es passiert – auch wenn das Leckerli erst eine Sekunde später kommt.",
+                ),
+                ArticleSection(
+                    "So übst du das Timing",
+                    "Gutes Timing ist Übungssache. Übe zuerst ohne Hund.",
+                    points = listOf("Lass einen Ball fallen und klick, wenn er den Boden berührt.", "Markiere dann einfache Bewegungen deines Hundes."),
+                ),
+            ),
+            tip = "Lade den Marker zuerst auf: Signal, dann sofort ein Leckerli – etwa zehnmal hintereinander, ohne dass dein Hund etwas tun muss.",
+            deeper = listOf(
+                ArticleSection(
+                    "Clicker oder Wort?",
+                    "Studien finden bisher keinen klaren Vorteil des Clickers gegenüber einem Markerwort. Entscheidend sind Timing und eine verlässliche Belohnung.",
+                ),
+            ),
+            sources = listOf("Chiandetti et al. (2016): Can clicker training facilitate conditioning in dogs? – Applied Animal Behaviour Science"),
+        ),
+        minutes = 2,
+    )
+
+    val chapters = listOf(
+        ArticleChapter(
+            "belohnung", "Belohnung, Timing & Marker",
+            listOf(
+                ArticleListItem("hund-belohnung-ar-001", "Was für deinen Hund wirklich eine Belohnung ist", "Futter, Spiel, Schnüffeln: Was zählt, entscheidet dein Hund.", 2, read = true),
+                ArticleListItem("hund-belohnung-ar-002", "Warum der Marker im richtigen Moment kommt", "Ein Markersignal sagt deinem Hund: genau das war es.", 2, read = false),
+            ),
+        ),
+        ArticleChapter(
+            "leine", "Leine & Spaziergang",
+            listOf(ArticleListItem("hund-leine-ar-001", "Warum Hunde an der Leine ziehen", "Ziehen ist selten Sturheit – meist hat es sich gelohnt.", 2, read = false)),
+        ),
+    )
+
+    val comments = listOf(
+        Comment(
+            1, CommentTarget.QUESTION, "hund-leine-mc-002", "Warum fällt vielen Hunden das Gehen an lockerer Leine anfangs schwer?",
+            answerIndex = 1, answerText = "Menschen gehen für sie langsam und geradeaus",
+            text = "Bei meinem Hund ist es eher die Aufregung am Anfang des Spaziergangs.", createdAt = 1_766_570_400_000, updatedAt = 1_766_570_400_000, sentAt = null,
+        ),
+        Comment(
+            2, CommentTarget.APP, null, "Pfotenwissen allgemein", null, null,
+            "Ein dunkles Design für abends wäre toll.", 1_766_484_000_000, 1_766_484_000_000, sentAt = 1_766_570_000_000,
+        ),
     )
 
     val stressQuestion = QuizQuestion(

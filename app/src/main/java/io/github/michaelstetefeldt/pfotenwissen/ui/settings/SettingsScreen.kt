@@ -51,12 +51,19 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.ConfirmDialog
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.SectionTitle
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     val settings: StateFlow<AppSettings> = c.settings.settings
+
+    /** Comments not yet handed over (shown next to "Meine Kommentare"). */
+    val unsentComments: StateFlow<Int> = c.comments.observeAll().map { list -> list.count { !it.sent } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     private val _resetDone = MutableStateFlow(false)
     val resetDone: StateFlow<Boolean> = _resetDone.asStateFlow()
@@ -73,11 +80,12 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
 }
 
 @Composable
-fun SettingsRoute(onBack: () -> Unit) {
+fun SettingsRoute(onBack: () -> Unit, onComments: () -> Unit) {
     val vm = appViewModel { SettingsViewModel(it) }
     val settings by vm.settings.collectAsStateWithLifecycle()
     val resetDone by vm.resetDone.collectAsStateWithLifecycle()
-    SettingsScreen(settings, resetDone, vm::update, vm::resetProgress, onBack)
+    val unsent by vm.unsentComments.collectAsStateWithLifecycle()
+    SettingsScreen(settings, resetDone, vm::update, vm::resetProgress, onBack, onComments, unsent)
 }
 
 @Composable
@@ -87,6 +95,8 @@ fun SettingsScreen(
     onChange: ((AppSettings) -> AppSettings) -> Unit,
     onReset: () -> Unit,
     onBack: () -> Unit,
+    onComments: () -> Unit = {},
+    unsentComments: Int = 0,
 ) {
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
@@ -184,6 +194,17 @@ fun SettingsScreen(
                 onChange = { v -> onChange { it.copy(autoUpdateCheck = v) } },
             )
 
+            SectionTitle("Kommentare und Rückmeldung")
+            OutlinedButton(onClick = onComments) {
+                Text(if (unsentComments > 0) "Meine Kommentare ($unsentComments noch nicht übertragen)" else "Meine Kommentare")
+            }
+            Text(
+                "Kommentare zu Fragen, Artikeln und zur App bleiben auf deinem Handy, bis du sie selbst überträgst – " +
+                    "als GitHub-Issue oder über „Teilen“, zum Beispiel per E-Mail.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
             SectionTitle("Daten")
             OutlinedButton(onClick = { confirmReset = true }) { Text("Lernfortschritt zurücksetzen") }
             if (resetDone) Text("Fortschritt wurde zurückgesetzt.", style = MaterialTheme.typography.bodySmall)
@@ -204,7 +225,7 @@ fun SettingsScreen(
             Text(
                 "Wie die Inhalte entstanden sind: KI-gestützt nach einer festen fachlichen Vorgabe geschrieben und in " +
                     "mehreren unabhängigen Durchgängen geprüft – von einer Fachperson aber noch nicht. Fehler entdeckt? " +
-                    "Melde ihn gern auf GitHub, mit der Frage-ID, die unter jeder Erklärung steht.",
+                    "Schreib einen Kommentar unter die Erklärung oder den Artikel und übertrage ihn unter „Meine Kommentare“.",
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
@@ -228,7 +249,8 @@ fun SettingsScreen(
     if (confirmReset) {
         ConfirmDialog(
             title = "Fortschritt zurücksetzen?",
-            text = "Gelöscht werden: Antworten, Fehlertraining, Wochenziel-Verlauf und Spiel-Bestwerte. Die Fragen bleiben installiert.",
+            text = "Gelöscht werden: Antworten, Fehlertraining, Wochenziel-Verlauf, Spiel-Bestwerte und die Gelesen-Häkchen der Artikel. " +
+                "Die Inhalte bleiben installiert, deine Kommentare bleiben erhalten.",
             confirmLabel = "Zurücksetzen",
             onConfirm = {
                 onReset()

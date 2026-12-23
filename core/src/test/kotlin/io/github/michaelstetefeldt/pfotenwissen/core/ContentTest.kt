@@ -1,5 +1,6 @@
 package io.github.michaelstetefeldt.pfotenwissen.core
 
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CategorizeEntry
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CategorizeSet
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentIndex
@@ -7,6 +8,7 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
 import io.github.michaelstetefeldt.pfotenwissen.core.content.GameItemCodec
 import io.github.michaelstetefeldt.pfotenwissen.core.content.IndexEntry
+import io.github.michaelstetefeldt.pfotenwissen.core.content.PackArticle
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackCategory
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackGames
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackQuestion
@@ -93,6 +95,57 @@ class ContentTest {
         }
         val manyEntries = base.games.categorize.single().let { set -> set.copy(items = List(200) { CategorizeEntry("e$it", it % 2) }) }
         assertFalse(PackValidator.validate(base.copy(games = base.games.copy(categorize = listOf(manyEntries)))).isValid)
+    }
+
+    private fun article(id: String = "ar1", questions: List<String> = listOf("q1")) = PackArticle(
+        id = id, category = "c1", title = "Ein Artikel", teaser = "Worum es geht.",
+        summary = listOf("Punkt eins.", "Punkt zwei.", "Punkt drei."),
+        sections = listOf(ArticleSection("Abschnitt", "Text.", points = listOf("a", "b"))),
+        tip = "Tipp.", deeper = listOf(ArticleSection("Mehr", "Tiefe.")),
+        sources = listOf("Autor (2020): Titel – Zeitschrift"), questions = questions, tags = listOf("t1"),
+    )
+
+    @Test
+    fun `articles are validated and must link existing questions`() {
+        assertTrue(PackValidator.validate(pack().copy(articles = listOf(article()))).isValid)
+
+        val result = PackValidator.validate(
+            pack().copy(
+                articles = listOf(
+                    article("ar1", questions = listOf("q1", "q1")),
+                    article("ar2", questions = listOf("gibt-es-nicht")),
+                    article("ar3").copy(sections = emptyList()),
+                    article("ar4").copy(category = "nope"),
+                    article("q1"),
+                ),
+            ),
+        )
+        val all = result.errors.joinToString("\n")
+        assertTrue("ar1: verknüpft eine Frage doppelt" in all, all)
+        assertTrue("ar2: verknüpft die unbekannte Frage 'gibt-es-nicht'" in all, all)
+        assertTrue("ar3: braucht mindestens einen Abschnitt" in all, all)
+        assertTrue("ar4: unbekannte Kategorie" in all, all)
+        assertTrue("ID 'q1' ist doppelt" in all, "an article id must not reuse a question id: $all")
+
+        val huge = article().copy(sections = listOf(ArticleSection("Abschnitt", "x".repeat(3_001))))
+        assertFalse(PackValidator.validate(pack().copy(articles = listOf(huge))).isValid)
+    }
+
+    @Test
+    fun `a pack may consist of articles only`() {
+        val onlyArticles = pack(questions = emptyList()).copy(games = PackGames(), articles = listOf(article(questions = emptyList())))
+        assertTrue(PackValidator.validate(onlyArticles).isValid, PackValidator.validate(onlyArticles).errors.joinToString())
+    }
+
+    @Test
+    fun `older apps can read packs with articles`() {
+        // An app before articles existed has no "articles" property; ignoreUnknownKeys keeps it working.
+        val text = ContentJson.encodePack(pack().copy(articles = listOf(article())))
+        assertTrue("\"articles\"" in text)
+        val reparsed = ContentJson.parsePack(text)
+        assertEquals(1, reparsed.articles.size)
+        assertEquals(article().body(), reparsed.articles.single().body())
+        assertEquals(article().body(), ContentJson.decodeArticleBody(ContentJson.encodeArticleBody(article().body())))
     }
 
     @Test

@@ -127,6 +127,19 @@ class QuizViewModelTest {
     }
 
     @Test
+    fun aCommentRemembersTheAnswerItselfNotItsPositionOnScreen() {
+        val vm = quiz(SavedStateHandle(), seed = 1)
+        val q = vm.ready().current!!
+        vm.addComment("Ich halte diese Antwort auch für richtig.", shownAnswer = 2)
+        runBlocking { withTimeout(10_000) { vm.state.first { it.commentSavedFor == q.id } } }
+        val saved = runBlocking { container.comments.observeAll().first() }.single()
+        assertEquals(q.id, saved.targetId)
+        assertEquals(q.text, saved.context)
+        assertEquals(q.answerOrder[2], saved.answerIndex, "original index, because the order is shuffled every round")
+        assertEquals(q.options[2], saved.answerText)
+    }
+
+    @Test
     fun aDoubleTapDoesNotAnswerTheNextQuestionUnread() {
         val vm = quiz(SavedStateHandle(), seed = 1)
         val dealt = vm.ready()

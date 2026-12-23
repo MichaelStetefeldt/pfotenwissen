@@ -29,6 +29,12 @@ Voraussetzung: Android 8.0 oder neuer.
 - **Fokus**: Kapitel, Themen (z. B. „Rückruf“, „Leine“) und Schwierigkeit frei kombinieren.
 - **Wochenziel** statt Tages-Serie, z. B. 4 von 7 Tagen. Ein Tag zählt ab 5 Fragen oder einem Spiel.
 - **8 Minispiele** (je etwa eine Minute), auf Wunsch als Pause nach einer Lernrunde angeboten.
+- **Wissen**: Hintergrund-Artikel zum Nachlesen, nach Kapiteln. Jeder mit „Das Wichtigste in Kürze“, Praxistipp und
+  aufklappbarem „Mehr Tiefe“ (Studienlage, Hintergründe), Quellen und Gelesen-Häkchen; auf Wunsch vorgelesen.
+  Unter passenden Erklärungen führt „Mehr dazu“ direkt zum Artikel.
+- **Kommentare**: zu jeder Frage (auch zu einer bestimmten Antwort), zu jedem Artikel und zur App. Sie bleiben auf dem
+  Handy, lassen sich ändern und löschen und werden nur auf Knopfdruck übertragen – als vorausgefülltes GitHub-Issue oder
+  über „Teilen“ (zum Beispiel per E-Mail).
 - **Bibliothek**: installierte Pakete, Updates, eigene Quellen, Import einer Paketdatei.
 
 ## Warum so? Die Gestaltungsentscheidungen
@@ -44,6 +50,9 @@ Voraussetzung: Android 8.0 oder neuer.
 | Keine Level, Abzeichen oder Punktekonto | Bewusst weggelassen: Motivation kommt aus sichtbarem Fortschritt und Abwechslung, nicht aus Sammelzwang. Die Minispiele zeigen nur dein Ergebnis und deinen persönlichen Bestwert (z. B. „8 von 10“) – als Vergleich mit dir selbst. |
 | Freiwillige Zwischenspiele | Abwechslung hilft, dranzubleiben. Das Angebot ist immer mit einem Tipp abzulehnen und lässt sich ganz abschalten. |
 | Vibration aus, „Bewegungen reduzieren“ möglich | Was den einen motiviert, lenkt die andere ab. Beides ist einstellbar; die Android-Einstellung „Animationen entfernen“ wird beachtet. |
+| Artikel kurz, Tiefe zum Aufklappen | Wer neugierig ist, will das *Warum* – aber eine Textwand schreckt ab. Die Kurzfassung dauert ein bis zwei Minuten; wer mehr will, klappt „Mehr Tiefe“ auf. Vorlesen hilft, wenn Lesen gerade schwerfällt. |
+| „Mehr dazu“ erst nach der Antwort | Erst abrufen, dann nachlesen: Der Artikel vertieft, was du gerade versucht hast zu beantworten. Vorher gelesen, wäre die Frage nur noch Wiedererkennen. |
+| Kommentare offline, Übertragen von Hand | Deine Gedanken gehören dir: Die App sendet nichts von selbst. Du entscheidest, ob und wie – öffentlich als GitHub-Issue oder privat über „Teilen“. Eine feste E-Mail-Adresse in der App wäre für alle lesbar und zöge Spam an. |
 
 ## Die Minispiele
 

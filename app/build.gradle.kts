@@ -129,6 +129,10 @@ android {
         buildConfig = true
     }
 
+    // The migration test reads the exported Room schemas as assets. Robolectric only sees the assets of the
+    // tested variant, so they go into debug builds; release APKs (the ones handed out) do not contain them.
+    sourceSets.getByName("debug").assets.directories.add("$projectDir/schemas")
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

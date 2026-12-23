@@ -26,6 +26,9 @@ object ContentJson {
     private val stringList = ListSerializer(String.serializer())
     private val intList = ListSerializer(Int.serializer())
 
+    fun encodeArticleBody(body: ArticleBody): String = json.encodeToString(ArticleBody.serializer(), body)
+    fun decodeArticleBody(text: String): ArticleBody = json.decodeFromString(ArticleBody.serializer(), text)
+
     fun encodeStrings(values: List<String>): String = json.encodeToString(stringList, values)
     fun decodeStrings(text: String): List<String> = if (text.isBlank()) emptyList() else json.decodeFromString(stringList, text)
     fun encodeInts(values: List<Int>): String = json.encodeToString(intList, values)

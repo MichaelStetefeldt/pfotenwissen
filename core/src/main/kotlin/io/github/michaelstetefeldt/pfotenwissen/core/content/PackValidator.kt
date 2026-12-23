@@ -19,6 +19,11 @@ object PackValidator {
 
     const val MAX_QUESTIONS = 10_000
     const val MAX_GAME_ITEMS = 10_000
+    const val MAX_ARTICLES = 2_000
+    private const val MAX_SECTIONS = 12
+    private const val MAX_POINTS = 12
+    private const val MAX_SOURCES = 12
+    private const val MAX_LINKS = 50
     private const val MAX_TEXT = 3_000
     private const val MAX_DESCRIPTION = 1_000
     private const val MAX_TITLE = 200
@@ -57,7 +62,8 @@ object PackValidator {
         }
         if (pack.questions.size > MAX_QUESTIONS) errors += "Zu viele Fragen (${pack.questions.size})."
         if (pack.games.size > MAX_GAME_ITEMS) errors += "Zu viele Spielinhalte (${pack.games.size})."
-        if (pack.questions.isEmpty() && pack.games.size == 0) errors += "Das Paket enthält keine Inhalte."
+        if (pack.articles.size > MAX_ARTICLES) errors += "Zu viele Artikel (${pack.articles.size})."
+        if (pack.questions.isEmpty() && pack.games.size == 0 && pack.articles.isEmpty()) errors += "Das Paket enthält keine Inhalte."
 
         val categoryIds = mutableSetOf<String>()
         for (c in pack.categories) {
@@ -139,6 +145,32 @@ object PackValidator {
             if (s.options.size !in 2..6) errors += "${s.id}: braucht 2–6 Optionen."
             s.options.forEach { checkText(s.id, "option", it) }
             if (s.correct !in s.options.indices) errors += "${s.id}: Lösungsindex außerhalb der Optionen."
+        }
+        val questionIds = pack.questions.map { it.id }.toSet()
+        fun checkSections(id: String, field: String, sections: List<ArticleSection>) {
+            if (sections.size > MAX_SECTIONS) errors += "$id: zu viele Abschnitte in '$field' (${sections.size})."
+            sections.forEach { sec ->
+                checkLength(id.take(100), "$field.heading", sec.heading, MAX_TITLE, required = true)
+                checkText(id, "$field.text", sec.text)
+                if (sec.points.size > MAX_POINTS) errors += "$id: zu viele Stichpunkte (${sec.points.size})."
+                sec.points.forEach { checkText(id, "$field.points", it) }
+            }
+        }
+        for (a in pack.articles) {
+            checkCommon(a.id, a.category, a.tags)
+            checkLength(a.id.take(100), "title", a.title, MAX_TITLE, required = true)
+            checkLength(a.id.take(100), "teaser", a.teaser, MAX_DESCRIPTION)
+            if (a.summary.size > MAX_POINTS) errors += "${a.id}: zu viele Punkte in 'summary' (${a.summary.size})."
+            a.summary.forEach { checkText(a.id, "summary", it) }
+            if (a.sections.isEmpty()) errors += "${a.id}: braucht mindestens einen Abschnitt."
+            checkSections(a.id, "sections", a.sections)
+            checkText(a.id, "tip", a.tip, required = false)
+            checkSections(a.id, "deeper", a.deeper)
+            if (a.sources.size > MAX_SOURCES) errors += "${a.id}: zu viele Quellen (${a.sources.size})."
+            a.sources.forEach { checkLength(a.id.take(100), "source", it, MAX_TITLE, required = true) }
+            if (a.questions.size > MAX_LINKS) errors += "${a.id}: zu viele verknüpfte Fragen (${a.questions.size})."
+            if (a.questions.toSet().size != a.questions.size) errors += "${a.id}: verknüpft eine Frage doppelt."
+            a.questions.filter { it !in questionIds }.take(3).forEach { errors += "${a.id}: verknüpft die unbekannte Frage '${it.take(80)}'." }
         }
         return Result(errors.distinct(), warnings.distinct())
     }

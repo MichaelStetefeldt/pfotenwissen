@@ -228,7 +228,8 @@ private fun TopicCard(
                     Column(Modifier.weight(1f)) {
                         Text(pack.title, style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "Version ${pack.version} · ${pack.questionCount} Fragen · ${pack.gameItemCount} Spielinhalte · ${originLabel(pack.origin)}",
+                            "Version ${pack.version} · ${pack.questionCount} Fragen · ${pack.gameItemCount} Spielinhalte" +
+                                (if (pack.articleCount > 0) " · ${pack.articleCount} Artikel" else "") + " · ${originLabel(pack.origin)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -306,7 +307,8 @@ private fun OfferCard(offer: PackOffer, sourceName: String?, busy: Boolean, onIn
             } else {
                 "Neu · Version ${entry.version}"
             }
-            Text("$status · ${entry.questions} Fragen · ${entry.gameItems} Spielinhalte$size", style = MaterialTheme.typography.bodySmall)
+            val articles = if (entry.articles > 0) " · ${entry.articles} Artikel" else ""
+            Text("$status · ${entry.questions} Fragen · ${entry.gameItems} Spielinhalte$articles$size", style = MaterialTheme.typography.bodySmall)
             if (sourceName != null) Text("Aus der Quelle „$sourceName“", style = MaterialTheme.typography.bodySmall)
             Button(onClick = onInstall, enabled = !busy) {
                 if (busy) {

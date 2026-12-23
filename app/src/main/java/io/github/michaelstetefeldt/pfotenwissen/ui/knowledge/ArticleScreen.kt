@@ -1,0 +1,316 @@
+package io.github.michaelstetefeldt.pfotenwissen.ui.knowledge
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import io.github.michaelstetefeldt.pfotenwissen.AppContainer
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
+import io.github.michaelstetefeldt.pfotenwissen.data.db.CommentTarget
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.Article
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentSubject
+import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModel
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentDialog
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.EmptyState
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.InfoNote
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
+import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalFeedbackColors
+import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalReduceMotion
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class ArticleUiState(
+    val loading: Boolean = true,
+    val article: Article? = null,
+    val read: Boolean = false,
+    val comments: Int = 0,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ArticleViewModel(private val c: AppContainer, private val id: String) : ViewModel() {
+    val state: StateFlow<ArticleUiState> = c.articles.observeArticle(id).flatMapLatest { article ->
+        if (article == null) {
+            flowOf(ArticleUiState(loading = false))
+        } else {
+            combine(c.articles.observeRead(id), c.comments.observeCountFor(subjectFor(article))) { read, comments ->
+                ArticleUiState(loading = false, article = article, read = read, comments = comments)
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ArticleUiState())
+
+    fun markRead() {
+        viewModelScope.launch { c.articles.markRead(id) }
+    }
+
+    fun addComment(text: String) {
+        val article = state.value.article ?: return
+        viewModelScope.launch { c.comments.add(subjectFor(article), text, answerIndex = null) }
+    }
+
+    private fun subjectFor(article: Article) = CommentSubject(CommentTarget.ARTICLE, article.id, article.title)
+}
+
+@Composable
+fun ArticleRoute(articleId: String, onBack: () -> Unit, onComments: () -> Unit) {
+    val vm = appViewModel(key = "article-$articleId") { ArticleViewModel(it, articleId) }
+    val state by vm.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val reader = remember { ArticleReader(context) }
+    DisposableEffect(reader) { onDispose { reader.shutdown() } }
+    val readerState by reader.state.collectAsStateWithLifecycle()
+    var deeperOpen by rememberSaveable { mutableStateOf(false) }
+
+    ArticleScreen(
+        state = state,
+        deeperOpen = deeperOpen,
+        onToggleDeeper = { deeperOpen = !deeperOpen },
+        readerState = readerState,
+        onRead = {
+            state.article?.let { a -> reader.speak(ArticleReader.partsFor(a.title, a.teaser, a.body, withDeeper = deeperOpen)) }
+        },
+        onStopReading = reader::stop,
+        onReachedEnd = vm::markRead,
+        onAddComment = vm::addComment,
+        onComments = onComments,
+        onBack = onBack,
+    )
+}
+
+@Composable
+fun ArticleScreen(
+    state: ArticleUiState,
+    deeperOpen: Boolean,
+    onToggleDeeper: () -> Unit,
+    readerState: ReaderState,
+    onRead: () -> Unit,
+    onStopReading: () -> Unit,
+    onReachedEnd: () -> Unit,
+    onAddComment: (String) -> Unit,
+    onComments: () -> Unit,
+    onBack: () -> Unit,
+    listState: LazyListState = rememberLazyListState(),
+) {
+    var writing by rememberSaveable { mutableStateOf(false) }
+    val article = state.article
+    Scaffold(
+        topBar = {
+            AppTopBar(article?.categoryTitle?.ifBlank { "Wissen" } ?: "Wissen", onBack = onBack, actions = {
+                if (article != null && readerState !is ReaderState.Unavailable) {
+                    val speaking = readerState is ReaderState.Speaking || readerState is ReaderState.Preparing
+                    IconButton(onClick = if (speaking) onStopReading else onRead) {
+                        Icon(
+                            if (speaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                            contentDescription = if (speaking) "Vorlesen stoppen" else "Vorlesen",
+                        )
+                    }
+                }
+            })
+        },
+    ) { padding ->
+        when {
+            state.loading -> LoadingBox(Modifier.padding(padding))
+            article == null -> EmptyState(
+                emoji = "📭",
+                title = "Artikel nicht gefunden",
+                text = "Vielleicht wurde das Paket entfernt oder aktualisiert.",
+                modifier = Modifier.padding(padding),
+            )
+            else -> ArticleContent(article, state, deeperOpen, onToggleDeeper, readerState, onReachedEnd, { writing = true }, onComments, listState, Modifier.padding(padding))
+        }
+    }
+    if (writing && article != null) {
+        CommentDialog(
+            title = "Kommentar zum Artikel",
+            context = article.title,
+            onSave = { text, _ ->
+                onAddComment(text)
+                writing = false
+            },
+            onDismiss = { writing = false },
+        )
+    }
+}
+
+@Composable
+private fun ArticleContent(
+    article: Article,
+    state: ArticleUiState,
+    deeperOpen: Boolean,
+    onToggleDeeper: () -> Unit,
+    readerState: ReaderState,
+    onReachedEnd: () -> Unit,
+    onWrite: () -> Unit,
+    onComments: () -> Unit,
+    listState: LazyListState,
+    modifier: Modifier,
+) {
+    val feedback = LocalFeedbackColors.current
+    val reduceMotion = LocalReduceMotion.current
+    // Read = the end of the short part (the tip) was on screen. Opening alone does not count.
+    LaunchedEffect(article.id, state.read) {
+        if (state.read) return@LaunchedEffect
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.any { it.key == END_OF_SHORT_PART } }
+            .filter { it }
+            .first()
+        onReachedEnd()
+    }
+    LazyColumn(
+        modifier.fillMaxSize(),
+        state = listState,
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        if (readerState is ReaderState.Unavailable) {
+            item(key = "reader") { InfoNote("Vorlesen geht gerade nicht: ${readerState.message}", emoji = "🔇") }
+        }
+        item(key = "title") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(article.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+                Text(article.teaser, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Etwa ${article.minutes} Min. Lesezeit", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (article.body.summary.isNotEmpty()) {
+            item(key = "summary") {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Das Wichtigste in Kürze", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                        article.body.summary.forEach { Bullet(it, MaterialTheme.typography.bodyLarge) }
+                    }
+                }
+            }
+        }
+        article.body.sections.forEachIndexed { i, section -> item(key = "section-$i") { Section(section) } }
+        item(key = END_OF_SHORT_PART) {
+            if (article.body.tip.isNotBlank()) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("💡 Praxistipp", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                        Text(article.body.tip, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        }
+        if (article.body.deeper.isNotEmpty()) {
+            item(key = "deeper-toggle") {
+                OutlinedButton(onClick = onToggleDeeper, modifier = Modifier.fillMaxWidth()) {
+                    Icon(if (deeperOpen) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null)
+                    Text(if (deeperOpen) "Mehr Tiefe zuklappen" else "Mehr Tiefe: Studienlage und Hintergründe", modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+            item(key = "deeper") {
+                AnimatedVisibility(
+                    visible = deeperOpen,
+                    enter = if (reduceMotion) EnterTransition.None else expandVertically(),
+                    exit = if (reduceMotion) ExitTransition.None else shrinkVertically(),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        article.body.deeper.forEach { Section(it) }
+                    }
+                }
+            }
+        }
+        if (article.body.sources.isNotEmpty()) {
+            item(key = "sources") {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    HorizontalDivider()
+                    Text("Quellen", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+                    article.body.sources.forEach {
+                        Text(it, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+        item(key = "footer") {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (state.read) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = feedback.good)
+                        Text("Gelesen", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
+                    }
+                }
+                TextButton(onClick = onWrite) { Text("Kommentar oder andere Meinung zu diesem Artikel") }
+                if (state.comments > 0) {
+                    TextButton(onClick = onComments) {
+                        Text(if (state.comments == 1) "Dein Kommentar hierzu: unter „Meine Kommentare“" else "Deine ${state.comments} Kommentare hierzu: unter „Meine Kommentare“")
+                    }
+                }
+                Text("Artikel-ID: ${article.id}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Section(section: ArticleSection) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(section.heading, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        Text(section.text, style = MaterialTheme.typography.bodyLarge)
+        section.points.forEach { Bullet(it, MaterialTheme.typography.bodyLarge) }
+    }
+}
+
+@Composable
+private fun Bullet(text: String, style: androidx.compose.ui.text.TextStyle) {
+    Row(Modifier.fillMaxWidth()) {
+        Text("•", style = style, modifier = Modifier.padding(end = 8.dp))
+        Text(text, style = style, modifier = Modifier.weight(1f))
+    }
+}
+
+private const val END_OF_SHORT_PART = "tip"

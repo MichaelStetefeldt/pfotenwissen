@@ -28,6 +28,8 @@ data class PackEntity(
     val installedAt: Long,
     val questionCount: Int,
     val gameItemCount: Int,
+    /** Added in database version 2; packs installed before have 0 until their next update. */
+    @ColumnInfo(defaultValue = "0") val articleCount: Int = 0,
 )
 
 @Entity(tableName = "categories", primaryKeys = ["topicId", "id"])
@@ -135,3 +137,82 @@ data class GameScore(val gameId: String, val score: Int, val maxScore: Int) {
     /** "7 von 10": the maximum depends on the content that was dealt, so raw points are not comparable. */
     val label: String get() = "$score von $maxScore"
 }
+
+/** A background article ("Wissen"); [body] is the readable part as JSON (see ArticleBody). */
+@Entity(
+    tableName = "articles",
+    indices = [Index("packId"), Index(value = ["topicId", "categoryId"])],
+)
+data class ArticleEntity(
+    @PrimaryKey val id: String,
+    val packId: String,
+    val topicId: String,
+    val categoryId: String,
+    val title: String,
+    val teaser: String,
+    val body: String,
+    val tags: List<String>,
+    /** Position within the pack, so the app lists articles in the authors' order. */
+    val sortOrder: Int,
+    /** Words of the short part, for "about N minutes". */
+    val words: Int,
+)
+
+/** Which question links to which article ("Mehr dazu" under the explanation). */
+@Entity(tableName = "article_questions", primaryKeys = ["articleId", "questionId"], indices = [Index("questionId")])
+data class ArticleQuestionEntity(
+    val articleId: String,
+    val questionId: String,
+)
+
+/** User data: when an article was first read. Kept across pack updates (keyed by article id only). */
+@Entity(tableName = "article_reads")
+data class ArticleReadEntity(
+    @PrimaryKey val articleId: String,
+    val readAt: Long,
+)
+
+/**
+ * User data: a comment or different opinion, kept on the device until the user hands it over.
+ * [context] is a snapshot of what the comment refers to, so it stays understandable after content updates.
+ */
+@Entity(tableName = "comments", indices = [Index(value = ["targetType", "targetId"])])
+data class CommentEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** [CommentTarget.key] */
+    val targetType: String,
+    /** Question or article id; null for comments about the app. */
+    val targetId: String?,
+    /** Original index of the answer the comment is about (questions only); null = the question in general. */
+    val answerIndex: Int?,
+    val context: String,
+    /** The answer text at the time of writing (questions only). */
+    val answerText: String?,
+    val text: String,
+    val createdAt: Long,
+    val updatedAt: Long,
+    /** When it was last handed over (GitHub or "Teilen"); null = not yet. Editing resets it. */
+    val sentAt: Long?,
+)
+
+enum class CommentTarget(val key: String) {
+    QUESTION("question"),
+    ARTICLE("article"),
+    APP("app");
+
+    companion object {
+        fun fromKey(key: String): CommentTarget = entries.firstOrNull { it.key == key } ?: APP
+    }
+}
+
+data class ArticleRow(
+    val id: String,
+    val categoryId: String,
+    val title: String,
+    val teaser: String,
+    val sortOrder: Int,
+    val words: Int,
+    val readAt: Long?,
+)
+
+data class ArticleLink(val questionId: String, val articleId: String, val title: String)

@@ -53,7 +53,8 @@ interface ContentDao {
 
     @Query(
         "DELETE FROM categories WHERE topicId = :topicId AND id NOT IN " +
-            "(SELECT categoryId FROM questions WHERE topicId = :topicId UNION SELECT categoryId FROM game_items WHERE topicId = :topicId)",
+            "(SELECT categoryId FROM questions WHERE topicId = :topicId UNION SELECT categoryId FROM game_items WHERE topicId = :topicId " +
+            "UNION SELECT categoryId FROM articles WHERE topicId = :topicId)",
     )
     suspend fun deleteUnusedCategories(topicId: String)
 
@@ -195,3 +196,72 @@ data class IdOwner(val id: String, val packId: String)
 
 /** SQLite on older Android versions allows at most 999 bound arguments per statement. */
 const val MAX_SQL_ARGS = 900
+
+@Dao
+interface ArticleDao {
+    @Insert
+    suspend fun insertAll(articles: List<ArticleEntity>)
+
+    @Insert
+    suspend fun insertLinks(links: List<ArticleQuestionEntity>)
+
+    @Query("DELETE FROM article_questions WHERE articleId IN (SELECT id FROM articles WHERE packId = :packId)")
+    suspend fun deleteLinksForPack(packId: String)
+
+    @Query("DELETE FROM articles WHERE packId = :packId")
+    suspend fun deleteForPack(packId: String)
+
+    /** Article ids already used by other packs (see the importer). */
+    @Query("SELECT id, packId FROM articles WHERE id IN (:ids) AND packId != :packId")
+    suspend fun ownedByOtherPacks(ids: List<String>, packId: String): List<IdOwner>
+
+    @Query(
+        "SELECT a.id, a.categoryId, a.title, a.teaser, a.sortOrder, a.words, r.readAt FROM articles a " +
+            "LEFT JOIN article_reads r ON r.articleId = a.id WHERE a.topicId = :topicId ORDER BY a.sortOrder",
+    )
+    fun observeForTopic(topicId: String): Flow<List<ArticleRow>>
+
+    @Query("SELECT * FROM articles WHERE id = :id")
+    fun observe(id: String): Flow<ArticleEntity?>
+
+    @Query("SELECT readAt FROM article_reads WHERE articleId = :id")
+    fun observeReadAt(id: String): Flow<Long?>
+
+    /** The first article (in the authors' order) for each of the given questions. */
+    @Query(
+        "SELECT l.questionId, a.id AS articleId, a.title FROM article_questions l JOIN articles a ON a.id = l.articleId " +
+            "WHERE l.questionId IN (:questionIds) ORDER BY a.sortOrder",
+    )
+    suspend fun linksFor(questionIds: List<String>): List<ArticleLink>
+
+    /** Keeps the first reading time. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun markRead(read: ArticleReadEntity)
+
+    @Query("DELETE FROM article_reads")
+    suspend fun clearReads()
+}
+
+@Dao
+interface CommentDao {
+    @Insert
+    suspend fun insert(comment: CommentEntity): Long
+
+    @Query("UPDATE comments SET text = :text, answerIndex = :answerIndex, answerText = :answerText, updatedAt = :now, sentAt = NULL WHERE id = :id")
+    suspend fun update(id: Long, text: String, answerIndex: Int?, answerText: String?, now: Long)
+
+    @Query("DELETE FROM comments WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM comments ORDER BY (sentAt IS NOT NULL), updatedAt DESC")
+    fun observeAll(): Flow<List<CommentEntity>>
+
+    @Query("SELECT * FROM comments WHERE id = :id")
+    suspend fun get(id: Long): CommentEntity?
+
+    @Query("SELECT COUNT(*) FROM comments WHERE targetType = :type AND targetId = :targetId")
+    fun observeCountFor(type: String, targetId: String): Flow<Int>
+
+    @Query("UPDATE comments SET sentAt = :now WHERE id IN (:ids)")
+    suspend fun markSent(ids: List<Long>, now: Long)
+}

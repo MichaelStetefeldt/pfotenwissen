@@ -53,6 +53,7 @@ def entry_for(path: pathlib.Path, previous: dict | None) -> dict:
         "size": len(raw),
         "questions": len(pack.get("questions", [])),
         "gameItems": sum(len(games.get(k, [])) for k in GAME_KINDS),
+        "articles": len(pack.get("articles", [])),
         "format": pack.get("format", 1),
         "bundled": bool(previous.get("bundled", False)) if previous else False,
     }

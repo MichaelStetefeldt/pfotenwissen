@@ -1,10 +1,13 @@
 package io.github.michaelstetefeldt.pfotenwissen.data.content
 
 import androidx.room.withTransaction
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
 import io.github.michaelstetefeldt.pfotenwissen.core.content.GameContentKind
 import io.github.michaelstetefeldt.pfotenwissen.core.content.GameItemCodec
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
+import io.github.michaelstetefeldt.pfotenwissen.data.db.ArticleEntity
+import io.github.michaelstetefeldt.pfotenwissen.data.db.ArticleQuestionEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.CategoryEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.GameItemEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.IdOwner
@@ -21,7 +24,8 @@ class ForeignIdException(message: String) : IllegalStateException(message)
 
 /**
  * Writes a validated pack into the database in one transaction: either the whole pack is
- * replaced or nothing changes. Learning progress is untouched (it is keyed by question id).
+ * replaced or nothing changes. Learning progress, read articles and comments are untouched (they are
+ * keyed by question or article id).
  *
  * Item ids are owned by the pack that brought them. A pack that reuses another pack's ids is
  * refused: otherwise it would silently take over those questions (and removing it would delete them).
@@ -64,18 +68,36 @@ class ContentImporter(private val db: AppDatabase) {
                 add(GameItemEntity(it.id, pack.id, topicId, it.category, GameContentKind.SCENARIO.key, GameItemCodec.encode(it), it.tags))
             }
         }
+        val articles = pack.articles.mapIndexed { i, a ->
+            val body = a.body()
+            ArticleEntity(
+                id = a.id,
+                packId = pack.id,
+                topicId = topicId,
+                categoryId = a.category,
+                title = a.title.trim(),
+                teaser = a.teaser.trim(),
+                body = ContentJson.encodeArticleBody(body),
+                tags = a.tags,
+                sortOrder = i,
+                words = body.shortWords,
+            )
+        }
+        val articleLinks = pack.articles.flatMap { a -> a.questions.distinct().map { ArticleQuestionEntity(a.id, it) } }
         // Tags used by items but not labelled by the pack get their id as label.
-        val usedTags = (pack.questions.flatMap { it.tags } + games.flatMap { it.tags }).toSet()
+        val usedTags = (pack.questions.flatMap { it.tags } + games.flatMap { it.tags } + articles.flatMap { it.tags }).toSet()
         val tags = (pack.tags.keys + usedTags).map { TagEntity(it, pack.tags[it] ?: it) }
 
         db.withTransaction {
             val content = db.contentDao()
             val questionDao = db.questionDao()
             val gameDao = db.gameDao()
+            val articleDao = db.articleDao()
 
             val foreign = buildList<IdOwner> {
                 questions.map { it.id }.chunked(MAX_SQL_ARGS).forEach { addAll(questionDao.ownedByOtherPacks(it, pack.id)) }
                 games.map { it.id }.chunked(MAX_SQL_ARGS).forEach { addAll(gameDao.ownedByOtherPacks(it, pack.id)) }
+                articles.map { it.id }.chunked(MAX_SQL_ARGS).forEach { addAll(articleDao.ownedByOtherPacks(it, pack.id)) }
             }
             if (foreign.isNotEmpty()) {
                 val owners = foreign.map { it.packId }.distinct().map { content.pack(it)?.title ?: it }
@@ -94,9 +116,13 @@ class ContentImporter(private val db: AppDatabase) {
             questionDao.deleteTagsForPack(pack.id)
             questionDao.deleteForPack(pack.id)
             gameDao.deleteForPack(pack.id)
+            articleDao.deleteLinksForPack(pack.id)
+            articleDao.deleteForPack(pack.id)
             questionDao.insertAll(questions)
             questionDao.insertTags(questionTags)
             gameDao.insertAll(games)
+            articleDao.insertAll(articles)
+            articleDao.insertLinks(articleLinks)
             content.upsertPack(
                 PackEntity(
                     id = pack.id,
@@ -109,6 +135,7 @@ class ContentImporter(private val db: AppDatabase) {
                     installedAt = now,
                     questionCount = questions.size,
                     gameItemCount = games.size,
+                    articleCount = articles.size,
                 ),
             )
             content.deleteUnusedCategories(topicId)
@@ -124,6 +151,8 @@ class ContentImporter(private val db: AppDatabase) {
             db.questionDao().deleteTagsForPack(packId)
             db.questionDao().deleteForPack(packId)
             db.gameDao().deleteForPack(packId)
+            db.articleDao().deleteLinksForPack(packId)
+            db.articleDao().deleteForPack(packId)
             content.deletePack(packId)
             removeTopicIfUnused(pack.topicId)
         }

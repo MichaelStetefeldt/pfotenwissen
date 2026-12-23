@@ -8,6 +8,8 @@ import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetcher
 import io.github.michaelstetefeldt.pfotenwissen.data.content.HttpContentFetcher
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppClock
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleRepository
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.GameRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizRepository
@@ -31,6 +33,8 @@ class AppContainer(
     val settings = SettingsRepository(context)
     val quiz = QuizRepository(database, clock)
     val games = GameRepository(database, quiz, clock)
+    val articles = ArticleRepository(database, clock)
+    val comments = CommentRepository(database, clock)
     val content = ContentRepository(
         db = database,
         settings = settings,

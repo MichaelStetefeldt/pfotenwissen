@@ -38,12 +38,14 @@ class ContentFilesTest {
             assertEquals(entry.topic, pack.topic.id)
             assertEquals(entry.questions, pack.questions.size, "Fragenanzahl im Index veraltet")
             assertEquals(entry.gameItems, pack.games.size, "Spielinhalte im Index veraltet")
+            assertEquals(entry.articles, pack.articles.size, "Artikelanzahl im Index veraltet")
             val result = PackValidator.validate(pack)
             if (!result.isValid) fail("${entry.file}:\n" + result.errors.joinToString("\n"))
             assertTrue(result.warnings.isEmpty(), "${entry.file}: " + result.warnings.joinToString())
             // Item ids must be unique across packs, because learning progress is stored per id.
             val ids = pack.questions.map { it.id } + pack.games.truefalse.map { it.id } + pack.games.pairs.map { it.id } +
-                pack.games.categorize.map { it.id } + pack.games.sequences.map { it.id } + pack.games.scenarios.map { it.id }
+                pack.games.categorize.map { it.id } + pack.games.sequences.map { it.id } + pack.games.scenarios.map { it.id } +
+                pack.articles.map { it.id }
             for (id in ids) {
                 val previous = allIds.put(id, pack.id)
                 assertTrue(previous == null || previous == pack.id, "ID $id kommt in ${pack.id} und $previous vor")

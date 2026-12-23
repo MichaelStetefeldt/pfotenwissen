@@ -54,6 +54,8 @@ data class QuizQuestion(
     val tags: List<String>,
     /** Original answer index for each shown option - kept so that a round can be restored exactly. */
     val answerOrder: List<Int> = options.indices.toList(),
+    /** Background article that explains this question ("Mehr dazu"), if there is one. */
+    val article: ArticleRef? = null,
 ) {
     val isMulti: Boolean get() = correct.size > 1
 }
@@ -99,7 +101,16 @@ class QuizRepository(private val db: AppDatabase, private val clock: AppClock) {
         }
         val byId = pool.associateBy { it.id }
         val titles = db.contentDao().categories(topicId).associate { it.id to it.title }
-        ids.mapNotNull { byId[it] }.map { it.toQuiz(titles[it.categoryId] ?: it.categoryId, AnswerOrder.shuffled(it.answers.size, random)) }
+        withArticles(ids.mapNotNull { byId[it] }.map { it.toQuiz(titles[it.categoryId] ?: it.categoryId, AnswerOrder.shuffled(it.answers.size, random)) })
+    }
+
+    /** Adds the "Mehr dazu" article to each question that has one (first in the authors' order). */
+    private suspend fun withArticles(questions: List<QuizQuestion>): List<QuizQuestion> {
+        if (questions.isEmpty()) return questions
+        val links = questions.map { it.id }.chunked(MAX_SQL_ARGS).flatMap { db.articleDao().linksFor(it) }
+        val first = mutableMapOf<String, ArticleRef>()
+        links.forEach { first.putIfAbsent(it.questionId, ArticleRef(it.articleId, it.title)) }
+        return questions.map { q -> first[q.id]?.let { q.copy(article = it) } ?: q }
     }
 
     /**
@@ -111,13 +122,14 @@ class QuizRepository(private val db: AppDatabase, private val clock: AppClock) {
         if (ids.isEmpty() || ids.size != answerOrders.size || ids.size > MAX_SQL_ARGS) return@withContext null
         val byId = questions.byIds(ids).associateBy { it.id }
         val titles = mutableMapOf<String, Map<String, String>>()
-        ids.mapIndexed { i, id ->
+        val restored = ids.mapIndexed { i, id ->
             val q = byId[id] ?: return@withContext null
             val order = answerOrders[i]
             if (order.sorted() != q.answers.indices.toList()) return@withContext null
             val categoryTitles = titles.getOrPut(q.topicId) { db.contentDao().categories(q.topicId).associate { it.id to it.title } }
             q.toQuiz(categoryTitles[q.categoryId] ?: q.categoryId, AnswerOrder(order))
         }
+        withArticles(restored)
     }
 
     /** Number of due questions in the flashcard box (respects the focus). */
@@ -219,11 +231,13 @@ class QuizRepository(private val db: AppDatabase, private val clock: AppClock) {
 
     fun today(): Long = clock.today()
 
+    /** Learning progress only: comments are the user's own words and stay (they can delete them separately). */
     suspend fun resetProgress() = withContext(Dispatchers.IO) {
         db.withTransaction {
             progress.clear()
             activity.clear()
             db.gameDao().clearResults()
+            db.articleDao().clearReads()
         }
     }
 

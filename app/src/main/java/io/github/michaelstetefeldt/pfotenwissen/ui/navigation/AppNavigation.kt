@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.LibraryBooks
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SportsEsports
@@ -28,10 +29,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentsRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.focus.FocusRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GameHostRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GamesRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.home.HomeRoute
+import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.ArticleRoute
+import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.KnowledgeRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.library.LibraryRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.progress.ProgressRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.quiz.QuizRoute
@@ -39,6 +43,7 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.settings.SettingsRoute
 
 object Routes {
     const val HOME = "home"
+    const val KNOWLEDGE = "knowledge"
     const val GAMES = "games"
     const val PROGRESS = "progress"
     const val LIBRARY = "library"
@@ -46,17 +51,22 @@ object Routes {
     const val FOCUS = "focus"
     const val QUIZ = "quiz/{mode}?category={category}"
     const val GAME = "game/{gameId}"
+    const val ARTICLE = "article/{articleId}"
+    const val COMMENTS = "comments"
 
     fun quiz(mode: String, category: String? = null): String =
         if (category == null) "quiz/$mode" else "quiz/$mode?category=${Uri.encode(category)}"
 
     fun game(id: String): String = "game/${Uri.encode(id)}"
+
+    fun article(id: String): String = "article/${Uri.encode(id)}"
 }
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
     Tab(Routes.HOME, "Lernen", Icons.Rounded.School),
+    Tab(Routes.KNOWLEDGE, "Wissen", Icons.AutoMirrored.Rounded.MenuBook),
     Tab(Routes.GAMES, "Spiele", Icons.Rounded.SportsEsports),
     Tab(Routes.PROGRESS, "Fortschritt", Icons.Rounded.Insights),
     Tab(Routes.LIBRARY, "Bibliothek", Icons.AutoMirrored.Rounded.LibraryBooks),
@@ -101,6 +111,20 @@ fun AppNavigation(nav: NavHostController = rememberNavController()) {
                     onLibrary = { entry.ifResumed { nav.navigateToTab(Routes.LIBRARY) } },
                 )
             }
+            composable(Routes.KNOWLEDGE) { entry ->
+                KnowledgeRoute(
+                    onOpen = { id -> entry.ifResumed { nav.navigate(Routes.article(id)) } },
+                    onSettings = { entry.ifResumed { nav.navigate(Routes.SETTINGS) } },
+                )
+            }
+            composable(Routes.ARTICLE, arguments = listOf(navArgument("articleId") { type = NavType.StringType })) { entry ->
+                ArticleRoute(
+                    articleId = entry.arguments?.getString("articleId").orEmpty(),
+                    onBack = { entry.ifResumed { nav.back() } },
+                    onComments = { entry.ifResumed { nav.navigate(Routes.COMMENTS) } },
+                )
+            }
+            composable(Routes.COMMENTS) { entry -> CommentsRoute(onBack = { entry.ifResumed { nav.back() } }) }
             composable(Routes.GAMES) { entry ->
                 GamesRoute(
                     onPlay = { id -> entry.ifResumed { nav.navigate(Routes.game(id)) } },
@@ -109,7 +133,12 @@ fun AppNavigation(nav: NavHostController = rememberNavController()) {
             }
             composable(Routes.PROGRESS) { entry -> ProgressRoute(onSettings = { entry.ifResumed { nav.navigate(Routes.SETTINGS) } }) }
             composable(Routes.LIBRARY) { entry -> LibraryRoute(onSettings = { entry.ifResumed { nav.navigate(Routes.SETTINGS) } }) }
-            composable(Routes.SETTINGS) { entry -> SettingsRoute(onBack = { entry.ifResumed { nav.back() } }) }
+            composable(Routes.SETTINGS) { entry ->
+                SettingsRoute(
+                    onBack = { entry.ifResumed { nav.back() } },
+                    onComments = { entry.ifResumed { nav.navigate(Routes.COMMENTS) } },
+                )
+            }
             composable(Routes.FOCUS) { entry -> FocusRoute(onBack = { entry.ifResumed { nav.back() } }) }
             composable(
                 Routes.QUIZ,
@@ -131,6 +160,8 @@ fun AppNavigation(nav: NavHostController = rememberNavController()) {
                         entry.ifResumed { nav.navigate(Routes.game(id)) { popUpTo(Routes.HOME) } }
                     },
                     onFocus = { entry.ifResumed { nav.navigate(Routes.FOCUS) { popUpTo(Routes.HOME) } } },
+                    // The round stays underneath: back from the article continues it.
+                    onOpenArticle = { id -> entry.ifResumed { nav.navigate(Routes.article(id)) } },
                 )
             }
             composable(Routes.GAME, arguments = listOf(navArgument("gameId") { type = NavType.StringType })) { entry ->

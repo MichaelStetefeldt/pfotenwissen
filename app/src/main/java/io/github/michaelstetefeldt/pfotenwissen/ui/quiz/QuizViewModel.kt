@@ -8,6 +8,8 @@ import io.github.michaelstetefeldt.pfotenwissen.AppContainer
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.AnswerCheck
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.Focus
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.SessionMode
+import io.github.michaelstetefeldt.pfotenwissen.data.db.CommentTarget
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentSubject
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.InterludeMode
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
 import io.github.michaelstetefeldt.pfotenwissen.games.MiniGame
@@ -45,6 +47,8 @@ data class QuizUiState(
     val finished: Boolean = false,
     val interlude: MiniGame? = null,
     val emptyMessage: String? = null,
+    /** Id of the question a comment was just saved for (shows a short confirmation). */
+    val commentSavedFor: String? = null,
 ) {
     val current: QuizQuestion? get() = questions.getOrNull(index)
     val correctCount: Int get() = results.count { it }
@@ -211,6 +215,21 @@ class QuizViewModel(
         val correct = !gaveUp && AnswerCheck.isCorrect(selected, q.correct)
         _state.value = st.copy(selected = selected, answered = Answered(correct, gaveUp), results = st.results + correct)
         viewModelScope.launch { c.quiz.recordAnswer(q.id, correct) }
+    }
+
+    /**
+     * Saves a comment on the current question. [shownAnswer] is the position on screen; the comment keeps the
+     * original answer index and text, because the answer order is shuffled every round.
+     */
+    fun addComment(text: String, shownAnswer: Int?) {
+        val q = _state.value.current ?: return
+        val original = MutableList(q.options.size) { "" }
+        q.answerOrder.forEachIndexed { shown, orig -> if (orig in original.indices) original[orig] = q.options[shown] }
+        val subject = CommentSubject(CommentTarget.QUESTION, q.id, q.text, answers = original)
+        viewModelScope.launch {
+            c.comments.add(subject, text, answerIndex = shownAnswer?.let { q.answerOrder.getOrNull(it) })
+            _state.value = _state.value.copy(commentSavedFor = q.id)
+        }
     }
 
     fun next() {

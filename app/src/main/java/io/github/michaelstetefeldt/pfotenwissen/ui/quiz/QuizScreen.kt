@@ -2,6 +2,9 @@ package io.github.michaelstetefeldt.pfotenwissen.ui.quiz
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material3.Icon
 import androidx.compose.ui.semantics.heading
 import androidx.compose.runtime.remember
 import androidx.compose.material3.HorizontalDivider
@@ -54,6 +57,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
 import io.github.michaelstetefeldt.pfotenwissen.games.MiniGame
 import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModelWithState
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentDialog
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.EmptyState
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
@@ -61,7 +65,14 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.difficultyLabel
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalFeedbackColors
 
 @Composable
-fun QuizRoute(mode: String, categoryId: String?, onClose: () -> Unit, onPlayGame: (String) -> Unit, onFocus: () -> Unit) {
+fun QuizRoute(
+    mode: String,
+    categoryId: String?,
+    onClose: () -> Unit,
+    onPlayGame: (String) -> Unit,
+    onFocus: () -> Unit,
+    onOpenArticle: (String) -> Unit,
+) {
     val quizMode = QuizMode.fromKey(mode)
     val vm = appViewModelWithState(key = "quiz-$mode-$categoryId") { container, saved -> QuizViewModel(container, quizMode, categoryId, saved) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -75,6 +86,8 @@ fun QuizRoute(mode: String, categoryId: String?, onClose: () -> Unit, onPlayGame
         onClose = onClose,
         onPlayGame = onPlayGame,
         onFocus = onFocus,
+        onOpenArticle = onOpenArticle,
+        onComment = vm::addComment,
     )
 }
 
@@ -89,6 +102,8 @@ fun QuizScreen(
     onClose: () -> Unit,
     onPlayGame: (String) -> Unit,
     onFocus: () -> Unit,
+    onOpenArticle: (String) -> Unit = {},
+    onComment: (text: String, shownAnswer: Int?) -> Unit = { _, _ -> },
 ) {
     Scaffold(topBar = { AppTopBar(state.title, onBack = onClose) }) { padding ->
         val modifier = Modifier.padding(padding)
@@ -108,7 +123,7 @@ fun QuizScreen(
                 },
             )
             state.finished -> RoundSummary(state, onAgain, onClose, onPlayGame, modifier)
-            question != null -> QuestionView(state, question, onSelect, onCheck, onDontKnow, onNext, modifier)
+            question != null -> QuestionView(state, question, onSelect, onCheck, onDontKnow, onNext, onOpenArticle, onComment, modifier)
         }
     }
 }
@@ -121,8 +136,23 @@ private fun QuestionView(
     onCheck: () -> Unit,
     onDontKnow: () -> Unit,
     onNext: () -> Unit,
+    onOpenArticle: (String) -> Unit,
+    onComment: (text: String, shownAnswer: Int?) -> Unit,
     modifier: Modifier,
 ) {
+    var commenting by rememberSaveable(q.id) { mutableStateOf(false) }
+    if (commenting) {
+        CommentDialog(
+            title = "Kommentar zur Frage",
+            context = q.text,
+            answers = q.options,
+            onSave = { text, answer ->
+                onComment(text, answer)
+                commenting = false
+            },
+            onDismiss = { commenting = false },
+        )
+    }
     val scroll = rememberScrollState()
     LaunchedEffect(state.index) { scroll.scrollTo(0) }
     val answered = state.answered
@@ -216,6 +246,20 @@ private fun QuestionView(
                         Text(
                             "Diese Frage kommt ins Fehlertraining und taucht bald wieder auf.",
                             style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    q.article?.let { article ->
+                        TextButton(onClick = { onOpenArticle(article.id) }) {
+                            Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null)
+                            Text("Mehr dazu: ${article.title}", modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                    TextButton(onClick = { commenting = true }) { Text("Kommentar oder andere Meinung") }
+                    if (state.commentSavedFor == q.id) {
+                        Text(
+                            "✓ Gespeichert. Übertragen kannst du ihn unter Einstellungen → „Meine Kommentare“.",
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

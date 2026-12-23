@@ -1,6 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.data.db
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -41,9 +42,15 @@ class Converters {
         ActivityDayEntity::class,
         GameResultEntity::class,
         SourceEntity::class,
+        ArticleEntity::class,
+        ArticleQuestionEntity::class,
+        ArticleReadEntity::class,
+        CommentEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    // Version 2 only adds tables and a column with a default: Room migrates automatically, keeping all data.
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -52,6 +59,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun progressDao(): ProgressDao
     abstract fun activityDao(): ActivityDao
     abstract fun gameDao(): GameDao
+    abstract fun articleDao(): ArticleDao
+    abstract fun commentDao(): CommentDao
 
     companion object {
         const val NAME = "pfotenwissen.db"

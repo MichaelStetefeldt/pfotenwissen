@@ -4,6 +4,14 @@
     <!-- Only needed to download new question packs. The app works fully offline otherwise. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Android 11+ only shows apps a package declares interest in: needed to find the text-to-speech
+         engine for "Vorlesen" (articles). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".PfotenwissenApp"
         android:allowBackup="true"

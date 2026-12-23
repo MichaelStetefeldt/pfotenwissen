@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Pfotenwissen",
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "packs": [
     {
       "id": "hundeerziehung-grundwissen",
@@ -14,6 +14,7 @@
       "size": 462597,
       "questions": 241,
       "gameItems": 239,
+      "articles": 0,
       "format": 1,
       "bundled": true
     },
@@ -28,6 +29,7 @@
       "size": 53497,
       "questions": 28,
       "gameItems": 24,
+      "articles": 0,
       "format": 1,
       "bundled": false
     }

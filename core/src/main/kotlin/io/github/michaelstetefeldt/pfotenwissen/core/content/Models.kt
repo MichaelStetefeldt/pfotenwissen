@@ -27,13 +27,18 @@ data class IndexEntry(
     val size: Long? = null,
     val questions: Int = 0,
     val gameItems: Int = 0,
+    val articles: Int = 0,
     /** Content format the pack file needs. */
     val format: Int = CONTENT_FORMAT,
     /** Shipped inside the APK (offline from the first start). */
     val bundled: Boolean = false,
 )
 
-/** One downloadable content pack: questions plus mini-game content for one topic. */
+/**
+ * One downloadable content pack: questions, mini-game content and background articles for one topic.
+ * Older app versions ignore fields they do not know (e.g. [articles]), so adding optional content
+ * does not need a new [CONTENT_FORMAT].
+ */
 @Serializable
 data class ContentPack(
     val format: Int = CONTENT_FORMAT,
@@ -48,6 +53,7 @@ data class ContentPack(
     val categories: List<PackCategory> = emptyList(),
     val questions: List<PackQuestion> = emptyList(),
     val games: PackGames = PackGames(),
+    val articles: List<PackArticle> = emptyList(),
 )
 
 @Serializable
@@ -152,3 +158,49 @@ data class ScenarioItem(
     val explanation: String = "",
     val tags: List<String> = emptyList(),
 )
+
+/**
+ * A short background article ("Wissen"). The app shows the short part (summary, sections, tip) and folds
+ * "Mehr Tiefe" ([deeper]) away; questions listed in [questions] link to it ("Mehr dazu").
+ */
+@Serializable
+data class PackArticle(
+    val id: String,
+    val category: String,
+    val title: String,
+    val teaser: String = "",
+    /** "Das Wichtigste in Kürze", usually three sentences. */
+    val summary: List<String> = emptyList(),
+    val sections: List<ArticleSection> = emptyList(),
+    /** "Praxistipp". */
+    val tip: String = "",
+    /** "Mehr Tiefe": research, background, limits of what is known. */
+    val deeper: List<ArticleSection> = emptyList(),
+    val sources: List<String> = emptyList(),
+    /** Ids of questions in the same pack that this article explains. */
+    val questions: List<String> = emptyList(),
+    val tags: List<String> = emptyList(),
+) {
+    fun body(): ArticleBody = ArticleBody(summary, sections, tip, deeper, sources)
+}
+
+@Serializable
+data class ArticleSection(
+    val heading: String,
+    val text: String,
+    val points: List<String> = emptyList(),
+)
+
+/** The readable part of an article, stored as one JSON value. */
+@Serializable
+data class ArticleBody(
+    val summary: List<String> = emptyList(),
+    val sections: List<ArticleSection> = emptyList(),
+    val tip: String = "",
+    val deeper: List<ArticleSection> = emptyList(),
+    val sources: List<String> = emptyList(),
+) {
+    /** Words of the short part (summary, sections, tip) - for "about N minutes". */
+    val shortWords: Int
+        get() = (summary + sections.flatMap { listOf(it.text) + it.points } + tip).sumOf { text -> text.split(Regex("\\s+")).count { it.isNotBlank() } }
+}

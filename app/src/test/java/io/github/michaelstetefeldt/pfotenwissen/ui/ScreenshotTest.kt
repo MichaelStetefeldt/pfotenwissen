@@ -1,5 +1,6 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -41,6 +42,8 @@ import io.github.michaelstetefeldt.pfotenwissen.games.scenario.ScenarioScreen
 import io.github.michaelstetefeldt.pfotenwissen.games.scenario.ScenarioSession
 import io.github.michaelstetefeldt.pfotenwissen.games.sequence.SequenceScreen
 import io.github.michaelstetefeldt.pfotenwissen.games.sequence.SequenceSession
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentsScreen
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentsUiState
 import io.github.michaelstetefeldt.pfotenwissen.ui.focus.FocusScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.focus.FocusUiState
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GameCardState
@@ -50,6 +53,11 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.games.GamesScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GamesUiState
 import io.github.michaelstetefeldt.pfotenwissen.ui.home.HomeScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.home.HomeUiState
+import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.ArticleScreen
+import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.ArticleUiState
+import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.KnowledgeScreen
+import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.KnowledgeUiState
+import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.ReaderState
 import io.github.michaelstetefeldt.pfotenwissen.ui.library.InstalledPack
 import io.github.michaelstetefeldt.pfotenwissen.ui.library.LibraryScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.library.LibraryUiState
@@ -336,5 +344,46 @@ class ScreenshotTest {
     @Test
     fun settings() = shot("18_einstellungen") {
         SettingsScreen(AppSettings(), resetDone = false, onChange = {}, onReset = noop, onBack = noop)
+    }
+
+    @Test
+    fun knowledge() = shot("20_wissen") {
+        KnowledgeScreen(KnowledgeUiState(loading = false, chapters = SampleData.chapters), onOpen = {}, onSettings = noop)
+    }
+
+    @Composable
+    private fun ArticleShot(deeperOpen: Boolean, firstItem: Int = 0) {
+        ArticleScreen(
+            state = ArticleUiState(loading = false, article = SampleData.article, read = false, comments = 1),
+            deeperOpen = deeperOpen,
+            onToggleDeeper = noop,
+            readerState = ReaderState.Idle,
+            onRead = noop,
+            onStopReading = noop,
+            onReachedEnd = noop,
+            onAddComment = {},
+            onComments = noop,
+            onBack = noop,
+            listState = rememberLazyListState(initialFirstVisibleItemIndex = firstItem),
+        )
+    }
+
+    @Test
+    fun article() = shot("21_artikel") { ArticleShot(deeperOpen = false) }
+
+    @Test
+    fun articleDeeper() = shot("22_artikel_mehr_tiefe") { ArticleShot(deeperOpen = true, firstItem = 4) }
+
+    @Test
+    fun comments() = shot("23_kommentare") {
+        CommentsScreen(
+            state = CommentsUiState(loading = false, comments = SampleData.comments),
+            onBack = noop,
+            onEdit = { _, _ -> },
+            onDelete = {},
+            onAddAppComment = {},
+            onGitHub = noop,
+            onShare = noop,
+        )
     }
 }

@@ -48,7 +48,8 @@ offizielle Quelle ein Paket an, hat sie Vorrang vor anderen Quellen mit derselbe
   "tags": { "rueckruf": "Rückruf", "leine": "Leinenführigkeit" },
   "categories": [ { "id": "leine", "title": "Leine & Spaziergang", "description": "…" } ],
   "questions": [ … ],
-  "games": { "truefalse": [ … ], "pairs": [ … ], "categorize": [ … ], "sequences": [ … ], "scenarios": [ … ] }
+  "games": { "truefalse": [ … ], "pairs": [ … ], "categorize": [ … ], "sequences": [ … ], "scenarios": [ … ] },
+  "articles": [ … ]
 }
 ```
 
@@ -79,6 +80,31 @@ offizielle Quelle ein Paket an, hat sie Vorrang vor anderen Quellen mit derselbe
 
 Mehrere Einträge in `correct` bedeuten „Wähle alle richtigen“. Die App zeigt dann an, wie viele Antworten richtig sind.
 Die Antworten werden in der App gemischt – deshalb keine Verweise wie „Antwort A“ und kein „Alle genannten“.
+
+### Artikel („Wissen“)
+
+Optionale Hintergrundtexte. Die App zeigt die Kurzfassung (`summary`, `sections`, `tip`), „Mehr Tiefe“ (`deeper`)
+klappt man auf; die App kann Artikel vorlesen. Unter der Erklärung jeder Frage aus `questions` steht „Mehr dazu“.
+
+```json
+{
+  "id": "hund-leine-ar-001",
+  "category": "leine",
+  "title": "Warum Hunde an der Leine ziehen",
+  "teaser": "Ein Satz: worum es geht.",
+  "summary": ["Das Wichtigste in Kürze – drei Sätze.", "…", "…"],
+  "sections": [ { "heading": "Zwischenüberschrift", "text": "…", "points": ["optionale Stichpunkte", "…"] } ],
+  "tip": "Ein konkreter Praxistipp.",
+  "deeper": [ { "heading": "Was Studien sagen", "text": "…" } ],
+  "sources": ["Autor (Jahr): Kurztitel – Zeitschrift"],
+  "questions": ["hund-leine-mc-001", "hund-leine-mc-004"],
+  "tags": ["leine"]
+}
+```
+
+- `questions` dürfen nur Fragen **desselben Pakets** nennen; die App prüft das beim Import.
+- Ältere App-Versionen ignorieren `articles` einfach. Ein Paket mit Artikeln braucht deshalb kein neues Format.
+- Inhaltliche Regeln (Länge, Aufbau, Vorlesbarkeit): [`SPEC.md`](SPEC.md), Abschnitt „Hintergrund-Artikel“.
 
 ### Minispiel-Inhalte
 
