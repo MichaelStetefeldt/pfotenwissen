@@ -116,7 +116,14 @@ class ArticleSearchIndex private constructor(
             .sortedWith(compareByDescending<Int> { matched[it] }.thenByDescending { score[it] }.thenBy { it })
 
         // Bold only what carries meaning, and the rest only if nothing else matched.
-        val shown = terms.filter { if (anyMeaningful) it.meaningful else it.df > 0 }.take(Long.SIZE_BITS)
+        fun shows(term: Term) = if (anyMeaningful) term.meaningful else term.df > 0
+        // Each term marked needs a bit of its own (see [Marks]). In this order: one term of every query word, the other
+        // parts of split compounds, the words that two written apart make together. With more terms than bits every query
+        // word still keeps its mark. Only parts of split compounds can make that many: query words and joined words alone
+        // always fit (see [SearchText.MAX_QUERY_WORDS]).
+        val perWord = wordTerms.map { it.filter(::shows) }
+        val firstOfEach = perWord.mapNotNull { it.firstOrNull() }
+        val shown = (firstOfEach + perWord.flatMap { it.drop(1) } + joinedTerms.values.filter(::shows)).take(MAX_MARKED_TERMS)
         val marks = Marks(words.size, shown)
         return SearchResult(queryWords, ranked.map { a -> hit(a, score[a], matched[a], marks) })
     }
@@ -420,12 +427,14 @@ class ArticleSearchIndex private constructor(
         }
     }
 
-    /** Which vocabulary words to show in bold, and for which query word. */
+    /** Which vocabulary words to show in bold, and for which query word: one bit per term, so at most [MAX_MARKED_TERMS]. */
     private class Marks(vocabularySize: Int, private val terms: List<Term>) {
         private val mask = LongArray(vocabularySize)
         private val partAt = IntArray(vocabularySize) { NONE }
 
         init {
+            // A 65th term would share the bit of the first one.
+            require(terms.size <= MAX_MARKED_TERMS) { "${terms.size} terms, at most $MAX_MARKED_TERMS can be marked" }
             terms.forEachIndexed { t, term ->
                 val bit = 1L shl t
                 for (k in term.ids.indices) {
@@ -603,6 +612,9 @@ class ArticleSearchIndex private constructor(
     companion object {
         /** Snippets are cut to about this many characters (whole words, with "…"). */
         const val SNIPPET_LENGTH = 160
+
+        /** At most this many terms of a query are marked in bold, one bit of a [Long] each. */
+        internal const val MAX_MARKED_TERMS = Long.SIZE_BITS
 
         /** How much of a long sentence stays in front of the first match. */
         private const val SNIPPET_LEAD = 30

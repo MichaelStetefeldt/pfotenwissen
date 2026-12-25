@@ -164,7 +164,11 @@ class KnowledgeViewModel(c: AppContainer, private val saved: SavedStateHandle) :
     companion object {
         private const val QUERY_KEY = "query"
 
-        /** As much as the search reads: a long spoken question keeps its end, where the actual problem often is. */
+        /**
+         * As much as the search reads ([SearchText.MAX_QUERY_CHARS]): a spoken question of up to that many characters
+         * keeps its end, where the actual problem often is. Of a longer one the end is lost; speech input is cut after
+         * its last whole word ([SearchText.cutQuery]).
+         */
         const val MAX_QUERY_LENGTH = SearchText.MAX_QUERY_CHARS
 
         private fun searchState(chapters: List<ArticleChapter>, index: ArticleSearchIndex?, query: String): KnowledgeSearch {
@@ -211,7 +215,7 @@ fun KnowledgeScreen(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val speech = rememberSpeechInput(
-        onResult = { setQuery(it.take(KnowledgeViewModel.MAX_QUERY_LENGTH)) },
+        onResult = { setQuery(SearchText.cutQuery(it)) },
         onUnavailable = { scope.launch { snackbar.showSnackbar("Spracheingabe klappt auf diesem Gerät gerade nicht.") } },
     )
     val searchable = state.loading || state.total > 0
@@ -242,7 +246,8 @@ fun KnowledgeScreen(
                 SearchField(
                     value = field,
                     onValueChange = { value ->
-                        // Pasted or dictated text beyond the limit is cut, not thrown away as a whole.
+                        // Pasted or dictated text beyond the limit is cut, not thrown away as a whole. By characters, unlike
+                        // speech input: typing at the limit must not take back letters that are already there.
                         val fitting = if (value.text.length > KnowledgeViewModel.MAX_QUERY_LENGTH) {
                             value.copy(text = value.text.take(KnowledgeViewModel.MAX_QUERY_LENGTH))
                         } else {

@@ -99,10 +99,108 @@ class SearchTextTest {
     }
 
     @Test
-    fun `each stem is searched once and very long questions are cut`() {
+    fun `each stem is searched once`() {
         assertEquals(listOf("welpe"), SearchText.queryWords("Welpe Welpen WELPE"))
-        val long = (1..30).joinToString(" ") { "Wort$it" }
-        assertEquals(SearchText.MAX_QUERY_WORDS, SearchText.queryWords(long).size)
+    }
+
+    @Test
+    fun `a long spoken question keeps its end`() {
+        // 274 characters from the speech input; the actual problem comes after 20 other words.
+        val question = "Hallo, wir haben seit drei Monaten einen Labrador Mischling aus dem Tierschutz, er ist zwei Jahre alt, " +
+            "sehr lieb zu Kindern und Katzen, frisst gut und schläft viel, nur beim Gassi gehen am Abend im Park, " +
+            "wenn ein anderer Rüde kommt, dann bellt er laut und zieht an der Leine"
+        assertTrue(question.length <= SearchText.MAX_QUERY_CHARS, "${question.length} characters")
+        val words = SearchText.queryWords(question)
+        assertTrue(words.containsAll(listOf("bellt", "zieht", "leine")), words.toString())
+        assertEquals("leine", words.last())
+    }
+
+    @Test
+    fun `of more words than are searched for, the start and the end remain`() {
+        val many = (1..60).map { "w$it" }
+        val tail = SearchText.MAX_QUERY_WORDS - SearchText.HEAD_WORDS
+        assertEquals(many.take(SearchText.HEAD_WORDS) + many.takeLast(tail), SearchText.queryWords(many.joinToString(" ")))
+        // The first word after the left-out middle does not follow "w10": the two are no word written apart.
+        val follows = SearchText.queryTerms(many.joinToString(" ")).map { it.follows }
+        assertEquals(listOf(false) + List(SearchText.HEAD_WORDS - 1) { true } + false + List(tail - 1) { true }, follows)
+        // A word of the middle that comes again at the end is kept there.
+        val middle = many[SearchText.HEAD_WORDS]
+        val again = many + middle
+        assertEquals(many.take(SearchText.HEAD_WORDS) + many.takeLast(tail - 1) + middle, SearchText.queryWords(again.joinToString(" ")))
+    }
+
+    /** The different stems of the content words of [text], in their order: what the search would look for without a limit. */
+    private fun allStems(text: String): List<String> = SearchText.tokens(text).map { it.word }
+        .filter { it.length >= SearchText.MIN_WORD && !SearchText.isStopword(it) }
+        .map(SearchText::stem)
+        .distinct()
+
+    @Test
+    fun `a long list that fills the field is searched as a whole`() {
+        // 36 different words in 289 characters, as many as the longest of the measured lists (see MAX_QUERY_WORDS).
+        val list = "Füttere Huhn, Rind, Lamm, Pute, Ente, Fisch, Reis, Hirse, Kartoffel, Möhre, Kürbis, Apfel, Quark, Ei, Öl, " +
+            "dazu Käse, Wurst, Leber, Pansen, Ohren, Hufe, Kauwurzel, Strauß, Pferd. Er hat Durchfall, Blähungen, Juckreiz, " +
+            "Schuppen, kratzt, leckt Pfoten, frisst Gras, ist schlapp. Was fehlt ihm?"
+        assertTrue(list.length <= SearchText.MAX_QUERY_CHARS, "${list.length} characters")
+        val stems = allStems(list)
+        assertEquals(36, stems.size)
+        assertEquals(stems, SearchText.queryTerms(list).map { it.stem })
+    }
+
+    @Test
+    fun `of a list of more short words than are searched for, only the middle is left out`() {
+        // 43 different words in 296 characters; the first ten and the last 30 remain.
+        val list = "Welpe, 11 Wo., Rüde, Labbi. Beißt Hände, Füße, Ärmel, Hose, Kabel, Sofa, Teppich, Tür, Schuhe, Socken, " +
+            "Leine, frisst Gras, Erde, Laub, Mist, Steine, Kot, pinkelt Flur, Bad, Bett, jault nachts, schläft kaum, bellt " +
+            "Kinder an, springt hoch, zwickt Oma, klaut Brot, jagt Kater, hasst Box. Was zuerst?"
+        assertTrue(list.length <= SearchText.MAX_QUERY_CHARS, "${list.length} characters")
+        val stems = allStems(list)
+        assertEquals(43, stems.size)
+        assertEquals(stems - listOf("sofa", "teppich", "tur"), SearchText.queryTerms(list).map { it.stem })
+        val words = SearchText.queryWords(list)
+        assertEquals(listOf("welpe", "11", "rude", "labbi", "beisst"), words.take(5))
+        // „zuerst“ becomes „zurst“ (ue as for ü), in the articles just the same.
+        assertEquals(listOf("hasst", "box", "zurst"), words.takeLast(3))
+    }
+
+    @Test
+    fun `a question beyond the limit is cut after its last whole word`() {
+        // 321 characters from the speech input; character 300 stands inside "gegen".
+        val spoken = "Wir gehen jeden Morgen im Wald spazieren und unser Jagdhund Mix hat schon zweimal eine Wildspur aufgenommen " +
+            "und war eine halbe Stunde verschwunden, ich habe Angst, dass er irgendwann überfahren wird, und seit zwei Wochen " +
+            "pöbelt er außerdem jeden Rüden an, wenn er an der Leine ist, was mache ich gegen dieses Leinenpöbeln"
+        assertTrue(spoken[SearchText.MAX_QUERY_CHARS - 1].isLetter() && spoken[SearchText.MAX_QUERY_CHARS].isLetter())
+        assertEquals(spoken.substringBefore(" gegen dieses"), SearchText.cutQuery(spoken))
+        // No "gege", which would find "gegenüber" or "Gegenteil".
+        assertEquals("leine", SearchText.queryWords(spoken).last())
+        assertEquals("Leine", SearchText.cutQuery("Leine"))
+        val full = "Leine ".repeat(SearchText.MAX_QUERY_CHARS / 6)
+        assertEquals(full.trimEnd(), SearchText.cutQuery(full + "Leine"), "the limit falls between two words")
+        assertEquals("a".repeat(SearchText.MAX_QUERY_CHARS), SearchText.cutQuery("a".repeat(400)), "one word longer than the limit")
+    }
+
+    @Test
+    fun `a word that ends right at the limit is kept, a query of exactly that length is not cut`() {
+        // "Hund " 59 times is 295 characters, so "Leine" ends exactly at the limit and a space follows it.
+        val atLimit = "Hund ".repeat(59) + "Leine"
+        assertEquals(SearchText.MAX_QUERY_CHARS, atLimit.length)
+        assertEquals(atLimit, SearchText.cutQuery("$atLimit bellt"))
+        assertEquals(listOf("hund", "leine"), SearchText.queryWords("$atLimit bellt"))
+        assertEquals(atLimit, SearchText.cutQuery(atLimit))
+    }
+
+    @Test
+    fun `a first word that comes again at the end takes no place in the end part`() {
+        // The 43-word list from above, ending in "Welpe?" instead of "Was zuerst?": 42 different words, the last one a
+        // repeat of the first. The repeat must not push "Tür" out of the end part.
+        val list = "Welpe, 11 Wo., Rüde, Labbi. Beißt Hände, Füße, Ärmel, Hose, Kabel, Sofa, Teppich, Tür, Schuhe, Socken, " +
+            "Leine, frisst Gras, Erde, Laub, Mist, Steine, Kot, pinkelt Flur, Bad, Bett, jault nachts, schläft kaum, bellt " +
+            "Kinder an, springt hoch, zwickt Oma, klaut Brot, jagt Kater, hasst Box. Welpe?"
+        val stems = allStems(list)
+        assertEquals(42, stems.size)
+        val searched = SearchText.queryTerms(list).map { it.stem }
+        assertEquals(SearchText.MAX_QUERY_WORDS, searched.size)
+        assertEquals(stems - listOf("sofa", "teppich"), searched)
     }
 
     @Test
@@ -120,6 +218,9 @@ class SearchTextTest {
         // Filler words do not block stems the way function words do: "Seite" keeps its stem although "seit" is a filler.
         assertEquals(SearchText.stem("seiten"), SearchText.stem("seite"))
         assertTrue(SearchText.queryWords("ok, quasi sozusagen nämlich ein bisschen, gell").isEmpty())
+        // The wo-words are filler words like the da-words.
+        assertEquals(listOf("erkenne", "hund", "schmerzen"), SearchText.queryWords("Woran erkenne ich, dass mein Hund Schmerzen hat?"))
+        assertEquals(listOf("achten"), SearchText.queryWords("Worauf muss ich achten, wofür und wozu, womit, wovor?"))
     }
 
     @Test

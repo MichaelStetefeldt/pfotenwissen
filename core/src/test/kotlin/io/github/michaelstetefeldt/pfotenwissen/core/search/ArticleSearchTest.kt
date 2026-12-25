@@ -271,6 +271,69 @@ class ArticleSearchTest {
         assertTrue("reactive" in result.hits.map { it.articleId })
     }
 
+    /** Made-up words of four letters ("baba", "babi" …): none is a filler word, none occurs inside another. */
+    private fun madeUpWords(count: Int): List<String> {
+        val consonants = "bdfgklmprtw"
+        val vowels = "aiou"
+        val all = sequence { for (a in consonants) for (b in vowels) for (c in consonants) for (d in vowels) yield("$a$b$c$d") }
+        return all.filter { !SearchText.isStopword(it) }.take(count).toList()
+    }
+
+    @Test
+    fun `300 characters of different words and pairs stay within the marks, and every word searched for is marked`() {
+        assertTrue(SearchText.MAX_QUERY_WORDS + SearchText.MAX_QUERY_WORDS / 2 <= ArticleSearchIndex.MAX_MARKED_TERMS, "query words and joined words fit")
+        // 60 different words; each two neighbours also make a word of the article ("baba babi" → "babababi").
+        val words = madeUpWords(60)
+        val query = words.joinToString(" ")
+        assertTrue(query.length in 290..SearchText.MAX_QUERY_CHARS, "${query.length} characters")
+        val pairs = words.chunked(2).map { it.joinToString("") }
+        val search = ArticleSearchIndex.build(
+            listOf(article("all", query, text = pairs.joinToString(" ") + "."), article("other", "Pause", text = "Ruhe nach dem Spiel.")),
+        )
+        val result = search.search(query)
+
+        val searched = SearchText.queryWords(query)
+        assertEquals(words.take(SearchText.HEAD_WORDS) + words.takeLast(SearchText.MAX_QUERY_WORDS - SearchText.HEAD_WORDS), searched)
+        assertEquals(SearchText.MAX_QUERY_WORDS / 2, (result.words - searched.toSet()).size, "every pair of neighbours searched for is joined")
+        assertTrue(result.words.size <= ArticleSearchIndex.MAX_MARKED_TERMS, "${result.words.size} terms")
+
+        val hit = result.hits.single()
+        assertEquals(searched.toSet(), hit.titleMatches.map { query.substring(it.start, it.end) }.toSet(), "every word searched for, no other")
+        val bold = hit.snippetMatches.map { hit.snippet.substring(it.start, it.end) }
+        assertTrue(bold.isNotEmpty())
+        for (pair in pairs) {
+            val kept = pair.take(4) in searched
+            if (pair in hit.snippet) assertEquals(kept, pair in bold, pair)
+        }
+    }
+
+    @Test
+    fun `with more terms than can be marked, every query word keeps its mark`() {
+        // Compounds of three made-up words that occur nowhere as a whole are searched for as their three parts; with the
+        // single words and the words two of them make together, that is more than can be marked.
+        val parts = madeUpWords(68)
+        val compounds = parts.take(60).chunked(3).map { it.joinToString("") }
+        val single = parts.drop(60)
+        val query = (compounds + single).joinToString(" ")
+        assertTrue(query.length <= SearchText.MAX_QUERY_CHARS, "${query.length} characters")
+        // First of all, every one of the 28 query words is searched for: else a part would be missing for that reason.
+        assertEquals(compounds + single, SearchText.queryWords(query), "all 28 query words are searched for")
+        val title = parts.joinToString(" ")
+        val search = ArticleSearchIndex.build(
+            listOf(
+                article("all", title, text = single.chunked(2).joinToString(" ") { it.joinToString("") } + "."),
+                article("other", "Pause", text = "Ruhe nach dem Spiel."),
+            ),
+        )
+        val hit = search.search(query).hits.single()
+        val bold = hit.titleMatches.map { title.substring(it.start, it.end) }.toSet()
+        assertTrue(bold.size <= ArticleSearchIndex.MAX_MARKED_TERMS, "${bold.size} marked")
+        assertTrue(bold.size < parts.size, "the limit is reached: ${bold.size} of ${parts.size} parts marked")
+        // Each compound keeps its first part, each single word itself.
+        for (c in compounds.indices) assertTrue(parts[3 * c] in bold, compounds[c])
+        for (word in single) assertTrue(word in bold, word)
+    }
+
     @Test
     fun `a short stem is no start of other words`() {
         val search = ArticleSearchIndex.build(

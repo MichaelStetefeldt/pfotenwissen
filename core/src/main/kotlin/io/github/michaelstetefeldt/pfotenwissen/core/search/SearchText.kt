@@ -42,7 +42,14 @@ object SearchText {
     /**
      * More filler words, mostly from spoken questions ("brauch ich so nen Klicker", "der bellt ständig"). Signals such as
      * „Aus“, „Hier“ or „Los“ are no filler words here. Unlike [FUNCTION_WORDS] these do not block stems ("Seite" is not
-     * "seit").
+     * "seit"). The da- and wo-words say no more than "an" or "wo".
+     *
+     * For „woran“ that is a trade-off. Several articles say „woran du … erkennst“ or „woran du merkst“ (stress, guarding,
+     * fair play …). As a query
+     * word, „woran“ would find them for „Woran merke ich …“ too, but it would put them first whatever else a question asks
+     * about („Woran erkenne ich, dass mein Hund sich wohlfühlt?“). As a filler word, „Woran merke ich, dass mein Hund
+     * gestresst ist?“ finds the stress article later, because „merken“ and „sehen“ do not meet its „erkennen“. Two such
+     * questions are among the measured queries of the tests, until a thesaurus brings these verbs together.
      */
     private val FILLERS: Set<String> = words(
         """
@@ -53,6 +60,7 @@ object SearchText {
         hab hätte hätten wäre wären würde würden worden gewesen sei habt hatten werde wirst konnte konnten musste mussten
         sollst wollte wollten willst wollen darfst dürfen durfte möchten
         da dort dabei dafür dagegen daher damit danach daran darauf daraus darin darüber darum davon davor dazu dahin
+        woran worauf woraus wofür wogegen wovor womit wozu worüber worum wodurch wobei woher wohin worin wonach wovon worunter
         ab außer seit trotz wegen während zwischen hinter neben pro per ans aufs ums unters übers vors unterm überm vorm
         sobald obwohl seitdem bevor nachdem falls sodass sondern sowie indem zwar trotzdem sonst
         einfach echt total gar überhaupt endlich ziemlich sogar bloß ständig dauernd eher kaum vielleicht natürlich
@@ -145,25 +153,61 @@ object SearchText {
     /** True if [query] contains at least one word to search for. */
     fun hasSearchableWords(query: String): Boolean = queryTerms(query).isNotEmpty()
 
+    /**
+     * What the search reads of [query]: at most [MAX_QUERY_CHARS] characters, and of a longer one only whole words. A
+     * dictated question cut in the middle of "gegen" would otherwise be searched for "gege", which starts other words.
+     */
+    fun cutQuery(query: String): String {
+        if (query.length <= MAX_QUERY_CHARS) return query
+        var end = MAX_QUERY_CHARS
+        if (isWordChar(query[end])) while (end > 0 && isWordChar(query[end - 1])) end--
+        // A single word longer than that is cut all the same.
+        return if (end == 0) query.take(MAX_QUERY_CHARS) else query.substring(0, end).trimEnd()
+    }
+
     internal fun queryTerms(query: String): List<QueryTerm> {
-        val text = query.take(MAX_QUERY_CHARS)
+        val text = cutQuery(query)
         val candidates = tokens(text).withIndex().filter { (_, token) -> token.word.length >= MIN_WORD && token.word !in STOPWORDS }
         val words = candidates.map { it.value.word }
         val skipSoft = words.any { it !in SOFT_FILLERS }
+        val searched = candidates.filter { (_, token) -> !skipSoft || token.word !in SOFT_FILLERS || meansWellBeing(token.word, words) }
+        val stems = searched.map { stem(it.value.word) }
+        val middle = leftOut(stems)
         val seen = HashSet<String>()
         val out = ArrayList<QueryTerm>()
         var last: IndexedValue<Token>? = null
-        for (candidate in candidates) {
-            val word = candidate.value.word
-            if (skipSoft && word in SOFT_FILLERS && !meansWellBeing(word, words)) continue
-            val stem = stem(word)
-            if (!seen.add(stem)) continue
+        for ((k, candidate) in searched.withIndex()) {
+            if (k in middle || !seen.add(stems[k])) continue
+            // Across a left-out middle no word follows the one before: at least one left-out word stands between them.
             val follows = last != null && candidate.index == last.index + 1 && onlySpaceOrHyphen(text, last.value.end, candidate.value.start)
-            out += QueryTerm(word, stem, follows)
+            out += QueryTerm(candidate.value.word, stems[k], follows)
             last = candidate
-            if (out.size == MAX_QUERY_WORDS) break
         }
         return out
+    }
+
+    /**
+     * Which of [stems] (the words of a query in their order, a stem perhaps more than once) are left out when there are
+     * more than [MAX_QUERY_WORDS] different ones: a stretch in the middle, so that the first [HEAD_WORDS] different words
+     * and the last ones remain. A word that comes again at the end is kept there. Empty if all of them fit.
+     */
+    private fun leftOut(stems: List<String>): IntRange {
+        if (stems.toHashSet().size <= MAX_QUERY_WORDS) return IntRange.EMPTY
+        // Both loops end inside the list: there are more different words than head and tail together hold.
+        val head = HashSet<String>()
+        var from = 0
+        while (head.size < HEAD_WORDS || stems[from] in head) head += stems[from++]
+        val tail = HashSet<String>()
+        var to = stems.lastIndex
+        while (true) {
+            val stem = stems[to]
+            if (stem !in head && stem !in tail) {
+                if (tail.size == MAX_QUERY_WORDS - HEAD_WORDS) break
+                tail += stem
+            }
+            to--
+        }
+        return from..to
     }
 
     /** "Maul Korb" or "Maul-Korb" may be one word written apart; "Futter, verteidigen" is not. */
@@ -238,12 +282,28 @@ object SearchText {
     private const val MIN_VERB = 4
 
     /**
-     * Spoken questions can be long, and the actual problem often comes last ("… und wenn ein anderer Hund kommt, bellt
-     * er und zieht an der Leine"); only beyond this many words is the rest left out.
+     * At most this many different words of a query are searched for. Spoken questions can be long, and the actual problem
+     * often comes last ("… und wenn ein anderer Hund kommt, bellt er und zieht an der Leine"). Measured on questions of 230
+     * to 300 characters: spoken ones had up to 25 different words to search for, lists ("beißt in Hände, Füße, Schuhe …")
+     * up to 36, and all of them count. A list of very short words can have more ("Welpe, 11 Wo., Rüde, Labbi. Beißt Hände,
+     * Füße, Ärmel …" has 43 in 296 characters): then the middle is left out, the first [HEAD_WORDS] and the last remain.
+     *
+     * Together with the words that neighbours written apart make ("Maul Korb" → "maulkorb", at most one for every two of
+     * them), these words fit into the terms the search can mark in bold ([ArticleSearchIndex.MAX_MARKED_TERMS]).
      */
-    internal const val MAX_QUERY_WORDS = 20
+    internal const val MAX_QUERY_WORDS = 40
 
-    /** Only this many characters of a query are read; the search field of the app takes as many, so nothing is lost there. */
+    /**
+     * Of more than [MAX_QUERY_WORDS] words, this many from the start remain (who asks about which dog, sometimes already
+     * the problem); the others are the last ones.
+     */
+    internal const val HEAD_WORDS = 10
+
+    /**
+     * Only this many characters of a query are read ([cutQuery]). The search field of the app takes as many, typed,
+     * pasted or spoken, and what goes beyond them is lost. Within them a list can still have more words than are searched
+     * for, see [MAX_QUERY_WORDS].
+     */
     const val MAX_QUERY_CHARS = 300
 }
 

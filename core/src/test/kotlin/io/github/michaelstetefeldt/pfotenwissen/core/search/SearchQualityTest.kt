@@ -108,6 +108,40 @@ class SearchQualityTest {
         assertTrue("hund-welpen-ar-003" in play, play.toString())
     }
 
+    /**
+     * „Woran“ is a filler word like „daran“: six articles say it („… und woran du ihn erkennst“), but the question is
+     * about what comes after it. Measured: „Körpersprache lesen“ on place 1, the article about pain on place 2. The price,
+     * „Woran merke ich, dass mein Hund gestresst ist?“, is measured in search/queries.json.
+     */
+    @Test
+    fun `woran erkenne ich finds the article about what comes after it`() {
+        val dir = contentDir ?: return
+        val index = ArticleSearchIndex.build(articles(dir))
+        fun firstThree(query: String) = index.search(query).hits.take(3).map { it.articleId }
+
+        val wellBeing = firstThree("Woran erkenne ich, dass mein Hund sich wohlfühlt?")
+        assertTrue("hund-koerpersprache-ar-001" in wellBeing, wellBeing.toString())
+        val pain = firstThree("Woran erkenne ich, dass mein Hund Schmerzen hat?")
+        assertTrue("hund-problemverhalten-ar-006" in pain, pain.toString())
+    }
+
+    /**
+     * A spoken question of 274 characters whose actual problem comes last, after 20 other words. Measured: „Warum Hunde
+     * an der Leine ziehen“ on place 10, „Lockere Leine üben“ 13, „Leinenreaktivität“ 20, „Begegnungen an der Leine“ 22;
+     * searched only up to its 20th word, the first of them stood on place 18. The background (age, children and cats, the
+     * park) fits more articles than the problem does: a limit of searching for words, not a matter of weights.
+     */
+    @Test
+    fun `the end of a long spoken question brings the articles about the leash forward`() {
+        val dir = contentDir ?: return
+        val index = ArticleSearchIndex.build(articles(dir))
+        val question = "Hallo, wir haben seit drei Monaten einen Labrador Mischling aus dem Tierschutz, er ist zwei Jahre alt, " +
+            "sehr lieb zu Kindern und Katzen, frisst gut und schläft viel, nur beim Gassi gehen am Abend im Park, " +
+            "wenn ein anderer Rüde kommt, dann bellt er laut und zieht an der Leine"
+        val top = index.search(question).hits.take(LONG_QUESTION_PLACES).map { it.articleId }
+        assertTrue(top.any { it in LEASH }, top.toString())
+    }
+
     private fun report(outcomes: List<Outcome>, titles: Map<String, String>): String = buildString {
         fun line(name: String, group: List<Outcome>) {
             if (group.isEmpty()) return
@@ -140,9 +174,16 @@ class SearchQualityTest {
         const val TOP = 3
 
         /**
-         * Share of lexical queries that must have an acceptable article among the first three: reached 54 of 58 (0.931);
-         * 0.89 still passes with 52 of 58, a buffer of two queries. Raise it when the search gets better, never below 0.85.
+         * Share of lexical queries that must have an acceptable article among the first three: reached 55 of 60 (0.917).
+         * „Woran merke ich, dass mein Hund gestresst ist?“ misses, a known gap (see the filler words of [SearchText]).
+         * 0.88 still passes with 53 of 60, a buffer of two queries. Raise it when the search gets better, never below 0.85.
          */
-        const val THRESHOLD = 0.89
+        const val THRESHOLD = 0.88
+
+        /** The articles about pulling and barking at the leash. */
+        val LEASH = setOf("hund-leine-ar-001", "hund-leine-ar-002", "hund-leine-ar-006", "hund-problemverhalten-ar-004")
+
+        /** The first of [LEASH] stands on place 10 for the long question; two places spare. */
+        const val LONG_QUESTION_PLACES = 12
     }
 }

@@ -384,6 +384,24 @@ class KnowledgeSearchTest {
         assertQuery(LONG_QUESTION)
     }
 
+    /** Of a spoken question beyond the limit the rest is lost, but it ends with a whole word, not with the "gege" of "gegen". */
+    @Test
+    fun aSpokenQuestionBeyondTheLimitEndsWithAWholeWord() {
+        val spoken = "$LONG_QUESTION, seit zwei Wochen pöbelt er auch jeden Rüden an, was mache ich gegen dieses Leinenpöbeln"
+        val limit = KnowledgeViewModel.MAX_QUERY_LENGTH
+        assertTrue(spoken.length > limit && spoken[limit - 1].isLetter() && spoken[limit].isLetter(), "the limit falls inside a word")
+        withSpeechRecognition()
+        val registry = object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
+                dispatchResult(requestCode, Activity.RESULT_OK, Intent().putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS, arrayListOf(spoken)))
+            }
+        }
+        showKnowledge(registry)
+        compose.onNodeWithContentDescription("Spracheingabe").performClick()
+        waitFor("2 Treffer")
+        assertQuery(spoken.substringBefore(" gegen dieses"))
+    }
+
     @Test
     fun cancelledSpeechInputChangesNothing() {
         assertNull(RecognizeSpeech.parseResult(Activity.RESULT_CANCELED, null))
