@@ -1,18 +1,28 @@
 ## Neu in dieser Version
 
-- **Wissen:** 60 Hintergrund-Artikel, 6 je Kapitel – 54 sind mitgeliefert, 6 kommen mit dem Paket „Mythen &
-  Faktencheck“. Jeder hat eine Kurzfassung für ein bis zwei Minuten, „Mehr Tiefe“ zum Aufklappen und Quellen am Ende.
-  Gelesene Artikel bekommen ein Häkchen. Vorlesen nutzt die Sprachausgabe des Handys.
-- **„Mehr dazu“** unter der Erklärung führt direkt zum passenden Artikel.
-- **Kommentare** zu Fragen (auch zu einer bestimmten Antwort), zu Artikeln und zur App. Sie bleiben auf dem Handy und
-  lassen sich ändern und löschen. Übertragen werden sie nur auf Knopfdruck: als GitHub-Issue oder über „Teilen“.
-- **Inhalte Version 2:** 52 bestehende Fragen und Spielinhalte wurden präzisiert, meist Erklärungen und Hinweise. Sie
-  fielen beim Schreiben und Prüfen der Artikel auf. Eine Lösung hat sich geändert: Im Auto ist eine gut befestigte Box
-  am sichersten.
+- **Suche im Wissen:** Das Suchfeld oben auf der Wissen-Seite durchsucht Titel und ganzen Text aller Artikel. Es
+  verzeiht fehlende Umlaute, andere Wortendungen und kleine Tippfehler und versteht auch ganze Sätze wie „Mein Hund
+  zieht an der Leine, was kann ich tun?“. Treffer sind fett markiert. Steht ein Treffer in „Mehr Tiefe“, öffnet sich
+  der Artikel damit aufgeklappt.
+- **Spracheingabe:** Das Mikrofon im Suchfeld nutzt die Spracherkennung des Handys. Die App braucht dafür keine
+  Mikrofon-Berechtigung und bittet um Erkennung ohne Internet. Ob doch Ton ins Internet geht, entscheidet dieser Dienst.
+- **Name und Erfahrung für Rückmeldungen:** Vor dem ersten neuen Kommentar fragt die App einmal danach. Beides ist
+  freiwillig: Der Name darf leer bleiben, „Ohne Angaben weiter“ überspringt alles. Die Angaben stehen nur in
+  Kommentaren, die du überträgst – beim „Teilen“ oben im Text, im öffentlichen GitHub-Issue die Erfahrung, der Name
+  aber nur mit Häkchen. Ändern lässt sich alles in den Einstellungen.
+- **Hinweise auf der Startseite:** Unter „Lernrunde starten“ erscheint ein kurzer Hinweis, wenn Kommentare noch nicht
+  übertragen sind, eine neue App-Version bereitliegt (mit Link zum Herunterladen) oder neue Inhalte in der Bibliothek
+  warten. Installiert wird nur, was du antippst. „Später“ und „Ausblenden“ lassen die Hinweise verschwinden, bis es
+  wieder etwas Neues gibt.
+- **Immer die neueste Version:** Releases erscheinen ab jetzt als „neueste Version“, auch mit „Beta“ im Namen. Dieser
+  Link führt immer zur Seite der neuesten Version, die APK liegt dort unter **Assets**:
+  https://github.com/MichaelStetefeldt/pfotenwissen/releases/latest
+- **Inhalte:** unverändert, die Pakete bleiben bei Version 2.
 
-**Update von 0.9:** Einfach die neue APK über die alte installieren. Fortschritt und Wochenziel bleiben erhalten. Hast
-du „Mythen & Faktencheck“ schon geladen, zeigt die Bibliothek bei der nächsten Suche nach Updates eines an – es
-bringt die Artikel dazu.
+**Update von 0.10:** Einfach die neue APK über die alte installieren. Fortschritt, Wochenziel und Kommentare bleiben
+erhalten. Vor deinem nächsten neuen Kommentar fragt die App einmal nach Name und Erfahrung – „Ohne Angaben weiter“
+genügt. Neuere Versionen kündigt die Startseite dann selbst an, solange „Täglich nach neuen Inhalten suchen“
+eingeschaltet ist.
 
 ## Installieren
 
@@ -22,7 +32,7 @@ bringt die Artikel dazu.
 3. Für ein Update die neue APK genauso installieren. Der Lernfortschritt bleibt erhalten.
 
 Voraussetzung: Android 8.0 oder neuer. Kein Konto, keine Werbung, funktioniert offline. Internet braucht die App nur,
-um neue Fragenpakete zu laden.
+um neue Fragenpakete zu laden und bei GitHub nach einer neuen App-Version zu fragen.
 
 **Zu den Inhalten:** KI-gestützt erstellt und mehrfach gegengeprüft, aber noch nicht von einer zertifizierten
 Hundetrainerin oder einem Hundetrainer. Bei den Artikeln ist mit vereinzelten Ungenauigkeiten zu rechnen, vor allem in

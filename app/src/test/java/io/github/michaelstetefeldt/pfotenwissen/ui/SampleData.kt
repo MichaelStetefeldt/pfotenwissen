@@ -12,6 +12,8 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.ScenarioItem
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SequenceItem
 import io.github.michaelstetefeldt.pfotenwissen.core.content.TrueFalseItem
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.WeeklyGoal
+import io.github.michaelstetefeldt.pfotenwissen.core.search.ArticleSearchIndex
+import io.github.michaelstetefeldt.pfotenwissen.core.search.SearchableArticle
 import io.github.michaelstetefeldt.pfotenwissen.data.db.CommentTarget
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackOrigin
@@ -24,6 +26,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleRef
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CategoryStat
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.Comment
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
+import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.KnowledgeHit
 
 /** Realistic sample content for screenshot tests (kept factually correct, as it may end up in the README). */
 object SampleData {
@@ -111,6 +114,74 @@ object SampleData {
             listOf(ArticleListItem("hund-leine-ar-001", "Warum Hunde an der Leine ziehen", "Ziehen ist selten Sturheit – meist hat es sich gelohnt.", 2, read = false)),
         ),
     )
+
+    private class SearchSample(val item: ArticleListItem, val chapter: String, val text: String)
+
+    /** Real articles, shortened: title, teaser and one sentence each. */
+    private val searchSamples = listOf(
+        SearchSample(
+            ArticleListItem(
+                "hund-leine-ar-001", "Warum Hunde an der Leine ziehen",
+                "Warum Ziehen so verbreitet und so hartnäckig ist – und was das für dein Training bedeutet.", 2, read = true,
+            ),
+            "Leine & Spaziergang",
+            "Strafft sich die Leine und es geht trotzdem weiter, lernt dein Hund: Ziehen bringt mich ans Ziel.",
+        ),
+        SearchSample(
+            ArticleListItem(
+                "hund-leine-ar-002", "Lockere Leine üben – ohne Ruck und Druck",
+                "Welche Methoden beim Leinentraining helfen – und warum Ruck, Würge- und Stachelhalsband keine Abkürzung sind.", 2, read = false,
+            ),
+            "Leine & Spaziergang",
+            "Gleichzeitig lohnt sich das Ziehen weiter, weil der Hund trotzdem vorankommt.",
+        ),
+        SearchSample(
+            ArticleListItem(
+                "hund-leine-ar-004", "Lange Leinen: Was Schleppleine und Rollleine unterscheidet",
+                "Wie du die Schleppleine sicher nutzt und warum die Rollleine das Training an lockerer Leine erschwert.", 2, read = false,
+            ),
+            "Leine & Spaziergang",
+            "Eine Rollleine steht ständig unter leichtem Zug – dein Hund lernt dabei eher, dass Ziehen normal ist und sich lohnt.",
+        ),
+        SearchSample(
+            ArticleListItem(
+                "hund-welpen-ar-003", "Spielen will gelernt sein: Beißhemmung und Welpengruppe",
+                "Warum Welpen zwicken, wie sie lernen, ihr Maul sanft einzusetzen, und woran du faires Spiel erkennst.", 2, read = false,
+            ),
+            "Welpen & Junghunde",
+            "Beißen im Spiel ist bei Welpen normal, denn sie erkunden die Welt mit dem Maul.",
+        ),
+        SearchSample(
+            ArticleListItem(
+                "hund-stress-ar-005", "Geräuschangst und Silvester: früh vorbereiten lohnt sich",
+                "Mit Vorlauf, guter Sicherung und tierärztlicher Hilfe kommt dein Hund besser durch laute Nächte.", 2, read = false,
+            ),
+            "Stress, Angst & Wohlbefinden",
+            "Geräuschangst lässt sich meist nur in kleinen Schritten abbauen, und das braucht Wochen bis Monate.",
+        ),
+        SearchSample(
+            ArticleListItem(
+                "hund-problemverhalten-ar-004", "Leinenreaktivität: Frust und Angst an der Leine",
+                "Warum manche Hunde an der Leine bellen und vorspringen – und wie Abstand, die richtige Reihenfolge und das Schau-Spiel helfen.", 2,
+                read = false,
+            ),
+            "Problemverhalten verstehen",
+            "Eher Frust: Im Freilauf ist er freundlich, an der Leine zieht er nach vorn und fiept.",
+        ),
+    )
+
+    /** What the real search finds in [searchSamples]. */
+    fun searchHits(query: String): List<KnowledgeHit> {
+        val index = ArticleSearchIndex.build(
+            searchSamples.map { s ->
+                SearchableArticle(s.item.id, s.item.title, s.item.teaser, ArticleBody(sections = listOf(ArticleSection("Abschnitt", s.text))))
+            },
+        )
+        return index.search(query).hits.map { hit ->
+            val sample = searchSamples.single { it.item.id == hit.articleId }
+            KnowledgeHit(sample.item, sample.chapter, hit.titleMatches, hit.snippet, hit.snippetMatches, hit.inDeeper)
+        }
+    }
 
     val comments = listOf(
         Comment(

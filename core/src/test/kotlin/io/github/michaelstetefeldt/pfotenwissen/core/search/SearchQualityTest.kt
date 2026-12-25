@@ -1,0 +1,148 @@
+package io.github.michaelstetefeldt.pfotenwissen.core.search
+
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import java.io.File
+import java.util.Locale
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * Search quality on the real articles of the repository. The queries in `search/queries.json` are what three kinds of
+ * people would ask: typed in a hurry with typos ("typed"), spoken as a whole sentence ("spoken") and with technical
+ * terms ("expert"). Each lists the articles a person would be glad to get ("acceptable") and the best one ("ideal").
+ *
+ * "lexical" queries share words with a fitting article (perhaps misspelled, inflected or as part of a compound), so a
+ * word search can answer them; the others are only answered by meaning (synonyms, colloquial or English terms) and
+ * are measured, but cannot fail the test.
+ *
+ * Measured: the ideal article in first place, and an acceptable article among the first three (what the screen
+ * shows without scrolling).
+ */
+class SearchQualityTest {
+
+    @Serializable
+    private data class Query(
+        val query: String,
+        val kind: String,
+        val lexical: Boolean,
+        val ideal: String,
+        val acceptable: List<String>,
+        val note: String = "",
+    )
+
+    private class Outcome(val query: Query, val top: List<String>) {
+        val first: Boolean get() = top.firstOrNull() == query.ideal
+        val amongFirstThree: Boolean get() = top.take(3).any { it in query.acceptable }
+    }
+
+    private val contentDir: File? = (System.getProperty("pfotenwissen.contentDir")?.let(::File) ?: File("../content"))
+        .takeIf { File(it, "index.json").exists() }
+
+    private val queries: List<Query> by lazy {
+        val text = checkNotNull(javaClass.getResource("/search/queries.json")) { "search/queries.json fehlt" }.readText()
+        Json.decodeFromString(ListSerializer(Query.serializer()), text)
+    }
+
+    /**
+     * The articles in the order the app builds its index in (ArticleRepository.observeSearchIndex), which breaks ties:
+     * chapters by their place in their pack, then by title; within a chapter by pack and place.
+     */
+    private fun articles(dir: File): List<SearchableArticle> {
+        val packs = ContentJson.parseIndex(File(dir, "index.json").readText()).packs
+            .map { ContentJson.parsePack(File(dir, it.file).readText()) }
+        val chapters = packs.flatMap { pack -> pack.categories.mapIndexed { place, c -> Triple(c.id, place, c.title) } }
+            .sortedWith(compareBy({ it.second }, { it.third }))
+            .mapIndexed { i, c -> c.first to i }
+            .toMap()
+        return packs.sortedBy { it.id }.flatMap { it.articles }
+            .sortedBy { chapters[it.category] ?: Int.MAX_VALUE }
+            .map { SearchableArticle(it.id, it.title.trim(), it.teaser.trim(), it.body()) }
+    }
+
+    @Test
+    fun `realistic queries find fitting articles among the first three`() {
+        val dir = contentDir ?: return
+        val articles = articles(dir)
+        val known = articles.map { it.id }.toSet()
+        for (q in queries) {
+            val unknown = (q.acceptable + q.ideal).filter { it !in known }
+            assertTrue(unknown.isEmpty(), "„${q.query}“ erwartet unbekannte Artikel $unknown")
+            assertTrue(q.ideal in q.acceptable, "„${q.query}“: ${q.ideal} fehlt in acceptable")
+        }
+        val index = ArticleSearchIndex.build(articles)
+        val outcomes = queries.map { q -> Outcome(q, index.search(q.query).hits.take(TOP).map { it.articleId }) }
+
+        val titles = articles.associate { it.id to it.title }
+        println(report(outcomes, titles))
+
+        val lexical = outcomes.filter { it.query.lexical }
+        val share = lexical.count { it.amongFirstThree }.toDouble() / lexical.size
+        assertTrue(
+            share >= THRESHOLD,
+            "Nur %.3f der wortnahen Anfragen haben einen passenden Artikel unter den ersten drei (Schwelle %.2f)".format(Locale.ROOT, share, THRESHOLD),
+        )
+    }
+
+    /**
+     * Questions that once went wrong: "wohl" next to "fühlen" is the point of the question, and words written apart that
+     * the articles also have as one word are still searched for on their own.
+     */
+    @Test
+    fun `wohl next to fühlen and words written apart find the articles about them`() {
+        val dir = contentDir ?: return
+        val index = ArticleSearchIndex.build(articles(dir))
+        fun hits(query: String) = index.search(query).hits.map { it.articleId }
+
+        // „Körpersprache lesen“: „… ob sich dein Hund wohlfühlt“.
+        val wellBeing = hits("Fühlt sich mein Hund wohl?").take(3)
+        assertTrue("hund-koerpersprache-ar-001" in wellBeing, wellBeing.toString())
+        // Only two articles say „Leinenziehen“; „Leinen ziehen“ finds the articles about the leash all the same.
+        assertEquals(hits("Leine ziehen").take(5).toSet(), hits("Leinen ziehen").take(5).toSet())
+        // „Hundespiel lesen“ first, and „Spielen will gelernt sein“ still among the first three.
+        val play = hits("Hunde Spiel").take(3)
+        assertEquals("hund-koerpersprache-ar-006", play.first())
+        assertTrue("hund-welpen-ar-003" in play, play.toString())
+    }
+
+    private fun report(outcomes: List<Outcome>, titles: Map<String, String>): String = buildString {
+        fun line(name: String, group: List<Outcome>) {
+            if (group.isEmpty()) return
+            val first = group.count { it.first }.toDouble() / group.size
+            val three = group.count { it.amongFirstThree }.toDouble() / group.size
+            appendLine("%-22s %3d   %5.3f   %5.3f".format(Locale.ROOT, name, group.size, first, three))
+        }
+        appendLine("Suchqualität: ${outcomes.size} Anfragen")
+        appendLine("%-22s %3s   %5s   %5s".format(Locale.ROOT, "Gruppe", "n", "Platz1", "Top3"))
+        line("gesamt", outcomes)
+        for (kind in KINDS) line(kind, outcomes.filter { it.query.kind == kind })
+        line("lexical", outcomes.filter { it.query.lexical })
+        line("nicht lexical", outcomes.filter { !it.query.lexical })
+        for (kind in KINDS) {
+            line("$kind lexical", outcomes.filter { it.query.kind == kind && it.query.lexical })
+            line("$kind nicht lexical", outcomes.filter { it.query.kind == kind && !it.query.lexical })
+        }
+        appendLine()
+        appendLine("Ohne passenden Artikel unter den ersten drei:")
+        for (o in outcomes.filter { !it.amongFirstThree }) {
+            val tag = if (o.query.lexical) "lexical" else "nicht lexical"
+            appendLine("- „${o.query.query}“ (${o.query.kind}, $tag), erwartet ${o.query.ideal}")
+            o.top.take(3).forEachIndexed { i, id -> appendLine("    ${i + 1}. $id ${titles[id]}") }
+            if (o.top.isEmpty()) appendLine("    (keine Treffer)")
+        }
+    }
+
+    private companion object {
+        val KINDS = listOf("typed", "spoken", "expert")
+        const val TOP = 3
+
+        /**
+         * Share of lexical queries that must have an acceptable article among the first three: reached 54 of 58 (0.931);
+         * 0.89 still passes with 52 of 58, a buffer of two queries. Raise it when the search gets better, never below 0.85.
+         */
+        const val THRESHOLD = 0.89
+    }
+}

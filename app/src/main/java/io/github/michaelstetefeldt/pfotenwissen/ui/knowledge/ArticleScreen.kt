@@ -62,6 +62,9 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.Article
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentSubject
 import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModel
 import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentDialog
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackPrompt
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.rememberCommentStarter
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.rememberFeedbackPrompt
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.EmptyState
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
@@ -111,8 +114,9 @@ class ArticleViewModel(private val c: AppContainer, private val id: String) : Vi
     private fun subjectFor(article: Article) = CommentSubject(CommentTarget.ARTICLE, article.id, article.title)
 }
 
+/** [openDeeper]: „Mehr Tiefe“ starts unfolded, for a search hit found there. */
 @Composable
-fun ArticleRoute(articleId: String, onBack: () -> Unit, onComments: () -> Unit) {
+fun ArticleRoute(articleId: String, onBack: () -> Unit, onComments: () -> Unit, openDeeper: Boolean = false) {
     val vm = appViewModel(key = "article-$articleId") { ArticleViewModel(it, articleId) }
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -122,7 +126,7 @@ fun ArticleRoute(articleId: String, onBack: () -> Unit, onComments: () -> Unit) 
     val readAloud by reader.finished.collectAsStateWithLifecycle()
     // Listening to the whole article counts like reading it.
     LaunchedEffect(readAloud) { if (readAloud > 0) vm.markRead() }
-    var deeperOpen by rememberSaveable { mutableStateOf(false) }
+    var deeperOpen by rememberSaveable { mutableStateOf(openDeeper) }
 
     ArticleScreen(
         state = state,
@@ -144,6 +148,7 @@ fun ArticleRoute(articleId: String, onBack: () -> Unit, onComments: () -> Unit) 
         onAddComment = vm::addComment,
         onComments = onComments,
         onBack = onBack,
+        feedbackPrompt = rememberFeedbackPrompt(),
     )
 }
 
@@ -159,11 +164,13 @@ fun ArticleScreen(
     onAddComment: (String) -> Unit,
     onComments: () -> Unit,
     onBack: () -> Unit,
+    /** Before the first comment anywhere: name and experience, once (see [rememberCommentStarter]). */
+    feedbackPrompt: FeedbackPrompt,
     listState: LazyListState = rememberLazyListState(),
     onRetryReader: () -> Unit = {},
     onOpenSpeechSettings: () -> Unit = {},
 ) {
-    var writing by rememberSaveable { mutableStateOf(false) }
+    val comment = rememberCommentStarter(feedbackPrompt)
     var explainReader by rememberSaveable { mutableStateOf(false) }
     val article = state.article
     Scaffold(
@@ -205,7 +212,7 @@ fun ArticleScreen(
                 text = "Vielleicht wurde das Paket entfernt oder aktualisiert.",
                 modifier = Modifier.padding(padding),
             )
-            else -> ArticleContent(article, state, deeperOpen, onToggleDeeper, onReachedEnd, { writing = true }, onComments, listState, Modifier.padding(padding))
+            else -> ArticleContent(article, state, deeperOpen, onToggleDeeper, onReachedEnd, comment::open, onComments, listState, Modifier.padding(padding))
         }
     }
     if (explainReader && readerState is ReaderState.Unavailable) {
@@ -222,16 +229,18 @@ fun ArticleScreen(
             dismissButton = { TextButton(onClick = { explainReader = false }) { Text("OK") } },
         )
     }
-    if (writing && article != null) {
-        CommentDialog(
-            title = "Kommentar zum Artikel",
-            context = article.title,
-            onSave = { text, _ ->
-                onAddComment(text)
-                writing = false
-            },
-            onDismiss = { writing = false },
-        )
+    if (article != null) {
+        comment.Dialogs {
+            CommentDialog(
+                title = "Kommentar zum Artikel",
+                context = article.title,
+                onSave = { text, _ ->
+                    onAddComment(text)
+                    comment.close()
+                },
+                onDismiss = comment::close,
+            )
+        }
     }
 }
 

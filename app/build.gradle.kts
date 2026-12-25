@@ -64,8 +64,10 @@ android {
         targetSdk = 36
         // CI passes -PversionCode (run number) and -PversionName (from the git tag); local builds use the defaults.
         // To install a local build over a CI build, pass a higher number: -PversionCode=1000.
+        // "dev-local" is no version number on purpose: like the "dev-N" builds of main, a local build does not ask
+        // GitHub for a newer app version. To try that out, pass one: -PversionName=0.0.1.
         versionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 1
-        versionName = providers.gradleProperty("versionName").orNull ?: "1.0.0"
+        versionName = providers.gradleProperty("versionName").orNull ?: "dev-local"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField(
             "String",

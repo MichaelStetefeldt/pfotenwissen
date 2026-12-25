@@ -2,6 +2,8 @@ package io.github.michaelstetefeldt.pfotenwissen.data.repo
 
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleBody
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
+import io.github.michaelstetefeldt.pfotenwissen.core.search.ArticleSearchIndex
+import io.github.michaelstetefeldt.pfotenwissen.core.search.SearchableArticle
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import io.github.michaelstetefeldt.pfotenwissen.data.db.ArticleReadEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.ArticleRow
@@ -10,6 +12,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -51,6 +55,23 @@ class ArticleRepository(private val db: AppDatabase, private val clock: AppClock
             val orphans = rows.filter { row -> categories.none { it.id == row.categoryId } }
             if (orphans.isEmpty()) known else known + ArticleChapter("", "Weitere", orphans.map { it.toItem() })
         }
+
+    /**
+     * Search index over title and whole text of the topic's articles, in the order of [observeChapters] (chapter, then
+     * article), which also decides ties. Rebuilt off the main thread whenever the articles change (not when one is read);
+     * an article whose text cannot be read is left out instead of breaking the search.
+     */
+    fun observeSearchIndex(topicId: String): Flow<ArticleSearchIndex> =
+        combine(articles.observeWithBodyForTopic(topicId).distinctUntilChanged(), db.contentDao().observeCategories(topicId)) { rows, categories ->
+            val chapterOrder = categories.withIndex().associate { (i, c) -> c.id to i }
+            // Stable sort: within a chapter the authors' order stays; articles without a known chapter come last, as "Weitere".
+            val ordered = rows.sortedBy { chapterOrder[it.categoryId] ?: Int.MAX_VALUE }
+            ArticleSearchIndex.build(
+                ordered.mapNotNull { e ->
+                    runCatching { SearchableArticle(e.id, e.title, e.teaser, ContentJson.decodeArticleBody(e.body)) }.getOrNull()
+                },
+            )
+        }.catch { emit(ArticleSearchIndex.EMPTY) }.flowOn(Dispatchers.Default)
 
     /** A row that cannot be read (should be impossible after validation) shows as "not found" instead of crashing. */
     fun observeArticle(id: String): Flow<Article?> = articles.observe(id).catch { emit(null) }.map { e ->

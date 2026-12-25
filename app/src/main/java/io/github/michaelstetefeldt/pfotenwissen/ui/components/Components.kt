@@ -37,6 +37,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -217,15 +218,27 @@ fun CategoryProgress(title: String, safe: Int, answered: Int, total: Int, modifi
     }
 }
 
+/** A calm note with an optional short [title]; [action] (for example a button) goes below the text. */
 @Composable
-fun InfoNote(text: String, modifier: Modifier = Modifier, emoji: String = "💡") {
+fun InfoNote(
+    text: String,
+    modifier: Modifier = Modifier,
+    emoji: String = "💡",
+    title: String? = null,
+    action: (@Composable () -> Unit)? = null,
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(Modifier.padding(14.dp)) {
-            Text(emoji, style = MaterialTheme.typography.titleMedium)
-            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 10.dp))
+            // Decoration: TalkBack starts with the title or text, not with "Mobiltelefon mit Pfeil".
+            Text(emoji, style = MaterialTheme.typography.titleMedium, modifier = Modifier.clearAndSetSemantics {})
+            Column(Modifier.padding(start = 10.dp)) {
+                if (title != null) Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+                Text(text, style = MaterialTheme.typography.bodyMedium)
+                if (action != null) action()
+            }
         }
     }
 }

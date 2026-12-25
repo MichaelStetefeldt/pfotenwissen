@@ -23,6 +23,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -41,6 +44,9 @@ sealed interface UpdateState {
         val actionable: List<PackOffer> get() = offers.filter { it.status == PackStatus.NEW || it.status == PackStatus.UPDATE_AVAILABLE }
     }
 }
+
+/** A pack the start page points to: new in a source, or an update of an installed one. */
+data class ContentNews(val packId: String, val version: Int, val title: String, val isUpdate: Boolean)
 
 /**
  * Everything about content: bundled packs, online sources, downloads, file imports.
@@ -66,6 +72,23 @@ class ContentRepository(
     val packs: Flow<List<PackEntity>> = content.observePacks()
     val topics: Flow<List<TopicEntity>> = content.observeTopics()
     val sources: Flow<List<SourceEntity>> = content.observeSources()
+
+    /**
+     * What the last check (daily or by hand) found and the start page was not asked to hide: new packs and updates.
+     * In memory like [updateState], so it always matches what the library shows after "Ansehen". It therefore ends
+     * with the app process: after a restart it comes back with the next check - the daily one or one by hand.
+     */
+    val news: Flow<List<ContentNews>> = combine(updateState, settings.settings.map { it.dismissedContent }.distinctUntilChanged()) { state, dismissed ->
+        (state as? UpdateState.Done)?.actionable.orEmpty()
+            .filter { offer -> dismissed[offer.entry.id]?.let { offer.entry.version > it } ?: true }
+            .map { ContentNews(it.entry.id, it.entry.version, it.entry.title, isUpdate = it.status == PackStatus.UPDATE_AVAILABLE) }
+    }.distinctUntilChanged()
+
+    /**
+     * "Ausblenden": these packs are not announced again at these versions, only at a higher one. Otherwise anyone
+     * who deliberately does not load a pack would be reminded of it every day.
+     */
+    fun dismissNews(shown: List<ContentNews>) = settings.update { s -> s.withDismissedContent(shown.associate { it.packId to it.version }) }
 
     fun categoriesOf(topicId: String): Flow<List<CategoryEntity>> = content.observeCategories(topicId)
 
@@ -228,7 +251,14 @@ class ContentRepository(
 
     suspend fun uninstall(packId: String) = withContext(Dispatchers.IO) {
         require(packId !in bundledPackIds) { "Mitgelieferte Pakete können nicht entfernt werden." }
+        val removed = content.pack(packId)
         mutex.withLock { importer.uninstall(packId) }
+        // Removed on purpose: the start page must not announce it as new right afterwards - also not at the higher
+        // version a source offers as an update right now (after the removal, that offer counts as a new pack).
+        removed?.let { pack ->
+            val offered = (_updateState.value as? UpdateState.Done)?.offers.orEmpty().filter { it.entry.id == pack.id }.maxOfOrNull { it.entry.version }
+            settings.update { it.withDismissedContent(mapOf(pack.id to maxOf(pack.version, offered ?: pack.version))) }
+        }
         refreshOffers()
     }
 

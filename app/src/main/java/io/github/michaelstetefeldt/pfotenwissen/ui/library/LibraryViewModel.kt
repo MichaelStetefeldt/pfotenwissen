@@ -8,6 +8,7 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.PackOffer
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.SourceEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.TopicEntity
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppUpdate
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.UpdateState
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.resultOf
@@ -36,6 +37,10 @@ data class LibraryUiState(
     val busy: Set<String> = emptySet(),
     val sources: List<SourceEntity> = emptyList(),
     val lastCheck: Long = 0,
+    /** A newer app version, as the start page announces it; "Nach Updates suchen" also asks for it. */
+    val appUpdate: AppUpdate? = null,
+    /** "Täglich nach neuen Inhalten suchen" is on: only then does the app ask for a new app version at all. */
+    val checksAppVersion: Boolean = true,
 )
 
 class LibraryViewModel(private val c: AppContainer) : ViewModel() {
@@ -53,14 +58,16 @@ class LibraryViewModel(private val c: AppContainer) : ViewModel() {
         grouped to current?.id
     }
 
+    private val settingsAndApp = combine(c.settings.settings, c.appUpdates.update) { settings, app -> settings to app }
+
     val state: StateFlow<LibraryUiState> = combine(
         groups,
         c.content.updateState,
         busy,
         c.content.sources,
-        c.settings.settings,
-    ) { (g, selected), update, b, sources, settings ->
-        LibraryUiState(false, g, selected, update, b, sources, settings.lastUpdateCheck)
+        settingsAndApp,
+    ) { (g, selected), update, b, sources, (settings, app) ->
+        LibraryUiState(false, g, selected, update, b, sources, settings.lastUpdateCheck, app, settings.autoUpdateCheck)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
 
     fun consumeMessage() {
@@ -74,15 +81,21 @@ class LibraryViewModel(private val c: AppContainer) : ViewModel() {
     fun selectTopic(id: String) = c.settings.update { it.copy(selectedTopic = id) }
 
     fun checkForUpdates() = launchAction("check") {
+        // Alongside, without holding up the answer about the content: a new app version shows here (see
+        // [LibraryUiState.appUpdate]) and on the start page. The message below is about the content only.
+        c.launchAppUpdateCheck()
         val result = c.content.checkForUpdates()
         when {
             result.noSourceEnabled -> "Keine Quelle eingeschaltet – unter „Quellen“ eine aktivieren."
             result.errors.isNotEmpty() && result.offers.isEmpty() -> "Keine Quelle erreichbar. Bist du online?"
             result.errors.isNotEmpty() && result.actionable.isEmpty() -> "Nicht alle Quellen erreichbar – bei den anderen gibt es nichts Neues."
-            result.actionable.isEmpty() -> "Alles aktuell ✓"
+            result.actionable.isEmpty() -> UP_TO_DATE
             else -> null
         }
     }
+
+    /** "Später" on the note about a new app version, as on the start page. */
+    fun dismissAppUpdate(version: String) = c.appUpdates.dismiss(version)
 
     fun install(offer: PackOffer) = launchAction(offer.entry.id) {
         c.content.install(offer).fold(
@@ -156,5 +169,10 @@ class LibraryViewModel(private val c: AppContainer) : ViewModel() {
             }
             out.toByteArray()
         }
+    }
+
+    companion object {
+        /** About the content only: "Nach Updates suchen" also asks for a new app version, which shows on its own. */
+        const val UP_TO_DATE = "Alle Inhalte aktuell ✓"
     }
 }

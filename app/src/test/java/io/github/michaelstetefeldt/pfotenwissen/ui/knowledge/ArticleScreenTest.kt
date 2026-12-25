@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleBody
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.Article
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackPrompt
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.PfotenwissenTheme
 import org.junit.Rule
 import org.junit.Test
@@ -47,6 +48,7 @@ class ArticleScreenTest {
                     onAddComment = {},
                     onComments = {},
                     onBack = {},
+                    feedbackPrompt = FeedbackPrompt.Answered,
                 )
             }
         }

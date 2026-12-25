@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only needed to download new question packs. The app works fully offline otherwise. -->
+    <!-- Only needed to download new question packs and to look up the newest app version on GitHub.
+         The app works fully offline otherwise. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Android 11+ only shows apps a package declares interest in: needed to find the text-to-speech
@@ -14,6 +15,11 @@
         <intent>
             <action android:name="android.intent.action.SEND" />
             <data android:mimeType="text/plain" />
+        </intent>
+        <!-- Speech input in the article search: the microphone button only shows if some app offers speech
+             recognition. That app records by itself, so no microphone permission is needed. -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
     </queries>
 

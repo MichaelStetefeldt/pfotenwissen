@@ -16,8 +16,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,13 +31,18 @@ import androidx.lifecycle.viewModelScope
 import io.github.michaelstetefeldt.pfotenwissen.AppContainer
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.WeeklyGoal
 import io.github.michaelstetefeldt.pfotenwissen.data.db.TopicEntity
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppUpdate
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CategoryStat
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentNews
 import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModel
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.ActionCard
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppUpdateNote
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.CategoryProgress
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.EmptyState
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.InfoNote
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.NoteButtons
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.SectionTitle
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.WeekGoalCard
 import io.github.michaelstetefeldt.pfotenwissen.ui.currentTopic
@@ -61,7 +68,15 @@ data class HomeUiState(
     val focusText: String = "Alles gemischt",
     val focusActive: Boolean = false,
     val categories: List<CategoryStat> = emptyList(),
+    /** Comments not yet handed over; the start page points to them. */
+    val unsentComments: Int = 0,
+    /** A newer app version to download (see [io.github.michaelstetefeldt.pfotenwissen.data.repo.AppUpdateRepository]). */
+    val appUpdate: AppUpdate? = null,
+    /** New packs and updates the last check found and that were not hidden yet. */
+    val newContent: List<ContentNews> = emptyList(),
 )
+
+private data class Notes(val unsentComments: Int, val appUpdate: AppUpdate?, val newContent: List<ContentNews>)
 
 private data class TopicData(
     val dueCount: Int = 0,
@@ -73,6 +88,8 @@ private data class TopicData(
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(private val c: AppContainer) : ViewModel() {
     private val topic = c.currentTopic()
+
+    private val notes = combine(c.comments.observeUnsentCount(), c.startPageNews) { unsent, (app, news) -> Notes(unsent, app, news) }
 
     private val topicData = combine(topic, c.settings.settings) { t, s -> t to s.focusFor(t?.id) }
         .distinctUntilChanged()
@@ -105,9 +122,14 @@ class HomeViewModel(private val c: AppContainer) : ViewModel() {
             focusActive = data.focusActive,
             categories = data.categories,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+    }.combine(notes) { home, n -> home.copy(unsentComments = n.unsentComments, appUpdate = n.appUpdate, newContent = n.newContent) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     fun selectTopic(id: String) = c.settings.update { it.copy(selectedTopic = id) }
+
+    fun dismissAppUpdate(version: String) = c.appUpdates.dismiss(version)
+
+    fun dismissNewContent(shown: List<ContentNews>) = c.content.dismissNews(shown)
 }
 
 @Composable
@@ -116,10 +138,21 @@ fun HomeRoute(
     onFocus: () -> Unit,
     onSettings: () -> Unit,
     onLibrary: () -> Unit,
+    onComments: () -> Unit,
 ) {
     val vm = appViewModel { HomeViewModel(it) }
     val state by vm.state.collectAsStateWithLifecycle()
-    HomeScreen(state, onStartQuiz, onFocus, onSettings, onLibrary, vm::selectTopic)
+    HomeScreen(
+        state = state,
+        onStartQuiz = onStartQuiz,
+        onFocus = onFocus,
+        onSettings = onSettings,
+        onLibrary = onLibrary,
+        onComments = onComments,
+        onDismissAppUpdate = vm::dismissAppUpdate,
+        onDismissNewContent = vm::dismissNewContent,
+        onSelectTopic = vm::selectTopic,
+    )
 }
 
 @Composable
@@ -129,6 +162,11 @@ fun HomeScreen(
     onFocus: () -> Unit,
     onSettings: () -> Unit,
     onLibrary: () -> Unit,
+    onComments: () -> Unit,
+    /** "Später": the version that is put off. */
+    onDismissAppUpdate: (String) -> Unit = {},
+    /** "Ausblenden": the packs that were shown. */
+    onDismissNewContent: (List<ContentNews>) -> Unit = {},
     onSelectTopic: (String) -> Unit,
 ) {
     Scaffold(
@@ -147,7 +185,8 @@ fun HomeScreen(
                 modifier = Modifier.padding(padding),
                 action = { Button(onClick = onLibrary) { Text("Zur Bibliothek") } },
             )
-            else -> HomeList(state, padding, onStartQuiz, onFocus, onSelectTopic) // full padding: side system bars in landscape
+            // Full padding: side system bars in landscape.
+            else -> HomeList(state, padding, onStartQuiz, onFocus, onLibrary, onComments, onDismissAppUpdate, onDismissNewContent, onSelectTopic)
         }
     }
 }
@@ -158,6 +197,10 @@ private fun HomeList(
     padding: PaddingValues,
     onStartQuiz: (mode: String, category: String?) -> Unit,
     onFocus: () -> Unit,
+    onLibrary: () -> Unit,
+    onComments: () -> Unit,
+    onDismissAppUpdate: (String) -> Unit,
+    onDismissNewContent: (List<ContentNews>) -> Unit,
     onSelectTopic: (String) -> Unit,
 ) {
     val topic = state.topic ?: return
@@ -195,6 +238,22 @@ private fun HomeList(
                 highlighted = true,
             )
         }
+        // Below the main button, never in its place: learning comes first. Always in this order: own comments, a new
+        // app version, new content. The last two can turn up a moment after the start, with the checks at start;
+        // they appear together (see AppContainer.startPageNews), so neither pushes the other down under a finger.
+        // Keys start with "note:" and the chapters' with "chapter:" - ':' never occurs in ids, so a chapter called
+        // "app-update" cannot collide with a note (duplicate keys crash a LazyColumn).
+        if (state.unsentComments > 0) {
+            item(key = "note:unsent-comments") { UnsentCommentsNote(state.unsentComments, onComments) }
+        }
+        state.appUpdate?.let { update ->
+            item(key = "note:app-update") { AppUpdateNote(update, onLater = { onDismissAppUpdate(update.version) }) }
+        }
+        if (state.newContent.isNotEmpty()) {
+            item(key = "note:new-content") {
+                NewContentNote(state.newContent, onShow = onLibrary, onHide = { onDismissNewContent(state.newContent) })
+            }
+        }
         item {
             ActionCard(
                 emoji = "🔁",
@@ -217,7 +276,7 @@ private fun HomeList(
         }
         if (state.categories.isNotEmpty()) {
             item { SectionTitle("Kapitel") }
-            items(state.categories, key = { it.id }) { cat ->
+            items(state.categories, key = { "chapter:${it.id}" }) { cat ->
                 Card(onClick = { onStartQuiz("learn", cat.id) }) {
                     CategoryProgress(
                         title = cat.title,
@@ -229,5 +288,49 @@ private fun HomeList(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun UnsentCommentsNote(count: Int, onComments: () -> Unit) {
+    InfoNote(
+        text = if (count == 1) "Du hast 1 Kommentar, der noch nicht übertragen ist." else "Du hast $count Kommentare, die noch nicht übertragen sind.",
+        emoji = "💬",
+        action = {
+            OutlinedButton(onClick = onComments, modifier = Modifier.padding(top = 8.dp)) { Text("Meine Kommentare übertragen") }
+        },
+    )
+}
+
+@Composable
+private fun NewContentNote(news: List<ContentNews>, onShow: () -> Unit, onHide: () -> Unit) {
+    InfoNote(
+        title = "Neue Inhalte in der Bibliothek",
+        text = newContentText(news),
+        emoji = "📚",
+        action = {
+            NoteButtons {
+                OutlinedButton(onClick = onShow) { Text("Ansehen") }
+                TextButton(onClick = onHide) { Text("Ausblenden") }
+            }
+        },
+    )
+}
+
+/** "„Mythen & Faktencheck“ ist neu. Für „Grundwissen“ gibt es ein Update." - up to three titles, then a count. */
+private fun newContentText(news: List<ContentNews>): String {
+    val (updates, added) = news.partition { it.isUpdate }
+    return listOfNotNull(
+        added.takeIf { it.isNotEmpty() }?.let { "${titles(it)} ${if (it.size == 1) "ist" else "sind"} neu." },
+        updates.takeIf { it.isNotEmpty() }?.let { "Für ${titles(it)} gibt es ${if (it.size == 1) "ein Update" else "Updates"}." },
+    ).joinToString(" ")
+}
+
+private fun titles(news: List<ContentNews>): String {
+    val names = news.map { "„${it.title}“" }
+    return when {
+        names.size == 1 -> names.single()
+        names.size <= 3 -> names.dropLast(1).joinToString(", ") + " und " + names.last()
+        else -> names.take(2).joinToString(", ") + " und ${names.size - 2} weitere"
     }
 }

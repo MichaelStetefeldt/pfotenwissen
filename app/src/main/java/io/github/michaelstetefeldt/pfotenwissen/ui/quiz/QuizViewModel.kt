@@ -60,7 +60,7 @@ class QuizViewModel(
     private val mode: QuizMode,
     private val categoryId: String?,
     /** Keeps the running round when Android ends the app in the background (see [restore]). */
-    private val saved: SavedStateHandle = SavedStateHandle(),
+    private val saved: SavedStateHandle,
     private val seedSource: () -> Long = { System.nanoTime() },
     private val uptimeMs: () -> Long = { SystemClock.uptimeMillis() },
 ) : ViewModel() {

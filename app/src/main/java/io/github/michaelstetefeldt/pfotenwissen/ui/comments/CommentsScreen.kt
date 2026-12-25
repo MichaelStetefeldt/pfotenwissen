@@ -10,13 +10,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,9 +33,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +48,8 @@ import io.github.michaelstetefeldt.pfotenwissen.data.db.CommentTarget
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.Comment
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentExport
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentSubject
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.FeedbackLevel
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.FeedbackProfile
 import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModel
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.ConfirmDialog
@@ -52,6 +59,8 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.SectionTitle
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -62,6 +71,8 @@ import java.time.format.DateTimeFormatter
 data class CommentsUiState(
     val loading: Boolean = true,
     val comments: List<Comment> = emptyList(),
+    /** Name and experience from the settings, as they go into a hand-over. */
+    val profile: FeedbackProfile = FeedbackProfile.None,
 ) {
     val unsent: List<Comment> get() = comments.filter { !it.sent }
     val sent: List<Comment> get() = comments.filter { it.sent }
@@ -71,8 +82,11 @@ data class CommentsUiState(
 data class Handover(val ids: List<Long>, val left: Int, val viaGitHub: Boolean)
 
 class CommentsViewModel(private val c: AppContainer) : ViewModel() {
-    val state: StateFlow<CommentsUiState> = c.comments.observeAll().map { comments ->
-        CommentsUiState(loading = false, comments = comments)
+    val state: StateFlow<CommentsUiState> = combine(
+        c.comments.observeAll(),
+        c.settings.settings.map { it.feedbackProfile }.distinctUntilChanged(),
+    ) { comments, profile ->
+        CommentsUiState(loading = false, comments = comments, profile = profile)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CommentsUiState())
 
     /** Only the packs the comments are about go into the text. */
@@ -117,10 +131,12 @@ fun CommentsRoute(onBack: () -> Unit) {
         onDelete = vm::delete,
         onAddAppComment = vm::addAppComment,
         onToggleSent = { comment -> if (comment.sent) vm.markUnsent(comment) else vm.markSent(listOf(comment.id)) },
-        onGitHub = {
+        onGitHub = { withName ->
             scope.launch {
                 val comments = state.unsent
-                val draft = CommentExport.githubIssue(BuildConfig.PROJECT_URL, comments, BuildConfig.VERSION_NAME, vm.packsFor(comments))
+                val draft = CommentExport.githubIssue(
+                    BuildConfig.PROJECT_URL, comments, BuildConfig.VERSION_NAME, vm.packsFor(comments), state.profile, withName,
+                )
                 if (draft.included.isEmpty()) {
                     problem = "Der Kommentar ist zu lang für einen GitHub-Link. Nutze bitte „Teilen“."
                 } else {
@@ -133,7 +149,7 @@ fun CommentsRoute(onBack: () -> Unit) {
         onShare = {
             scope.launch {
                 val comments = state.unsent
-                val draft = CommentExport.share(comments, BuildConfig.VERSION_NAME, vm.packsFor(comments))
+                val draft = CommentExport.share(comments, BuildConfig.VERSION_NAME, vm.packsFor(comments), state.profile)
                 when (share(context, CommentExport.shareSubject(draft.included.size), draft.text)) {
                     ShareResult.STARTED -> handover = Handover(draft.included, draft.left, viaGitHub = false)
                     ShareResult.NO_APP -> problem = "Auf diesem Gerät gibt es keine App, die Text teilen kann."
@@ -141,6 +157,7 @@ fun CommentsRoute(onBack: () -> Unit) {
                 }
             }
         },
+        feedbackPrompt = rememberFeedbackPrompt(),
     )
 
     handover?.let { h ->
@@ -153,7 +170,8 @@ fun CommentsRoute(onBack: () -> Unit) {
                         append(
                             if (h.viaGitHub) {
                                 "Im Browser öffnet sich ein vorausgefülltes GitHub-Issue – der Text ist damit schon bei GitHub. " +
-                                    "Öffentlich wird er erst, wenn du dort auf den Knopf zum Erstellen („Create“) tippst; dafür brauchst du ein GitHub-Konto."
+                                    "Öffentlich wird er erst, wenn du dort auf den Knopf zum Erstellen („Create“) tippst. " +
+                                    "Dann erscheint das Issue unter deinem GitHub-Konto."
                             } else {
                                 "Unterwegs ist die Nachricht erst, wenn du sie in der gewählten App abschickst."
                             },
@@ -213,13 +231,18 @@ fun CommentsScreen(
     onEdit: (Comment, String) -> Unit,
     onDelete: (Comment) -> Unit,
     onAddAppComment: (String) -> Unit,
-    onGitHub: () -> Unit,
+    /** [withName]: the user ticked that their name goes into the (public) issue. */
+    onGitHub: (withName: Boolean) -> Unit,
     onShare: () -> Unit,
+    /** Before the first comment anywhere: name and experience, once (see [rememberCommentStarter]). */
+    feedbackPrompt: FeedbackPrompt,
     onToggleSent: (Comment) -> Unit = {},
 ) {
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
-    var writing by rememberSaveable { mutableStateOf(false) }
+    val appComment = rememberCommentStarter(feedbackPrompt)
+    // Off whenever the page opens: the name goes into a public issue only when ticked.
+    var nameOnGitHub by rememberSaveable { mutableStateOf(false) }
     Scaffold(topBar = { AppTopBar("Meine Kommentare", onBack = onBack) }) { padding ->
         if (state.loading) {
             LoadingBox(Modifier.padding(padding))
@@ -238,10 +261,19 @@ fun CommentsScreen(
                 )
             }
             if (state.unsent.isNotEmpty()) {
-                item { SendCard(state.unsent.size, onGitHub, onShare) }
+                item {
+                    SendCard(
+                        count = state.unsent.size,
+                        profile = state.profile,
+                        nameOnGitHub = nameOnGitHub,
+                        onNameOnGitHubChange = { nameOnGitHub = it },
+                        onGitHub = { onGitHub(nameOnGitHub && state.profile.name.isNotBlank()) },
+                        onShare = onShare,
+                    )
+                }
             }
             item {
-                OutlinedButton(onClick = { writing = true }, modifier = Modifier.fillMaxWidth()) { Text("Rückmeldung zur App schreiben") }
+                OutlinedButton(onClick = appComment::open, modifier = Modifier.fillMaxWidth()) { Text("Rückmeldung zur App schreiben") }
             }
             if (state.comments.isEmpty()) {
                 item {
@@ -287,38 +319,73 @@ fun CommentsScreen(
             onDismiss = { deleting = null },
         )
     }
-    if (writing) {
+    appComment.Dialogs {
         CommentDialog(
             title = "Rückmeldung zur App",
             context = "Was gefällt dir, was stört, was fehlt? Auch Fehler in der Bedienung gern hier.",
             onSave = { text, _ ->
                 onAddAppComment(text)
-                writing = false
+                appComment.close()
             },
-            onDismiss = { writing = false },
+            onDismiss = appComment::close,
         )
     }
 }
 
 @Composable
-private fun SendCard(count: Int, onGitHub: () -> Unit, onShare: () -> Unit) {
+private fun SendCard(
+    count: Int,
+    profile: FeedbackProfile,
+    nameOnGitHub: Boolean,
+    onNameOnGitHubChange: (Boolean) -> Unit,
+    onGitHub: () -> Unit,
+    onShare: () -> Unit,
+) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 if (count == 1) "1 Kommentar noch nicht übertragen" else "$count Kommentare noch nicht übertragen",
                 style = MaterialTheme.typography.titleMedium,
             )
+            // Without a name there is nothing to decide. Only the issue is meant: "Teilen" always names the sender,
+            // so the label says which name and where it would go.
+            if (profile.name.isNotBlank()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(value = nameOnGitHub, onValueChange = onNameOnGitHubChange, role = Role.Checkbox),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = nameOnGitHub, onCheckedChange = null)
+                    Text(
+                        "Meinen Namen „${profile.name}“ im Issue nennen (bei GitHub öffentlich sichtbar)",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(start = 12.dp),
+                    )
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = onGitHub, modifier = Modifier.weight(1f)) { Text("Als GitHub-Issue") }
                 OutlinedButton(onClick = onShare, modifier = Modifier.weight(1f)) { Text("Teilen …") }
             }
-            Text(
-                "GitHub-Issues gehen öffentlich an das Pfotenwissen-Projekt und brauchen ein GitHub-Konto. „Teilen“ schickt den Text über eine " +
-                    "App deiner Wahl, zum Beispiel per E-Mail an eine Adresse, die du selbst eingibst. Mitgeschickt werden die Frage bzw. der " +
-                    "Artikeltitel, gegebenenfalls die gewählte Antwort sowie die Version der App und der betroffenen Pakete.",
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Text(sendHint(profile), style = MaterialTheme.typography.bodySmall)
         }
+    }
+}
+
+private fun sendHint(profile: FeedbackProfile): String = buildString {
+    append(
+        "Ein GitHub-Issue ist öffentlich und erscheint unter deinem GitHub-Konto. „Teilen“ schickt den Text über eine " +
+            "App deiner Wahl, zum Beispiel per E-Mail an eine Adresse, die du selbst eingibst. Mitgeschickt werden die Frage oder der " +
+            "Artikeltitel, gegebenenfalls die gewählte Antwort sowie die Version der App und der betroffenen Pakete.",
+    )
+    val name = profile.name.isNotBlank()
+    val level = profile.level != FeedbackLevel.NONE
+    when {
+        name && level -> append(" Beim Teilen stehen dein Name und deine Erfahrung immer oben im Text. Im Issue steht die Erfahrung, der Name nur mit Häkchen.")
+        name -> append(" Beim Teilen steht dein Name immer oben im Text, im Issue nur mit Häkchen.")
+        level -> append(" Oben im Text steht außerdem deine Erfahrung.")
     }
 }
 

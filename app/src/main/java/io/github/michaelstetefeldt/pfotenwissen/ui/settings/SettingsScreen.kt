@@ -1,5 +1,6 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,6 +49,7 @@ import io.github.michaelstetefeldt.pfotenwissen.BuildConfig
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppSettings
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.InterludeMode
 import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModel
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackProfileDialog
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.ConfirmDialog
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.SectionTitle
@@ -54,7 +57,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -62,7 +64,7 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     val settings: StateFlow<AppSettings> = c.settings.settings
 
     /** Comments not yet handed over (shown next to "Meine Kommentare"). */
-    val unsentComments: StateFlow<Int> = c.comments.observeAll().map { list -> list.count { !it.sent } }
+    val unsentComments: StateFlow<Int> = c.comments.observeUnsentCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     private val _resetDone = MutableStateFlow(false)
@@ -99,6 +101,7 @@ fun SettingsScreen(
     unsentComments: Int = 0,
 ) {
     var confirmReset by rememberSaveable { mutableStateOf(false) }
+    var editingProfile by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     Scaffold(topBar = { AppTopBar("Einstellungen", onBack = onBack) }) { padding ->
         Column(
@@ -189,7 +192,7 @@ fun SettingsScreen(
             SectionTitle("Inhalte")
             SwitchRow(
                 title = "Täglich nach neuen Inhalten suchen",
-                subtitle = "Lädt nur die kleine Paketliste. Was installiert wird, entscheidest du in der Bibliothek.",
+                subtitle = "Lädt nur die kleine Paketliste und fragt bei GitHub nach einer neuen App-Version. Installiert wird nur, was du antippst.",
                 checked = settings.autoUpdateCheck,
                 onChange = { v -> onChange { it.copy(autoUpdateCheck = v) } },
             )
@@ -203,6 +206,11 @@ fun SettingsScreen(
                     "bis du sie selbst überträgst – als GitHub-Issue oder über „Teilen“, zum Beispiel per E-Mail.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ClickRow(
+                title = "Name und Erfahrung für Rückmeldungen",
+                subtitle = settings.feedbackProfile.summary,
+                onClick = { editingProfile = true },
             )
 
             SectionTitle("Daten")
@@ -246,6 +254,16 @@ fun SettingsScreen(
             }
         }
     }
+    if (editingProfile) {
+        FeedbackProfileDialog(
+            initial = settings.feedbackProfile,
+            onSave = { profile ->
+                onChange { it.withFeedbackProfile(profile) }
+                editingProfile = false
+            },
+            onDismiss = { editingProfile = false },
+        )
+    }
     if (confirmReset) {
         ConfirmDialog(
             title = "Fortschritt zurücksetzen?",
@@ -263,6 +281,23 @@ fun SettingsScreen(
 
 private const val MIN_GOAL = 1
 private const val MAX_GOAL = 7
+
+@Composable
+private fun ClickRow(title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(onClickLabel = "Ändern", role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.Rounded.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
 @Composable
 private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {

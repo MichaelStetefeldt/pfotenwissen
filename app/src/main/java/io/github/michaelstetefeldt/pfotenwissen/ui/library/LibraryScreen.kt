@@ -60,6 +60,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.db.SourceEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.UpdateState
 import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModel
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppUpdateNote
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.ConfirmDialog
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.InfoNote
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
@@ -96,6 +97,7 @@ fun LibraryRoute(onSettings: () -> Unit) {
         onRemoveSource = vm::removeSource,
         onToggleSource = vm::setSourceEnabled,
         onSettings = onSettings,
+        onDismissAppUpdate = vm::dismissAppUpdate,
     )
 }
 
@@ -113,6 +115,8 @@ fun LibraryScreen(
     onRemoveSource: (SourceEntity) -> Unit,
     onToggleSource: (SourceEntity, Boolean) -> Unit,
     onSettings: () -> Unit,
+    /** "Später" on the note about a new app version: the version that is put off. */
+    onDismissAppUpdate: (String) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(message) {
@@ -151,7 +155,7 @@ fun LibraryScreen(
             }
 
             item { SectionTitle("Neue Inhalte und Updates") }
-            item { UpdateSection(state, onCheck, onInstall) }
+            item { UpdateSection(state, onCheck, onInstall, onDismissAppUpdate) }
 
             item { SectionTitle("Paket aus Datei") }
             item {
@@ -252,7 +256,7 @@ private fun originLabel(origin: PackOrigin) = when (origin) {
 }
 
 @Composable
-private fun UpdateSection(state: LibraryUiState, onCheck: () -> Unit, onInstall: (PackOffer) -> Unit) {
+private fun UpdateSection(state: LibraryUiState, onCheck: () -> Unit, onInstall: (PackOffer) -> Unit, onDismissAppUpdate: (String) -> Unit) {
     val feedback = LocalFeedbackColors.current
     val update = state.update
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -275,7 +279,7 @@ private fun UpdateSection(state: LibraryUiState, onCheck: () -> Unit, onInstall:
             update.errors.forEach { Text("⚠ $it", style = MaterialTheme.typography.bodySmall, color = feedback.almost) }
             val actionable = update.actionable
             if (actionable.isEmpty() && update.offers.isNotEmpty() && update.errors.isEmpty()) {
-                Text("Alles aktuell ✓", style = MaterialTheme.typography.bodyMedium, color = feedback.good)
+                Text(LibraryViewModel.UP_TO_DATE, style = MaterialTheme.typography.bodyMedium, color = feedback.good)
             }
             // Offers from added sources say where they come from; the official source needs no label.
             val sources = state.sources.associateBy { it.url }
@@ -290,7 +294,15 @@ private fun UpdateSection(state: LibraryUiState, onCheck: () -> Unit, onInstall:
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (!state.checksAppVersion) {
+                Text(
+                    "Nach einer neuen App-Version fragt die App nur, solange „Täglich nach neuen Inhalten suchen“ eingeschaltet ist.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+        state.appUpdate?.let { app -> AppUpdateNote(app, onLater = { onDismissAppUpdate(app.version) }) }
     }
 }
 

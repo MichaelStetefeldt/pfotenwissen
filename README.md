@@ -2,7 +2,8 @@
 
 Lern-App für **Hundeerziehung** auf Android: Multiple-Choice-Fragen mit Erklärungen, ein Fehlertraining nach dem
 Karteikasten-Prinzip und kurze, freiwillige Lernspiele. Funktioniert komplett **offline**, ohne Konto, ohne Werbung,
-ohne Tracking. Neue Fragenpakete lassen sich aus dem Internet nachladen – geprüft per Prüfsumme.
+ohne Tracking. Neue Fragenpakete lassen sich aus dem Internet nachladen – geprüft per Prüfsumme. Wann die App ins
+Internet geht und was dabei übertragen wird, steht unter [Netzwerk und Datenschutz](#netzwerk-und-datenschutz).
 
 <p>
   <img src="app/screenshots/01_lernen.png" width="200" alt="Startseite mit Wochenziel">
@@ -13,10 +14,15 @@ ohne Tracking. Neue Fragenpakete lassen sich aus dem Internet nachladen – gepr
 
 ## Installieren
 
-1. Unter [**Releases**](https://github.com/MichaelStetefeldt/pfotenwissen/releases) die neueste Datei
+1. Unter [**Releases → neueste Version**](https://github.com/MichaelStetefeldt/pfotenwissen/releases/latest) die Datei
    `pfotenwissen-x.y.z.apk` auf das Handy laden.
 2. Datei öffnen. Android fragt einmalig, ob der Browser bzw. Dateimanager Apps installieren darf – erlauben.
-3. Updates: neue APK einfach darüber installieren. Der Lernfortschritt bleibt erhalten.
+3. Updates: neue APK einfach darüber installieren. Der Lernfortschritt bleibt erhalten. Gibt es eine neue Version, sagt
+   die Startseite Bescheid (solange „Täglich nach neuen Inhalten suchen“ eingeschaltet ist).
+
+**Immer die neueste Version:** <https://github.com/MichaelStetefeldt/pfotenwissen/releases/latest> – diesen Link kannst
+du dir merken oder weitergeben. Er führt zur Seite der neuesten Version, die APK liegt dort unter „Assets“. Ab Version
+0.11 steht dort immer die höchste Version, auch mit „Beta“ im Namen.
 
 Voraussetzung: Android 8.0 oder neuer.
 
@@ -32,11 +38,23 @@ Voraussetzung: Android 8.0 oder neuer.
 - **Wissen**: Hintergrund-Artikel zum Nachlesen, nach Kapiteln. Jeder mit „Das Wichtigste in Kürze“, Praxistipp und
   aufklappbarem „Mehr Tiefe“ (Studienlage, Hintergründe), Quellen und Gelesen-Häkchen; auf Wunsch vorgelesen.
   Unter passenden Erklärungen führt „Mehr dazu“ direkt zum Artikel.
+- **Suche im Wissen**: über Titel und ganzen Text aller Artikel, Treffer fett markiert. Sie verzeiht fehlende Umlaute,
+  andere Wortendungen und kleine Tippfehler und versteht auch ganze Sätze. Statt zu tippen geht auch Sprechen – über die
+  Spracherkennung des Handys, ohne Mikrofon-Berechtigung für die App. Mehr unter [Suche im Wissen](#suche-im-wissen).
 - **Kommentare**: zu jeder Frage (auch zu einer bestimmten Antwort), zu jedem Artikel und zur App. Sie bleiben auf dem
   Handy (und in der Android-Sicherung, falls eingeschaltet), lassen sich ändern und löschen und werden nur auf Knopfdruck
   übertragen – als vorausgefülltes GitHub-Issue oder über „Teilen“ (zum Beispiel per E-Mail). Mit dabei sind dann die
-  Frage bzw. der Artikeltitel, die gewählte Antwort und die Version von App und betroffenen Paketen.
+  Frage bzw. der Artikeltitel, die gewählte Antwort und die Version von App und betroffenen Paketen. Vor dem ersten
+  Kommentar fragt die App einmal nach Name und Erfahrung mit Hunden – beides freiwillig, nur für Rückmeldungen und in
+  den Einstellungen änderbar. Der Name darf auch leer bleiben. Beim „Teilen“ stehen die Angaben oben im Text; im
+  öffentlichen GitHub-Issue steht die Erfahrung, der Name nur mit Häkchen. Die Startseite zeigt, wenn noch Kommentare
+  nicht übertragen sind. Mehr unter [Rückmeldungen: Name und Erfahrung](#rückmeldungen-name-und-erfahrung).
 - **Bibliothek**: installierte Pakete, Updates, eigene Quellen, Import einer Paketdatei.
+- **Hinweis auf Neues**: Gibt es eine neue App-Version oder neue Inhalte, zeigt die Startseite unter „Lernrunde starten“
+  einen kurzen Hinweis – mit Link zum Herunterladen bzw. zur Bibliothek. „Später“ und „Ausblenden“ lassen ihn
+  verschwinden, bis es wirklich etwas Neues gibt. Nach einer neuen App-Version fragt die App bei GitHub: höchstens
+  einmal am Tag und bei „Nach Updates suchen“ – aber nur, solange „Täglich nach neuen Inhalten suchen“ eingeschaltet ist.
+  Mehr unter [Hinweise auf der Startseite](#hinweise-auf-der-startseite).
 
 ## Warum so? Die Gestaltungsentscheidungen
 
@@ -53,7 +71,13 @@ Voraussetzung: Android 8.0 oder neuer.
 | Vibration aus, „Bewegungen reduzieren“ möglich | Was den einen motiviert, lenkt die andere ab. Beides ist einstellbar; die Android-Einstellung „Animationen entfernen“ wird beachtet. |
 | Artikel kurz, Tiefe zum Aufklappen | Wer neugierig ist, will das *Warum* – aber eine Textwand schreckt ab. Die Kurzfassung dauert ein bis zwei Minuten; wer mehr will, klappt „Mehr Tiefe“ auf. Vorlesen hilft, wenn Lesen gerade schwerfällt. |
 | „Mehr dazu“ erst nach der Antwort | Erst abrufen, dann nachlesen: Der Artikel vertieft, was du gerade versucht hast zu beantworten. Vorher gelesen, wäre die Frage nur noch Wiedererkennen. |
+| Suche verzeiht Fehler | Wer etwas nachschlägt, hat oft nur eine Frage im Kopf und tippt schnell. Darum findet die Suche auch „Rueckruf“, „Gewiter“ oder „Mein Hund zieht an der Leine, was kann ich tun?“. Füllwörter wie „mein“, „was“ oder „kann“ zählen nicht. |
+| Spracheingabe über das Handy | Sprechen fällt manchmal leichter als Tippen. Die Spracherkennung des Handys nimmt selbst auf und gibt der App nur den erkannten Text. So braucht die App keine Mikrofon-Berechtigung und hört nie mit. |
+| Hinweis statt Selbst-Update | Android aktualisiert Apps außerhalb eines App-Stores nicht von selbst. Statt sich mit einer zusätzlichen Berechtigung selbst zu installieren, zeigt die App nur einen Hinweis mit Link – installiert wird nur, was du antippst. |
+| Hinweise unter „Lernrunde starten“ | Lernen kommt zuerst: Kein Hinweis verdrängt den Hauptknopf, und die Reihenfolge bleibt immer gleich. Neue App-Version und neue Inhalte können erst nach der Prüfung beim Start auftauchen. Dann erscheinen sie gemeinsam, sobald beide Abfragen fertig sind: So schiebt sich kein Hinweis über einen anderen, den du gerade antippen willst, und die Karten darunter rücken höchstens einmal. |
+| Höchstens eine Prüfung am Tag, ohne Geräte- oder Nutzerkennung | Neues soll ankommen, ohne dass die App ständig ins Netz geht. Darum prüft sie höchstens einmal am Tag von selbst und schickt dabei nichts über dich mit. Ein Schalter stellt das ganz ab. |
 | Kommentare offline, Übertragen von Hand | Deine Gedanken gehören dir: Die App sendet nichts von selbst. Du entscheidest, ob und wie – öffentlich als GitHub-Issue oder privat über „Teilen“. Eine feste E-Mail-Adresse in der App wäre für alle lesbar und zöge Spam an. |
+| Name und Erfahrung freiwillig | Eine Rückmeldung lässt sich besser einordnen, wenn man weiß, ob sie von einer Einsteigerin oder von einem Trainer kommt. Pflicht wäre aber eine Hürde: Die App fragt nur einmal, der Name darf leer bleiben, und „Ohne Angaben weiter“ genügt. Bei GitHub steht der Name nur mit Häkchen, weil Issues öffentlich sind. |
 
 ## Die Minispiele
 
@@ -92,6 +116,99 @@ Die Spiele sind Module. Ein neues Spiel braucht drei Schritte:
 Laden der Inhalte, Einführung, Ergebnis, Bestwerte und Wochenziel übernimmt die App. Die Spielregeln am besten als
 eigene Klasse ohne UI schreiben (wie `MemoryBoard` oder `BlocksState`), dann lassen sie sich einfach testen
 (`GameLogicTest`).
+
+## Suche im Wissen
+
+<p>
+  <img src="app/screenshots/24_wissen_suche.png" width="200" alt="Wissen-Seite mit Suche und Treffern">
+</p>
+
+Das Suchfeld steht oben auf der Wissen-Seite. Gesucht wird im ganzen Artikel, vom Titel bis „Mehr Tiefe“ – nur die
+Quellenangaben nicht.
+
+- **Verzeiht Fehler:** Umlaute dürfen fehlen („Rueckruf“), Wortendungen sind egal („Welpe“ findet auch „Welpen“), und
+  kleine Tippfehler erkennt die Suche („Gewiter“).
+- **Versteht Sätze:** „Mein Hund zieht an der Leine, was kann ich tun?“ findet die Artikel zum Leineziehen. Füllwörter
+  wie „mein“, „was“ oder „kann“ zählen nicht.
+- **Zerlegt Wörter:** „Silvesterangst“ steht in keinem Artikel – die Suche findet trotzdem den Artikel zu Geräuschangst
+  und Silvester. Auch getrennt Geschriebenes passt: „Maul Korb“ findet „Maulkorb“.
+- **Ergebnis:** Oben steht, wie viele Treffer es gibt. Jede Karte zeigt Kapitel, Titel und den passendsten Satz, die
+  Treffer fett. Artikel mit den meisten Suchwörtern stehen oben. Steht der Satz in „Mehr Tiefe“, sagt die Karte das,
+  und der Artikel öffnet sich mit aufgeklapptem „Mehr Tiefe“.
+- **Nichts gefunden?** Dann hilft meist ein anderes oder kürzeres Wort. „Zurück“ löscht zuerst die Suche.
+
+**Spracheingabe:** Das Mikrofon im Suchfeld öffnet die Spracherkennung des Handys. Sie nimmt selbst auf und gibt der App
+nur den erkannten Text – deshalb braucht Pfotenwissen keine Mikrofon-Berechtigung. Ob dabei Ton ins Internet geht,
+entscheidet dieser Dienst; die App bittet ihn um Erkennung ohne Internet. Hat das Handy keine Spracherkennung, gibt es
+kein Mikrofon.
+
+## Rückmeldungen: Name und Erfahrung
+
+<p>
+  <img src="app/screenshots/25_name_und_erfahrung.png" width="200" alt="Frage nach Name und Erfahrung vor dem ersten Kommentar">
+  <img src="app/screenshots/23_kommentare.png" width="200" alt="Meine Kommentare mit Häkchen für den Namen">
+</p>
+
+Vor dem ersten neuen Kommentar fragt die App einmal nach deinem Namen und deiner Erfahrung mit Hunden – egal ob zu
+einer Frage, einem Artikel oder zur App.
+
+- **Freiwillig:** Der Name darf leer bleiben. Wenn du einen angeben magst, genügt ein Vorname oder Spitzname.
+  „Ohne Angaben weiter“ überspringt beides. Danach fragt die App nie wieder von selbst.
+- **Erfahrung:** Keine Angabe · Einsteigerin oder Einsteiger · Erfahren · Profi · Trainerin, Trainer oder Fachperson.
+  Sie hilft nur, Rückmeldungen einzuordnen, und ändert sonst nichts in der App.
+- **Wo die Angaben stehen:** nur in Kommentaren, die du überträgst. Beim „Teilen“ stehen sie immer oben im Text
+  („Von: …“, „Erfahrung: …“) – an wen der Text geht, wählst du selbst. Im GitHub-Issue steht die Erfahrung, falls
+  angegeben. Den Namen nennt die App dort nur, wenn du das Häkchen dafür setzt („Meinen Namen … im Issue nennen“). Es
+  ist anfangs aus, denn Issues sind öffentlich. Das Issue selbst erscheint immer unter deinem GitHub-Konto, auch ohne
+  Häkchen.
+- **Ändern:** in den Einstellungen unter „Name und Erfahrung für Rückmeldungen“.
+
+## Hinweise auf der Startseite
+
+<p>
+  <img src="app/screenshots/27_lernen_hinweise.png" width="200" alt="Startseite mit drei Hinweisen unter „Lernrunde starten“">
+</p>
+
+Unter „Lernrunde starten“ stehen bei Bedarf bis zu drei Hinweise, immer in dieser Reihenfolge:
+
+1. **Kommentare, die noch nicht übertragen sind** – mit „Meine Kommentare übertragen“. Ohne solche Kommentare gibt es
+   keinen Hinweis.
+2. **Neue App-Version** – „Herunterladen“ öffnet die Release-Seite im Browser; installiert wird nur, was du dort
+   antippst. „Später“ blendet genau diese Version aus, jede andere erscheint wieder. Denselben Hinweis zeigt auch die
+   Bibliothek unter „Neue Inhalte und Updates“.
+3. **Neue Inhalte** – ein neues Paket oder ein Update in der Bibliothek, mit „Ansehen“ und „Ausblenden“. Ausgeblendet
+   bleibt es, bis eine höhere Version kommt. Ein Paket, das du selbst entfernt hast, gilt danach nicht gleich als neu.
+   Dieser Hinweis gilt, solange die App läuft: Nach einem Neustart kommt er mit der nächsten Prüfung wieder (der
+   täglichen oder einer von Hand), falls du ihn nicht ausgeblendet hast.
+
+Neue App-Version und neue Inhalte können erst nach der Prüfung beim Start auftauchen. Die Startseite zeigt sie dann
+gemeinsam, sobald beide Abfragen fertig sind – so schiebt sich kein Hinweis über einen anderen. Was die App schon vorher
+wusste, steht sofort da. Von selbst sucht die App nur, solange „Täglich nach neuen Inhalten suchen“ eingeschaltet ist.
+
+## Netzwerk und Datenschutz
+
+Pfotenwissen braucht kein Konto, zeigt keine Werbung und hat kein Tracking. Lernen, Spiele, Artikel und Suche
+funktionieren offline. Ins Internet geht die App nur in diesen Fällen:
+
+| Was | Wann | Wohin |
+|---|---|---|
+| Paketliste (`index.json`, wenige KB) | von selbst höchstens einmal am Tag beim Start, solange „Täglich nach neuen Inhalten suchen“ an ist; außerdem bei „Nach Updates suchen“ in der Bibliothek und beim Hinzufügen einer eigenen Quelle | `raw.githubusercontent.com`, dazu eigene Quellen, falls du welche hinzugefügt hast |
+| Neueste App-Version | nur solange dieser Schalter an ist: höchstens einmal am Tag beim Start und bei „Nach Updates suchen“ | `api.github.com` |
+| Ein Paket | nur wenn du es in der Bibliothek installierst oder aktualisierst | die Quelle des Pakets, meist `raw.githubusercontent.com` |
+| Release- oder Projektseite | nur wenn du „Herunterladen“ oder „Projekt auf GitHub öffnen“ antippst – im Browser | `github.com` |
+| Kommentare | nur auf Knopfdruck: als GitHub-Issue im Browser oder über „Teilen“ an eine App deiner Wahl | `github.com` oder wohin du teilst |
+
+- **Was GitHub bei Paketliste und App-Version sieht:** wie bei jedem Abruf im Internet deine IP-Adresse, dazu an der
+  Kennung der App (User-Agent) die App-Version. Mitgeschickt wird nichts über dich – kein Konto, keine Gerätekennung,
+  kein Lernstand, keine Kommentare.
+- **Schalter aus:** Dann geht die App nie von selbst ins Internet. Nach einer neuen App-Version fragt sie dann gar
+  nicht, auch nicht von Hand. Die Paketliste lädt sie nur, wenn du in der Bibliothek „Nach Updates suchen“ antippst
+  oder eine Quelle hinzufügst.
+- **Spracheingabe und Vorlesen** übernehmen Spracherkennung und Sprachausgabe des Handys. Ob diese Dienste dafür das
+  Internet nutzen, hängt von ihnen und ihren Einstellungen ab. Für die Spracheingabe bittet die App um Erkennung ohne
+  Internet.
+- **Name und Erfahrung** liegen wie alle Einstellungen auf dem Handy (und in der Android-Sicherung, falls
+  eingeschaltet). Hinaus gehen sie nur in Kommentaren, die du überträgst.
 
 ## Inhalte
 
@@ -137,13 +254,15 @@ python3 tools/build_index.py                      # nach Änderungen an Paketen:
 Aufbau:
 
 - `core/` – reine Kotlin-Logik ohne Android: Paketformat und -prüfung, Karteikasten, Rundenzusammenstellung,
-  Wochenziel, Fokus. Schnell testbar auf der JVM.
+  Wochenziel, Fokus, Suche, Versionsvergleich. Schnell testbar auf der JVM.
 - `app/` – Android-App: Jetpack Compose (Material 3), Room-Datenbank, Download und Import, Minispiele.
 - `content/` – die Fragenpakete und `index.json`.
 
 Die GitHub Action baut bei jedem Push auf `main` und bei Pull Requests, führt alle Tests aus und legt die APK als
-Artefakt ab. Für ein Tag `v*` (z. B. `v1.0.0`) erstellt sie zusätzlich ein Release mit der APK; Tags mit Bindestrich
-(z. B. `v1.0.0-beta.1`) werden als Vorabversion markiert.
+Artefakt ab. Für ein Tag `v*` (etwa `v1.0.0` oder `v1.0.0-beta.1`) erstellt sie zusätzlich ein Release mit der APK. Auch
+Beta-Tags werden nicht als Vorabversion markiert, denn GitHub überspringt Vorabversionen bei `…/releases/latest`: Dieser
+Link (oben unter „Installieren“) und die Abfrage der App über die GitHub-API sollen immer die neueste Version finden.
+Als neueste Version markiert die Action nur das höchste Tag; ein erneuter Lauf für ein älteres Tag ändert daran nichts.
 
 ## Signieren – und warum der Schlüssel im Repo liegt
 
@@ -153,7 +272,9 @@ Zurzeit signiert der Build mit einem **öffentlichen Schlüssel** aus `keystore/
 - **Pro:** Einfach. Jede Build-Umgebung (CI, eigener Rechner) signiert gleich, ihre APKs können sich also gegenseitig
   aktualisieren. Es gibt kein Geheimnis, das verloren gehen kann. Einschränkung: Android lehnt ein Update mit
   kleinerer Versionsnummer ab. Ein lokaler Build hat `versionCode` 1, CI-Builds die Laufnummer. Über eine Version
-  aus den Releases also lokal mit höherer Nummer bauen: `./gradlew :app:assembleDebug -PversionCode=1000`.
+  aus den Releases also lokal mit höherer Nummer bauen: `./gradlew :app:assembleDebug -PversionCode=1000`. Ein lokaler
+  Build heißt „dev-local“ und fragt GitHub nicht nach einer neuen App-Version; um das auszuprobieren, eine kleine
+  Versionsnummer mitgeben, etwa `-PversionName=0.0.1`.
 - **Contra:** Da der Schlüssel öffentlich ist, könnte jemand eine manipulierte APK bauen, die sich als Update ausgibt.
   Sie könnte dann alles lesen, was die App gespeichert hat: Lernfortschritt und deine Kommentare. Darum: APKs nur von
   der Release-Seite dieses Repositorys installieren – und auf einen privaten Schlüssel wechseln, bevor viele Menschen

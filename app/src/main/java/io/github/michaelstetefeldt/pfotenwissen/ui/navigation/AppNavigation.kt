@@ -56,7 +56,7 @@ object Routes {
     const val FOCUS = "focus"
     const val QUIZ = "quiz/{mode}?category={category}"
     const val GAME = "game/{gameId}"
-    const val ARTICLE = "article/{articleId}"
+    const val ARTICLE = "article/{articleId}?deeper={deeper}"
     const val COMMENTS = "comments"
 
     fun quiz(mode: String, category: String? = null): String =
@@ -64,7 +64,8 @@ object Routes {
 
     fun game(id: String): String = "game/${Uri.encode(id)}"
 
-    fun article(id: String): String = "article/${Uri.encode(id)}"
+    /** [deeper]: open with „Mehr Tiefe“ unfolded (a search hit stands there). */
+    fun article(id: String, deeper: Boolean = false): String = "article/${Uri.encode(id)}" + if (deeper) "?deeper=true" else ""
 }
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
@@ -124,19 +125,30 @@ fun AppNavigation(nav: NavHostController = rememberNavController()) {
                     onFocus = { entry.ifResumed { nav.navigate(Routes.FOCUS) } },
                     onSettings = { entry.ifResumed { nav.navigate(Routes.SETTINGS) } },
                     onLibrary = { entry.ifResumed { nav.navigateToTab(Routes.LIBRARY) } },
+                    onComments = { entry.ifResumed { nav.navigate(Routes.COMMENTS) } },
                 )
             }
             composable(Routes.KNOWLEDGE) { entry ->
                 KnowledgeRoute(
-                    onOpen = { id -> entry.ifResumed { nav.navigate(Routes.article(id)) } },
+                    onOpen = { id, deeper -> entry.ifResumed { nav.navigate(Routes.article(id, deeper)) } },
                     onSettings = { entry.ifResumed { nav.navigate(Routes.SETTINGS) } },
                 )
             }
-            composable(Routes.ARTICLE, arguments = listOf(navArgument("articleId") { type = NavType.StringType })) { entry ->
+            composable(
+                Routes.ARTICLE,
+                arguments = listOf(
+                    navArgument("articleId") { type = NavType.StringType },
+                    navArgument("deeper") {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    },
+                ),
+            ) { entry ->
                 ArticleRoute(
                     articleId = entry.arguments?.getString("articleId").orEmpty(),
                     onBack = { entry.ifResumed { nav.back() } },
                     onComments = { entry.ifResumed { nav.navigate(Routes.COMMENTS) } },
+                    openDeeper = entry.arguments?.getBoolean("deeper") ?: false,
                 )
             }
             composable(Routes.COMMENTS) { entry -> CommentsRoute(onBack = { entry.ifResumed { nav.back() } }) }

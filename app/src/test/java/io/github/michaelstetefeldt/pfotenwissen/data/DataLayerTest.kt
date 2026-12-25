@@ -25,10 +25,12 @@ import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetcher
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackOrigin
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppClock
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentNews
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.GameRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.SettingsRepository
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.UpdateState
 import io.github.michaelstetefeldt.pfotenwissen.games.GameContent
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -416,6 +418,60 @@ class DataLayerTest {
         assertTrue(content.importFile(bytes(v2)).isSuccess)
         assertEquals(listOf("hundeerziehung", "katzen"), db.contentDao().topics().map { it.id }.sorted())
         assertTrue(db.contentDao().categories("katze").isEmpty())
+    }
+
+    @Test
+    fun newContentIsAnnouncedUntilHiddenAndOnlySomethingNewBringsItBack() = runTest {
+        val content = repo()
+        content.ensureReady()
+        assertTrue(content.news.first().isEmpty(), "nothing checked yet")
+        publish(pack("basis"), pack("mythen", category = "mythen"))
+        content.checkForUpdates()
+        assertEquals(listOf(ContentNews("mythen", 1, "Paket mythen", isUpdate = false)), content.news.first())
+
+        // Hidden: the next daily check finds the same and stays quiet - also after a restart.
+        content.dismissNews(content.news.first())
+        assertTrue(content.news.first().isEmpty())
+        content.checkForUpdates()
+        assertTrue(content.news.first().isEmpty())
+        assertEquals(mapOf("mythen" to 1), SettingsRepository(context).current.dismissedContent)
+
+        publish(pack("basis", version = 2), pack("mythen", category = "mythen"))
+        content.checkForUpdates()
+        assertEquals(listOf(ContentNews("basis", 2, "Paket basis", isUpdate = true)), content.news.first(), "an update is new")
+
+        publish(pack("basis", version = 2), pack("mythen", version = 2, category = "mythen"))
+        val offers = content.checkForUpdates().offers.associateBy { it.entry.id }
+        assertEquals(setOf("basis", "mythen"), content.news.first().map { it.packId }.toSet(), "a higher version is new again")
+
+        // Installed: no news any more. Removed again on purpose: not announced as new right afterwards.
+        assertTrue(content.install(offers.getValue("mythen")).isSuccess)
+        assertEquals(listOf("basis"), content.news.first().map { it.packId })
+        content.uninstall("mythen")
+        assertEquals(PackStatus.NEW, (content.updateState.value as UpdateState.Done).offers.single { it.entry.id == "mythen" }.status)
+        assertEquals(listOf("basis"), content.news.first().map { it.packId })
+        assertEquals(mapOf("mythen" to 2), settings.current.dismissedContent)
+    }
+
+    @Test
+    fun aPackRemovedWhileAnUpdateWaitsIsNotAnnouncedAsNewRightAfterwards() = runTest {
+        val content = repo()
+        content.ensureReady()
+        publish(pack("basis"), pack("mythen", category = "mythen"))
+        assertTrue(content.install(content.checkForUpdates().offers.single { it.entry.id == "mythen" }).isSuccess)
+        publish(pack("basis"), pack("mythen", version = 2, category = "mythen"))
+        content.checkForUpdates()
+        assertEquals(listOf(ContentNews("mythen", 2, "Paket mythen", isUpdate = true)), content.news.first())
+
+        // Removed before updating: version 2 is now offered as a new pack - but must not be announced as one.
+        content.uninstall("mythen")
+        assertEquals(PackStatus.NEW, (content.updateState.value as UpdateState.Done).offers.single { it.entry.id == "mythen" }.status)
+        assertTrue(content.news.first().isEmpty(), content.news.first().toString())
+        assertEquals(mapOf("mythen" to 2), settings.current.dismissedContent)
+
+        publish(pack("basis"), pack("mythen", version = 3, category = "mythen"))
+        content.checkForUpdates()
+        assertEquals(listOf(ContentNews("mythen", 3, "Paket mythen", isUpdate = false)), content.news.first(), "something really new")
     }
 
     @Test

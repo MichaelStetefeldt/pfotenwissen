@@ -221,6 +221,10 @@ interface ArticleDao {
     )
     fun observeForTopic(topicId: String): Flow<List<ArticleRow>>
 
+    /** Whole articles including the text, for the search index. */
+    @Query("SELECT * FROM articles WHERE topicId = :topicId ORDER BY packId, sortOrder")
+    fun observeWithBodyForTopic(topicId: String): Flow<List<ArticleEntity>>
+
     @Query("SELECT * FROM articles WHERE id = :id")
     fun observe(id: String): Flow<ArticleEntity?>
 

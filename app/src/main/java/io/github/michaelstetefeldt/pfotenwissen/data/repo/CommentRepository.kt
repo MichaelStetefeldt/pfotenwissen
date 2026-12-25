@@ -6,6 +6,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.db.CommentTarget
 import io.github.michaelstetefeldt.pfotenwissen.data.db.MAX_SQL_ARGS
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -46,6 +47,9 @@ class CommentRepository(private val db: AppDatabase, private val clock: AppClock
     private val comments = db.commentDao()
 
     fun observeAll(): Flow<List<Comment>> = comments.observeAll().map { rows -> rows.map { it.toComment() } }
+
+    /** Comments not yet handed over (the start page and the settings point to them). */
+    fun observeUnsentCount(): Flow<Int> = comments.observeAll().map { rows -> rows.count { it.sentAt == null } }.distinctUntilChanged()
 
     fun observeCountFor(subject: CommentSubject): Flow<Int> =
         comments.observeCountFor(subject.target.key, subject.targetId.orEmpty())

@@ -1,20 +1,31 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui
 
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.speech.RecognizerIntent
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.Focus
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.WeeklyGoal
 import io.github.michaelstetefeldt.pfotenwissen.data.db.CategoryEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.GameScore
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppSettings
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppUpdate
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.BoxStats
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentNews
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.FeedbackLevel
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.FeedbackProfile
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.TagOption
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.Totals
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.UpdateState
@@ -44,6 +55,8 @@ import io.github.michaelstetefeldt.pfotenwissen.games.sequence.SequenceScreen
 import io.github.michaelstetefeldt.pfotenwissen.games.sequence.SequenceSession
 import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentsScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentsUiState
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackProfileDialog
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackPrompt
 import io.github.michaelstetefeldt.pfotenwissen.ui.focus.FocusScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.focus.FocusUiState
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GameCardState
@@ -56,6 +69,7 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.home.HomeUiState
 import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.ArticleScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.ArticleUiState
 import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.KnowledgeScreen
+import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.KnowledgeSearch
 import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.KnowledgeUiState
 import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.ReaderState
 import io.github.michaelstetefeldt.pfotenwissen.ui.library.InstalledPack
@@ -72,6 +86,7 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.theme.PfotenwissenTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.random.Random
@@ -91,7 +106,7 @@ class ScreenshotTest {
     private val noop: () -> Unit = {}
     private val play = GameSettings(reduceMotion = false, haptics = false)
 
-    private fun shot(name: String, dark: Boolean = false, content: @Composable () -> Unit) {
+    private fun shot(name: String, dark: Boolean = false, withDialog: Boolean = false, content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             PfotenwissenTheme(darkTheme = dark) {
@@ -99,7 +114,8 @@ class ScreenshotTest {
             }
         }
         compose.mainClock.advanceTimeBy(1_000)
-        compose.onRoot().captureRoboImage("screenshots/$name.png")
+        // A dialog has a window of its own: then the whole screen is captured.
+        if (withDialog) captureScreenRoboImage("screenshots/$name.png") else compose.onRoot().captureRoboImage("screenshots/$name.png")
     }
 
     private val home = HomeUiState(
@@ -116,14 +132,28 @@ class ScreenshotTest {
     )
 
     @Test
-    fun home() = shot("01_lernen") { HomeScreen(home, { _, _ -> }, noop, noop, noop) {} }
+    fun home() = shot("01_lernen") { HomeScreen(home, { _, _ -> }, noop, noop, noop, noop) {} }
 
     @Test
-    fun homeDark() = shot("01_lernen_dunkel", dark = true) { HomeScreen(home, { _, _ -> }, noop, noop, noop) {} }
+    fun homeDark() = shot("01_lernen_dunkel", dark = true) { HomeScreen(home, { _, _ -> }, noop, noop, noop, noop) {} }
+
+    @Test
+    fun homeWithComments() = shot("26_lernen_kommentare") { HomeScreen(home.copy(unsentComments = 2), { _, _ -> }, noop, noop, noop, noop) {} }
+
+    /** All notes at once, in their fixed order: own comments, a new app version, new content. */
+    @Test
+    fun homeWithNotes() = shot("27_lernen_hinweise") {
+        val notes = home.copy(
+            unsentComments = 1,
+            appUpdate = AppUpdate("0.12.0", "https://github.com/MichaelStetefeldt/pfotenwissen/releases/tag/v0.12.0"),
+            newContent = listOf(ContentNews("hundeerziehung-mythen", 2, "Mythen & Faktencheck", isUpdate = false)),
+        )
+        HomeScreen(notes, { _, _ -> }, noop, noop, noop, noop) {}
+    }
 
     @Composable
     private fun QuizShot(state: QuizUiState) {
-        QuizScreen(state, {}, noop, noop, noop, noop, noop, {}, noop)
+        QuizScreen(state, {}, noop, noop, noop, noop, noop, {}, noop, feedbackPrompt = FeedbackPrompt.Answered)
     }
 
     @Test
@@ -142,6 +172,25 @@ class ScreenshotTest {
                 results = listOf(false),
             ),
         )
+    }
+
+    /**
+     * The question before the first comment (Robolectric shows only the dialog window). On a narrower phone: on a
+     * wider screen than its default one, Robolectric keeps resizing dialog windows that hold a text field.
+     */
+    @Test
+    @Config(qualifiers = "w320dp-h711dp-420dpi")
+    fun feedbackProfile() = shot("25_name_und_erfahrung", withDialog = true) {
+        QuizShot(
+            QuizUiState(
+                loading = false,
+                questions = listOf(SampleData.markerQuestion, SampleData.stressQuestion),
+                selected = setOf(1),
+                answered = Answered(correct = true, gaveUp = false),
+                results = listOf(true),
+            ),
+        )
+        FeedbackProfileDialog(initial = FeedbackProfile.None, onSave = {}, onDismiss = noop, onSkip = noop)
     }
 
     @Test
@@ -346,9 +395,40 @@ class ScreenshotTest {
         SettingsScreen(AppSettings(), resetDone = false, onChange = {}, onReset = noop, onBack = noop)
     }
 
+    /** Most phones have speech recognition, so the search field shows its microphone. */
+    private fun withSpeechRecognition() {
+        val recognizer = ComponentName("com.example.speech", "com.example.speech.RecognizeActivity")
+        shadowOf(ApplicationProvider.getApplicationContext<Context>().packageManager).apply {
+            addActivityIfNotPresent(recognizer)
+            addIntentFilterForActivity(recognizer, IntentFilter(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply { addCategory(Intent.CATEGORY_DEFAULT) })
+        }
+    }
+
     @Test
-    fun knowledge() = shot("20_wissen") {
-        KnowledgeScreen(KnowledgeUiState(loading = false, chapters = SampleData.chapters), onOpen = {}, onSettings = noop)
+    fun knowledge() {
+        withSpeechRecognition()
+        shot("20_wissen") {
+            KnowledgeScreen(KnowledgeUiState(loading = false, chapters = SampleData.chapters), onOpen = { _, _ -> }, onSettings = noop, onQueryChange = {})
+        }
+    }
+
+    @Test
+    fun knowledgeSearch() {
+        withSpeechRecognition()
+        val query = "Leine ziehen"
+        shot("24_wissen_suche") {
+            KnowledgeScreen(
+                KnowledgeUiState(
+                    loading = false,
+                    chapters = SampleData.chapters,
+                    query = query,
+                    search = KnowledgeSearch.Results(SampleData.searchHits(query)),
+                ),
+                onOpen = { _, _ -> },
+                onSettings = noop,
+                onQueryChange = {},
+            )
+        }
     }
 
     @Composable
@@ -364,6 +444,7 @@ class ScreenshotTest {
             onAddComment = {},
             onComments = noop,
             onBack = noop,
+            feedbackPrompt = FeedbackPrompt.Answered,
             listState = rememberLazyListState(initialFirstVisibleItemIndex = firstItem),
         )
     }
@@ -377,13 +458,14 @@ class ScreenshotTest {
     @Test
     fun comments() = shot("23_kommentare") {
         CommentsScreen(
-            state = CommentsUiState(loading = false, comments = SampleData.comments),
+            state = CommentsUiState(loading = false, comments = SampleData.comments, profile = FeedbackProfile("Alex", FeedbackLevel.PRO)),
             onBack = noop,
             onEdit = { _, _ -> },
             onDelete = {},
             onAddAppComment = {},
-            onGitHub = noop,
+            onGitHub = {},
             onShare = noop,
+            feedbackPrompt = FeedbackPrompt.Answered,
         )
     }
 }

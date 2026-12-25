@@ -59,6 +59,9 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
 import io.github.michaelstetefeldt.pfotenwissen.games.MiniGame
 import io.github.michaelstetefeldt.pfotenwissen.ui.appViewModelWithState
 import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentDialog
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackPrompt
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.rememberCommentStarter
+import io.github.michaelstetefeldt.pfotenwissen.ui.comments.rememberFeedbackPrompt
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.EmptyState
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
@@ -89,6 +92,7 @@ fun QuizRoute(
         onFocus = onFocus,
         onOpenArticle = onOpenArticle,
         onComment = vm::addComment,
+        feedbackPrompt = rememberFeedbackPrompt(),
     )
 }
 
@@ -105,6 +109,8 @@ fun QuizScreen(
     onFocus: () -> Unit,
     onOpenArticle: (String) -> Unit = {},
     onComment: (text: String, shownAnswer: Int?) -> Unit = { _, _ -> },
+    /** Before the first comment anywhere: name and experience, once (see [rememberCommentStarter]). */
+    feedbackPrompt: FeedbackPrompt,
 ) {
     Scaffold(topBar = { AppTopBar(state.title, onBack = onClose) }) { padding ->
         val modifier = Modifier.padding(padding)
@@ -124,7 +130,7 @@ fun QuizScreen(
                 },
             )
             state.finished -> RoundSummary(state, onAgain, onClose, onPlayGame, modifier)
-            question != null -> QuestionView(state, question, onSelect, onCheck, onDontKnow, onNext, onOpenArticle, onComment, modifier)
+            question != null -> QuestionView(state, question, onSelect, onCheck, onDontKnow, onNext, onOpenArticle, onComment, feedbackPrompt, modifier)
         }
     }
 }
@@ -139,19 +145,20 @@ private fun QuestionView(
     onNext: () -> Unit,
     onOpenArticle: (String) -> Unit,
     onComment: (text: String, shownAnswer: Int?) -> Unit,
+    feedbackPrompt: FeedbackPrompt,
     modifier: Modifier,
 ) {
-    var commenting by rememberSaveable(q.id) { mutableStateOf(false) }
-    if (commenting) {
+    val comment = rememberCommentStarter(feedbackPrompt, q.id)
+    comment.Dialogs {
         CommentDialog(
             title = "Kommentar zur Frage",
             context = q.text,
             answers = q.options,
             onSave = { text, answer ->
                 onComment(text, answer)
-                commenting = false
+                comment.close()
             },
-            onDismiss = { commenting = false },
+            onDismiss = comment::close,
         )
     }
     val scroll = rememberScrollState()
@@ -268,7 +275,7 @@ private fun QuestionView(
                             Text("Mehr dazu: ${article.title}", modifier = Modifier.padding(start = 8.dp))
                         }
                     }
-                    TextButton(onClick = { commenting = true }) { Text("Kommentar oder andere Meinung") }
+                    TextButton(onClick = comment::open) { Text("Kommentar oder andere Meinung") }
                     if (state.commentSavedFor == q.id) {
                         Text(
                             "✓ Gespeichert. Übertragen kannst du ihn unter Einstellungen → „Meine Kommentare“.",
