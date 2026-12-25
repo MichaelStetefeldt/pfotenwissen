@@ -1,4 +1,17 @@
-## Neu in dieser Version
+## Neu in 0.11.1
+
+- **Lange Fragen:** Auch lange gesprochene Fragen werden jetzt ganz durchsucht, mit bis zu 40 statt 20 Suchwörtern. Bei
+  noch längeren Aufzählungen zählen Anfang und Ende. Wird eine Spracheingabe länger als 300 Zeichen, endet sie am
+  letzten ganzen Wort statt mitten in einem Wort.
+- **„Woran erkenne ich …“:** Wörter wie „woran“ oder „worauf“ zählen nicht mehr als Suchwort. So stehen passende
+  Artikel weiter vorn, etwa bei „Woran erkenne ich, dass mein Hund sich wohlfühlt?“.
+- **Inhalte:** unverändert, die Pakete bleiben bei Version 2.
+
+**Update von 0.11.0:** Die neue APK über die alte installieren, alles bleibt erhalten. Die Startseite kündigt diese
+Version selbst an, solange „Täglich nach neuen Inhalten suchen“ eingeschaltet ist; sofort geht es über „Nach Updates
+suchen“ in der Bibliothek.
+
+## Seit 0.10 neu (Version 0.11.0)
 
 - **Suche im Wissen:** Das Suchfeld oben auf der Wissen-Seite durchsucht Titel und ganzen Text aller Artikel. Es
   verzeiht fehlende Umlaute, andere Wortendungen und kleine Tippfehler und versteht auch ganze Sätze wie „Mein Hund
@@ -17,7 +30,6 @@
 - **Immer die neueste Version:** Releases erscheinen ab jetzt als „neueste Version“, auch mit „Beta“ im Namen. Dieser
   Link führt immer zur Seite der neuesten Version, die APK liegt dort unter **Assets**:
   https://github.com/MichaelStetefeldt/pfotenwissen/releases/latest
-- **Inhalte:** unverändert, die Pakete bleiben bei Version 2.
 
 **Update von 0.10:** Einfach die neue APK über die alte installieren. Fortschritt, Wochenziel und Kommentare bleiben
 erhalten. Vor deinem nächsten neuen Kommentar fragt die App einmal nach Name und Erfahrung – „Ohne Angaben weiter“
