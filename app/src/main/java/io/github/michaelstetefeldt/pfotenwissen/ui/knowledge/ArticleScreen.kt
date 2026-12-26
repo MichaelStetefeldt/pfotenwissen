@@ -325,9 +325,11 @@ private fun ArticleContent(
                         Text("Gelesen", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
                     }
                 }
-                TextButton(onClick = onWrite) { Text("Kommentar oder andere Meinung zu diesem Artikel") }
+                // Small corners: with a large font the labels wrap onto three lines, and a fully rounded button would cut
+                // into the first letters of the first and the last line.
+                TextButton(onClick = onWrite, shape = MaterialTheme.shapes.small) { Text("Kommentar oder andere Meinung zu diesem Artikel") }
                 if (state.comments > 0) {
-                    TextButton(onClick = onComments) {
+                    TextButton(onClick = onComments, shape = MaterialTheme.shapes.small) {
                         Text(if (state.comments == 1) "Dein Kommentar hierzu: unter „Meine Kommentare“" else "Deine ${state.comments} Kommentare hierzu: unter „Meine Kommentare“")
                     }
                 }
