@@ -80,11 +80,13 @@ class ArticleReader(context: Context) {
     }
 
     private fun onInit(status: Int) {
-        val engine = tts ?: return
+        // Checked first: without any engine, Android reports the error at once, inside the TextToSpeech constructor,
+        // before connect() has set [tts].
         if (status != TextToSpeech.SUCCESS) {
             fail("Auf diesem Gerät ist keine Sprachausgabe eingerichtet.")
             return
         }
+        val engine = tts ?: return
         val language = engine.setLanguage(Locale.GERMAN)
         if (language == TextToSpeech.LANG_MISSING_DATA || language == TextToSpeech.LANG_NOT_SUPPORTED) {
             fail("Auf diesem Gerät ist keine deutsche Stimme installiert. Du kannst sie in den Android-Einstellungen unter „Sprachausgabe“ nachladen.")

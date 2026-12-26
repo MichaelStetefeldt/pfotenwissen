@@ -15,9 +15,11 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
+import org.robolectric.annotation.RealObject
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowTextToSpeech
+import org.robolectric.util.ReflectionHelpers
 import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -26,22 +28,37 @@ import kotlin.test.assertTrue
 
 /**
  * The speech engine as the tests drive it: speak() only notes the utterance, the test reports when it starts and ends,
- * in the order a real engine may do it.
+ * in the order a real engine may do it. [noEngine]: a device without any speech engine.
  */
 @Implements(TextToSpeech::class)
 class ScriptedTextToSpeech : ShadowTextToSpeech() {
+    @RealObject
+    lateinit var real: TextToSpeech
+
     val utterances = mutableListOf<String>()
+
+    @Implementation
+    override fun initTts(): Int {
+        if (!noEngine) return super.initTts()
+        // As Android does without an engine: the listener hears ERROR at once, inside the constructor.
+        ReflectionHelpers.getField<TextToSpeech.OnInitListener?>(real, "mInitListener")?.onInit(TextToSpeech.ERROR)
+        return TextToSpeech.ERROR
+    }
 
     @Implementation
     override fun speak(text: CharSequence?, queueMode: Int, params: Bundle?, utteranceId: String?): Int {
         utterances += requireNotNull(utteranceId)
         return TextToSpeech.SUCCESS
     }
+
+    companion object {
+        var noEngine = false
+    }
 }
 
 /**
  * Reading aloud around the engine's callbacks: a retry after a voice was installed, a reading that replaces or
- * follows a stopped one.
+ * follows a stopped one, and a device without any engine.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], shadows = [ScriptedTextToSpeech::class])
@@ -55,6 +72,7 @@ class ArticleReaderTest {
     @After
     fun tearDown() {
         if (::reader.isInitialized) reader.shutdown()
+        ScriptedTextToSpeech.noEngine = false
     }
 
     private fun engine(): ScriptedTextToSpeech = Shadow.extract(ShadowTextToSpeech.getLastTextToSpeechInstance())
@@ -166,5 +184,19 @@ class ArticleReaderTest {
         assertEquals(ReaderState.Idle, reader.state.value)
         assertEquals(1, reader.finished.value, "read to the end")
         assertTrue(shadowOf(audio).lastAbandonedAudioFocusRequest != null, "the focus is given back at the end")
+    }
+
+    @Test
+    fun withoutAnyEngineReadingIsUnavailableFromTheStart() {
+        ScriptedTextToSpeech.noEngine = true
+        reader = ArticleReader(context)
+        ShadowLooper.idleMainLooper()
+        assertIs<ReaderState.Unavailable>(reader.state.value)
+
+        // A tap explains it and tries again, instead of hanging in "Preparing".
+        reader.speak(listOf("Eins"))
+        assertIs<ReaderState.Unavailable>(reader.state.value)
+        reader.retry()
+        assertIs<ReaderState.Unavailable>(reader.state.value)
     }
 }
