@@ -3,7 +3,7 @@ package io.github.michaelstetefeldt.pfotenwissen.core.content
 import kotlinx.serialization.Serializable
 
 /** Highest pack format this app version understands; it does not import packs above it (see [ContentPack]). */
-const val CONTENT_FORMAT = 1
+const val CONTENT_FORMAT = 2
 
 /**
  * Format of a pack or index entry without "format", as every app up to 0.11 read it. Fixed on purpose: the same file

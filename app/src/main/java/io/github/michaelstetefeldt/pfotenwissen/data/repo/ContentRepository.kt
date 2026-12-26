@@ -1,8 +1,8 @@
 package io.github.michaelstetefeldt.pfotenwissen.data.repo
 
-import io.github.michaelstetefeldt.pfotenwissen.core.content.CONTENT_FORMAT
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
+import io.github.michaelstetefeldt.pfotenwissen.core.content.INDEX_FORMAT
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackOffer
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackStatus
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackValidator
@@ -181,6 +181,8 @@ class ContentRepository(
             try {
                 val bytes = fetcher.fetch(source.url, MAX_INDEX_BYTES)
                 val index = ContentJson.parseIndex(bytes.decodeToString())
+                // A list of another structure might read as something it does not say: nothing of it is offered.
+                if (index.format > INDEX_FORMAT) throw IllegalStateException(NEWER_INDEX)
                 offers += UpdatePlanner.plan(source.url, index, installed, installedArticles = installedArticles).filter { offer ->
                     installedPacks[offer.entry.id]?.let { mayUpdate(it, source.url) } ?: true
                 }
@@ -245,7 +247,7 @@ class ContentRepository(
             val pack = parseAndValidate(bytes)
             mutex.withLock { importer.import(pack, PackOrigin.FILE, sourceUrl = null, now = clock.now()) }
             refreshOffers()
-            "${pack.title} (${pack.questions.size} Fragen)"
+            importedText(pack)
         }
     }
 
@@ -271,7 +273,8 @@ class ContentRepository(
             require(index.packs.isNotEmpty()) {
                 "Unter dieser Adresse liegt keine Paketliste (index.json). Einzelne Pakete bitte über „Paket aus Datei“ importieren."
             }
-            require(index.format <= CONTENT_FORMAT) { "Diese Paketliste braucht eine neuere Version der App." }
+            // The list's own format, not the one of its packs: a pack this app cannot read yet is shown as such.
+            require(index.format <= INDEX_FORMAT) { NEWER_INDEX }
             val name = index.name.ifBlank { clean.substringAfter("://").substringBefore('/') }
             val existing = content.source(clean)
             content.upsertSource(
@@ -322,6 +325,15 @@ class ContentRepository(
         const val MAX_INDEX_BYTES = 512 * 1024
         const val MAX_PACK_BYTES = 10 * 1024 * 1024
         private const val DAY_MS = 24L * 60 * 60 * 1000
+        private const val NEWER_INDEX = "Diese Paketliste braucht eine neuere Version der App."
+
+        /** "Grundwissen (316 Fragen, 12 Übungen)": what a file import brought. */
+        internal fun importedText(pack: ContentPack): String = buildString {
+            append(pack.title).append(" (")
+            append(pack.questions.size).append(if (pack.questions.size == 1) " Frage" else " Fragen")
+            if (pack.exercises.isNotEmpty()) append(", ").append(pack.exercises.size).append(if (pack.exercises.size == 1) " Übung" else " Übungen")
+            append(')')
+        }
     }
 }
 

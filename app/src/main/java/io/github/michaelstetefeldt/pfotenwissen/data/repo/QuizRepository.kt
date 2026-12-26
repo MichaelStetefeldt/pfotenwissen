@@ -1,6 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.data.repo
 
 import androidx.room.withTransaction
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLink
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.AnswerOrder
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.Candidate
@@ -234,13 +235,17 @@ class QuizRepository(private val db: AppDatabase, private val clock: AppClock) {
 
     fun today(): Long = clock.today()
 
-    /** Learning progress only: comments are the user's own words and stay (they can delete them separately). */
+    /**
+     * "Lernfortschritt zurücksetzen": answers, active days, game results, read articles and ticked exercise steps.
+     * Comments are the user's own words and stay (they can delete them separately).
+     */
     suspend fun resetProgress() = withContext(Dispatchers.IO) {
         db.withTransaction {
             progress.clear()
             activity.clear()
             db.gameDao().clearResults()
             db.articleDao().clearReads()
+            db.exerciseDao().clearAllDone()
         }
     }
 
@@ -258,6 +263,8 @@ class QuizRepository(private val db: AppDatabase, private val clock: AppClock) {
             difficulty = difficulty,
             tags = tags,
             answerOrder = order.order,
+            // Links the app cannot read cost only the links: the source stays as text.
+            sourceLinks = sourceLinks?.let { runCatching { ContentJson.decodeSourceLinks(it) }.getOrNull() }.orEmpty(),
         )
     }
 }

@@ -1,20 +1,26 @@
 package io.github.michaelstetefeldt.pfotenwissen.core
 
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
+import io.github.michaelstetefeldt.pfotenwissen.core.content.CONTENT_FORMAT
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CategorizeEntry
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CategorizeSet
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentIndex
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ExerciseStep
 import io.github.michaelstetefeldt.pfotenwissen.core.content.GameItemCodec
 import io.github.michaelstetefeldt.pfotenwissen.core.content.IndexEntry
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackArticle
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackCategory
+import io.github.michaelstetefeldt.pfotenwissen.core.content.PackExercise
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackGames
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackQuestion
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackStatus
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackTopic
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackValidator
+import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLink
+import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLinkEntry
+import io.github.michaelstetefeldt.pfotenwissen.core.content.SynonymGroup
 import io.github.michaelstetefeldt.pfotenwissen.core.content.TrueFalseItem
 import io.github.michaelstetefeldt.pfotenwissen.core.content.UpdatePlanner
 import io.github.michaelstetefeldt.pfotenwissen.core.content.sha256Hex
@@ -231,5 +237,192 @@ class ContentTest {
             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
             sha256Hex("abc".toByteArray()),
         )
+    }
+
+    // Format 2: exercises, synonym groups, source links.
+
+    private val steps = listOf(
+        ExerciseStep("s1", "Aus dem Sitzen locken", "Futter an die Nase, dann langsam am Boden nach vorn.", "Klappt 8 von 10 Mal"),
+        ExerciseStep("s2", "Schwerer machen", "Dauer, Abstand oder Ablenkung steigern, immer nur eins davon."),
+    )
+
+    private fun exercise(id: String = "ue1") = PackExercise(
+        id = id, category = "c1", title = "Platz", goal = "Dein Hund legt sich auf „Platz“ hin.",
+        distinction = "„Platz“ heißt hinlegen, wo er ist.", steps = steps,
+        rules = listOf("Steht er auf, war die Hand zu schnell."), alternatives = listOf("Einfangen: Belohnen, wenn er sich von selbst hinlegt."),
+        expectation = "Im Haus oft nach zwei bis drei Wochen.", safety = listOf("Auf rutschfestem Boden üben."), basis = "vor allem Praxiswissen",
+        articles = listOf("ar1"), sources = listOf("Autor (2020): Titel – Zeitschrift"), tags = listOf("t1"),
+    )
+
+    private fun formatTwo(
+        exercises: List<PackExercise> = listOf(exercise()),
+        synonyms: List<SynonymGroup> = emptyList(),
+        sourceLinks: List<SourceLinkEntry> = emptyList(),
+    ) = pack().copy(format = 2, articles = listOf(article()), exercises = exercises, synonyms = synonyms, sourceLinks = sourceLinks)
+
+    private fun errorsOf(pack: ContentPack) = PackValidator.validate(pack).errors.joinToString("\n")
+
+    @Test
+    fun `this app reads format 2 and apps up to 0_11 refuse it`() {
+        assertEquals(2, CONTENT_FORMAT)
+        val result = PackValidator.validate(formatTwo())
+        assertTrue(result.isValid, result.errors.joinToString())
+        assertTrue(result.warnings.isEmpty(), result.warnings.joinToString())
+        // 0.11 knows format 1 only: it refuses the file with a clear message and shows the index entry as incompatible.
+        assertTrue("neuere App-Version" in PackValidator.validate(formatTwo(), supportedFormat = 1).errors.single())
+        val entry = IndexEntry("p", "t", "P", version = 3, file = "packs/p.json", exercises = 1, format = 2)
+        assertEquals(PackStatus.INCOMPATIBLE, UpdatePlanner.statusFor(entry, installedVersion = 2, installedArticles = 1, supportedFormat = 1))
+        assertEquals(PackStatus.UPDATE_AVAILABLE, UpdatePlanner.statusFor(entry, installedVersion = 2, installedArticles = 1))
+        // Format 1 stays valid.
+        assertTrue(PackValidator.validate(pack()).isValid)
+    }
+
+    @Test
+    fun `new content in a format 1 pack is a warning`() {
+        val variants = listOf(
+            formatTwo(),
+            formatTwo(exercises = emptyList(), synonyms = listOf(SynonymGroup(listOf("Rute", "Schwanz")))),
+            formatTwo(exercises = emptyList(), sourceLinks = listOf(SourceLinkEntry("Autor (2020): Titel – Zeitschrift", listOf(SourceLink("https://doi.org/10.1000/x"))))),
+        )
+        for (variant in variants) {
+            assertTrue(PackValidator.validate(variant).warnings.isEmpty())
+            val old = PackValidator.validate(variant.copy(format = 1))
+            assertTrue(old.isValid, "still imported: ${old.errors}")
+            assertTrue(old.warnings.any { "Format 2" in it }, old.warnings.toString())
+        }
+    }
+
+    @Test
+    fun `exercises are validated`() {
+        fun broken(vararg exercises: PackExercise) = errorsOf(formatTwo(exercises = exercises.toList()))
+        val longText = List(25) { "x".repeat(2_500) }
+        val cases = mapOf(
+            "Schritt-ID 's1' ist doppelt" to broken(exercise().copy(steps = steps + steps.first().copy(title = "Noch mal"))),
+            "ungültige Schritt-ID 's 1'" to broken(exercise().copy(steps = listOf(steps[0].copy(id = "s 1")))),
+            "ungültige Schritt-ID 's#1'" to broken(exercise().copy(steps = listOf(steps[0].copy(id = "s#1")))),
+            "'goal' ist leer" to broken(exercise().copy(goal = " ")),
+            "'title' ist leer" to broken(exercise().copy(title = "")),
+            "braucht 1–12 Schritte (13)" to broken(exercise().copy(steps = List(13) { ExerciseStep("s$it", "Schritt $it", "Text $it.") })),
+            "braucht 1–12 Schritte (0)" to broken(exercise().copy(steps = emptyList())),
+            "'steps.title' ist leer" to broken(exercise().copy(steps = listOf(steps[0].copy(title = "")))),
+            "'steps.text' ist leer" to broken(exercise().copy(steps = listOf(steps[0].copy(text = "")))),
+            "'steps.criterion' ist zu lang" to broken(exercise().copy(steps = listOf(steps[0].copy(criterion = "x".repeat(201))))),
+            "ue1: enthält Steuerzeichen" to broken(exercise().copy(steps = listOf(steps[0].copy(text = "Text\u0007")))),
+            "Übung ist zu lang" to broken(exercise().copy(rules = longText.take(12), safety = longText.drop(12).take(12))),
+            "ue1: unbekannte Kategorie 'nope'" to broken(exercise().copy(category = "nope")),
+            "ID 'q1' ist doppelt" to broken(exercise(id = "q1")),
+            "ID 'ue1' ist doppelt" to broken(exercise(), exercise()),
+            "zu viele Einträge in 'rules' (13)" to broken(exercise().copy(rules = List(13) { "Regel $it." })),
+            "zu viele Einträge in 'alternatives' (13)" to broken(exercise().copy(alternatives = List(13) { "Weg $it." })),
+            "'safety' ist leer" to broken(exercise().copy(safety = listOf(""))),
+            "verknüpft einen Artikel doppelt" to broken(exercise().copy(articles = listOf("ar1", "ar1"))),
+            "ungültige Artikel-ID 'kein artikel'" to broken(exercise().copy(articles = listOf("kein artikel"))),
+            "zu viele Quellen (13)" to broken(exercise().copy(sources = List(13) { "Quelle $it" })),
+            "'basis' ist zu lang" to broken(exercise().copy(basis = "x".repeat(201))),
+            "'distinction' ist zu lang" to broken(exercise().copy(distinction = "x".repeat(1_001))),
+            "Zu viele Übungen (2001)" to broken(*Array(2_001) { exercise(id = "ue$it") }),
+        )
+        for ((expected, errors) in cases) assertTrue(expected in errors, "expected „$expected“ in:\n$errors")
+
+        // Only the form of an article id: a link to an article the app does not have is hidden by the screen.
+        assertTrue(PackValidator.validate(formatTwo(exercises = listOf(exercise().copy(articles = listOf("gibt-es-nicht"))))).isValid)
+        // The smallest exercise: one step, no criterion.
+        val minimal = PackExercise("ue2", "c1", "Sitz", goal = "Er setzt sich.", steps = listOf(ExerciseStep("1", "Locken", "Futter über den Kopf.")))
+        assertTrue(PackValidator.validate(formatTwo(exercises = listOf(minimal))).isValid)
+    }
+
+    @Test
+    fun `exercises alone do not make a pack`() {
+        // Apps up to 0.11 would offer such a pack and only refuse it after the download.
+        val onlyExercises = formatTwo().copy(questions = emptyList(), games = PackGames(), articles = emptyList(), exercises = listOf(exercise().copy(articles = emptyList())))
+        assertTrue("keine Fragen und keine Spielinhalte" in errorsOf(onlyExercises))
+    }
+
+    @Test
+    fun `exercises survive a json round trip and skip unknown fields`() {
+        val original = formatTwo()
+        val json = ContentJson.encodePack(original)
+        assertEquals(original, ContentJson.parsePack(json))
+        val withExtra = json.replace("\"goal\":", "\"spaeter\":[1,2],\"goal\":").replace("\"criterion\":", "\"punkte\":[\"a\"],\"criterion\":")
+        assertTrue(withExtra != json)
+        assertEquals(original, ContentJson.parsePack(withExtra))
+        val body = original.exercises.single().body()
+        assertEquals(body, ContentJson.decodeExerciseBody(ContentJson.encodeExerciseBody(body)))
+    }
+
+    @Test
+    fun `synonym groups are checked for their structure only`() {
+        fun groups(vararg g: SynonymGroup) = errorsOf(formatTwo(synonyms = g.toList()))
+        val fine = listOf(
+            SynonymGroup(listOf("Rute", "Schwanz")),
+            SynonymGroup(listOf("Reh", "Hase"), to = listOf("Wild")),
+            SynonymGroup(listOf("pöbeln"), to = listOf("Leinenreaktivität")),
+            SynonymGroup(listOf("zieht an der Leine", "Leinenziehen")),
+        )
+        val result = PackValidator.validate(formatTwo(synonyms = fine))
+        assertTrue(result.isValid, result.errors.joinToString())
+        assertTrue(result.warnings.isEmpty(), result.warnings.joinToString())
+
+        val cases = mapOf(
+            "Synonymgruppe 1: 'terms' ist leer" to groups(SynonymGroup(emptyList(), to = listOf("Wild", "Tier"))),
+            "Synonymgruppe 1: braucht 2–12 Begriffe in 'terms' und 'to' (1)" to groups(SynonymGroup(listOf("Rute"))),
+            "Synonymgruppe 2: braucht 2–12 Begriffe in 'terms' und 'to' (13)" to groups(fine[0], SynonymGroup(List(10) { "Wort$it" }, to = List(3) { "Ziel$it" })),
+            "Synonymgruppe 1: 'term' ist leer" to groups(SynonymGroup(listOf("Rute", " "))),
+            "Synonymgruppe 1: 'term' ist zu lang" to groups(SynonymGroup(listOf("Rute", "x".repeat(61)))),
+            "Synonymgruppe 1: Ein Begriff enthält Steuerzeichen" to groups(SynonymGroup(listOf("Rute", "Schwa\nnz"))),
+            "Zu viele Synonymgruppen (2001)" to groups(*Array(2_001) { SynonymGroup(listOf("a$it", "b$it")) }),
+        )
+        for ((expected, errors) in cases) assertTrue(expected in errors, "expected „$expected“ in:\n$errors")
+    }
+
+    @Test
+    fun `source links are checked`() {
+        val articleSource = "Autor (2020): Titel – Zeitschrift"
+        val questionSource = "Amt (2026): Merkblatt; Beispiel (2001): Studie"
+        val withSource = pack(listOf(question("q1").copy(source = "  $questionSource "))).copy(
+            format = 2, articles = listOf(article()), exercises = listOf(exercise().copy(sources = listOf("Nur Übung (2019)"))),
+        )
+        fun links(vararg entries: SourceLinkEntry) = PackValidator.validate(withSource.copy(sourceLinks = entries.toList()))
+        val fine = links(
+            SourceLinkEntry(articleSource, listOf(SourceLink("https://doi.org/10.1000/autor-2020"))),
+            // A question's source counts as written in the app: trimmed.
+            SourceLinkEntry(questionSource, listOf(SourceLink("https://www.example.org/merkblatt", "Amt 2026"), SourceLink("https://doi.org/10.1000/b", "Beispiel 2001"))),
+            SourceLinkEntry("Nur Übung (2019)", listOf(SourceLink("https://example.org:8443/pfad?x=1#teil"))),
+        )
+        assertTrue(fine.isValid, fine.errors.joinToString())
+        assertTrue(fine.warnings.isEmpty(), fine.warnings.joinToString())
+
+        val unsafe = listOf(
+            "http://doi.org/10.1000/x", "javascript:alert(1)", "intent://x#Intent;end", "market://details?id=x",
+            "https://doi.org@example.com/", "https:// doi.org/x", "https://" + "a".repeat(300), "HTTPS://doi.org/x", "",
+        )
+        for (url in unsafe) {
+            val result = links(SourceLinkEntry(articleSource, listOf(SourceLink(url))))
+            assertTrue(result.errors.any { "keine sichere https-Adresse" in it }, "„$url“: ${result.errors}")
+            assertTrue(result.errors.none { url.isNotEmpty() && url in it }, "the address stays out of the message")
+        }
+        val link = SourceLink("https://doi.org/10.1000/x")
+        val cases = mapOf(
+            "steht mehr als einmal in 'sourceLinks'" to links(SourceLinkEntry(articleSource, listOf(link)), SourceLinkEntry(articleSource, listOf(link))),
+            "braucht 1–4 Links (0)" to links(SourceLinkEntry(articleSource, emptyList())),
+            "braucht 1–4 Links (5)" to links(SourceLinkEntry(articleSource, List(5) { SourceLink("https://doi.org/10.1000/$it", "Werk $it") })),
+            "'label' ist zu lang" to links(SourceLinkEntry(articleSource, listOf(link.copy(label = "x".repeat(61))))),
+            "Das Label von Link 1 enthält Steuerzeichen" to links(SourceLinkEntry(articleSource, listOf(link.copy(label = "Werk\u0000")))),
+            "'source' ist zu lang" to links(SourceLinkEntry("x".repeat(201), listOf(link))),
+            "'source' ist leer" to links(SourceLinkEntry("", listOf(link))),
+            "Zu viele Einträge in 'sourceLinks' (5001)" to links(*Array(5_001) { SourceLinkEntry("Quelle $it", listOf(link)) }),
+        )
+        for ((expected, result) in cases) assertTrue(result.errors.any { expected in it }, "expected „$expected“ in:\n${result.errors}")
+
+        // Warnings: several links without a label, and an entry no element of the pack names.
+        val unlabelled = links(SourceLinkEntry(questionSource, listOf(SourceLink("https://www.example.org/merkblatt"), SourceLink("https://doi.org/10.1000/b", "Beispiel 2001"))))
+        assertTrue(unlabelled.isValid)
+        assertTrue(unlabelled.warnings.any { "braucht jeder ein Label" in it }, unlabelled.warnings.toString())
+        val orphan = links(SourceLinkEntry("Niemand (1999): Zitiert", listOf(link)))
+        assertTrue(orphan.isValid)
+        assertTrue(orphan.warnings.any { "kein Element des Pakets nennt sie" in it }, orphan.warnings.toString())
+        // Articles and exercises by the exact text: a source with other spaces is another source.
+        val inexact = links(SourceLinkEntry("$articleSource ", listOf(link)))
+        assertTrue(inexact.warnings.any { "kein Element des Pakets nennt sie" in it }, inexact.warnings.toString())
     }
 }
