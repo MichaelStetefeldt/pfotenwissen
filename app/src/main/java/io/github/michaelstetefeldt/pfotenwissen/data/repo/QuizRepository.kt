@@ -1,6 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.data.repo
 
 import androidx.room.withTransaction
+import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLink
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.AnswerOrder
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.Candidate
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.DayActivity
@@ -56,6 +57,8 @@ data class QuizQuestion(
     val answerOrder: List<Int> = options.indices.toList(),
     /** Background article that explains this question ("Mehr dazu"), if there is one. */
     val article: ArticleRef? = null,
+    /** Links for [source], from the question's own pack; empty if there are none. */
+    val sourceLinks: List<SourceLink> = emptyList(),
 ) {
     val isMulti: Boolean get() = correct.size > 1
 }

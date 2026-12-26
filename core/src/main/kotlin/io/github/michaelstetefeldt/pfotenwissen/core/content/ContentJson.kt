@@ -25,9 +25,17 @@ object ContentJson {
 
     private val stringList = ListSerializer(String.serializer())
     private val intList = ListSerializer(Int.serializer())
+    private val linkList = ListSerializer(SourceLink.serializer())
 
     fun encodeArticleBody(body: ArticleBody): String = json.encodeToString(ArticleBody.serializer(), body)
     fun decodeArticleBody(text: String): ArticleBody = json.decodeFromString(ArticleBody.serializer(), text)
+
+    fun encodeExerciseBody(body: ExerciseBody): String = json.encodeToString(ExerciseBody.serializer(), body)
+    fun decodeExerciseBody(text: String): ExerciseBody = json.decodeFromString(ExerciseBody.serializer(), text)
+
+    /** The links of one source, as a question stores them. */
+    fun encodeSourceLinks(links: List<SourceLink>): String = json.encodeToString(linkList, links)
+    fun decodeSourceLinks(text: String): List<SourceLink> = if (text.isBlank()) emptyList() else json.decodeFromString(linkList, text)
 
     fun encodeStrings(values: List<String>): String = json.encodeToString(stringList, values)
     fun decodeStrings(text: String): List<String> = if (text.isBlank()) emptyList() else json.decodeFromString(stringList, text)

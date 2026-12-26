@@ -32,8 +32,10 @@ data class SearchHit(
 /**
  * @property words the query words that were searched for (normalized), after two written apart also the word they make
  *   together ("maul", "korb", "maulkorb"); empty if there was nothing to search for
+ * @property alsoSearched words of the [Thesaurus] that were searched for as well, as the pack writes them, for the
+ *   status line ("auch gesucht: Rute"); each once, none the query already has, empty without a thesaurus
  */
-data class SearchResult(val words: List<String>, val hits: List<SearchHit>)
+data class SearchResult(val words: List<String>, val hits: List<SearchHit>, val alsoSearched: List<String> = emptyList())
 
 /**
  * Full-text search over background articles: title, teaser, "Das Wichtigste in Kürze", sections with their
@@ -658,8 +660,11 @@ class ArticleSearchIndex private constructor(
 
         val EMPTY: ArticleSearchIndex = build(emptyList())
 
-        /** Builds the index; [articles] in display order (chapter, then article), which also breaks ties. */
-        fun build(articles: List<SearchableArticle>): ArticleSearchIndex {
+        /**
+         * Builds the index; [articles] in display order (chapter, then article), which also breaks ties. [thesaurus]: the
+         * synonym groups of the topic (not used by the search yet).
+         */
+        fun build(articles: List<SearchableArticle>, thesaurus: Thesaurus = Thesaurus.EMPTY): ArticleSearchIndex {
             val vocabulary = Vocabulary()
             val indexed = articles.mapIndexed { a, article -> index(a, article, vocabulary) }
             return vocabulary.finish(indexed)
