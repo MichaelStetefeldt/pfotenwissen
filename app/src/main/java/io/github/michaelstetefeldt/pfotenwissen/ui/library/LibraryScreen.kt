@@ -233,7 +233,8 @@ private fun TopicCard(
                         Text(pack.title, style = MaterialTheme.typography.bodyLarge)
                         Text(
                             "Version ${pack.version} · ${pack.questionCount} Fragen · ${pack.gameItemCount} Spielinhalte" +
-                                (if (pack.articleCount > 0) " · ${pack.articleCount} Artikel" else "") + " · ${originLabel(pack.origin)}",
+                                (if (pack.articleCount > 0) " · ${pack.articleCount} Artikel" else "") + exerciseCountLabel(pack.exerciseCount) +
+                                " · ${originLabel(pack.origin)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -247,6 +248,13 @@ private fun TopicCard(
             }
         }
     }
+}
+
+/** " · 12 Übungen" for a pack with exercises, nothing for one without. */
+internal fun exerciseCountLabel(count: Int): String = when {
+    count <= 0 -> ""
+    count == 1 -> " · 1 Übung"
+    else -> " · $count Übungen"
 }
 
 private fun originLabel(origin: PackOrigin) = when (origin) {
@@ -320,7 +328,7 @@ private fun OfferCard(offer: PackOffer, sourceName: String?, busy: Boolean, onIn
                 "Neu · Version ${entry.version}"
             }
             val articles = if (entry.articles > 0) " · ${entry.articles} Artikel" else ""
-            Text("$status · ${entry.questions} Fragen · ${entry.gameItems} Spielinhalte$articles$size", style = MaterialTheme.typography.bodySmall)
+            Text("$status · ${entry.questions} Fragen · ${entry.gameItems} Spielinhalte$articles${exerciseCountLabel(entry.exercises)}$size", style = MaterialTheme.typography.bodySmall)
             if (sourceName != null) Text("Aus der Quelle „$sourceName“", style = MaterialTheme.typography.bodySmall)
             Button(onClick = onInstall, enabled = !busy) {
                 if (busy) {

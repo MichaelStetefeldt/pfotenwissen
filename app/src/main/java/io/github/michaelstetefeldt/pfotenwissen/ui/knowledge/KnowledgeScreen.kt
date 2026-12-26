@@ -48,6 +48,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
@@ -108,7 +109,8 @@ sealed interface KnowledgeSearch {
     /** The search index is still being built: right after opening the page or switching to another topic. */
     data object Pending : KnowledgeSearch
 
-    data class Results(val hits: List<KnowledgeHit>) : KnowledgeSearch
+    /** [alsoSearched]: words of the thesaurus that were searched as well (the status line names them). */
+    data class Results(val hits: List<KnowledgeHit>, val alsoSearched: List<String> = emptyList()) : KnowledgeSearch
 }
 
 data class KnowledgeUiState(
@@ -177,13 +179,14 @@ class KnowledgeViewModel(c: AppContainer, private val saved: SavedStateHandle) :
             if (index == null) return KnowledgeSearch.Pending
             val listed = HashMap<String, Pair<ArticleListItem, String>>()
             for (chapter in chapters) for (article in chapter.articles) listed[article.id] = article to chapter.title
-            val hits = index.search(query).hits.mapNotNull { hit ->
+            val result = index.search(query)
+            val hits = result.hits.mapNotNull { hit ->
                 // An article that is not listed (yet) is left out; the index follows a moment later.
                 listed[hit.articleId]?.let { (article, chapter) ->
                     KnowledgeHit(article, chapter, hit.titleMatches, hit.snippet, hit.snippetMatches, hit.inDeeper)
                 }
             }
-            return KnowledgeSearch.Results(hits)
+            return KnowledgeSearch.Results(hits, result.alsoSearched)
         }
     }
 }
@@ -265,7 +268,7 @@ fun KnowledgeScreen(
                 // Always there, outside the lists: it stays in view however far a list is scrolled, and TalkBack
                 // announces the change of its text (a line that only appears would not be announced reliably).
                 Text(
-                    searchStatus(state),
+                    searchStatus(state, small = SpanStyle(fontSize = MaterialTheme.typography.bodySmall.fontSize)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -289,16 +292,28 @@ fun KnowledgeScreen(
     }
 }
 
-/** What the line below the search field says: how much was read, a hint, or how many hits there are. */
-private fun searchStatus(state: KnowledgeUiState): String {
-    if (state.loading) return ""
+/**
+ * What the line below the search field says: how much was read, a hint, or how many hits there are - and, in [small]
+ * letters, which words of the thesaurus were searched as well ("· auch gesucht: Rute").
+ */
+private fun searchStatus(state: KnowledgeUiState, small: SpanStyle): AnnotatedString {
+    if (state.loading) return AnnotatedString("")
     return when (val search = state.search) {
-        KnowledgeSearch.Off -> "${state.read} von ${state.total} ${if (state.total == 1) "Artikel" else "Artikeln"} gelesen"
-        KnowledgeSearch.NeedsWord -> "Schreib ein Wort, nach dem du suchst, etwa „Leine“ oder „Angst“."
-        KnowledgeSearch.Pending -> "Suche …"
-        is KnowledgeSearch.Results -> if (search.hits.isEmpty()) "Keine Treffer" else "${search.hits.size} Treffer"
+        KnowledgeSearch.Off -> AnnotatedString("${state.read} von ${state.total} ${if (state.total == 1) "Artikel" else "Artikeln"} gelesen")
+        KnowledgeSearch.NeedsWord -> AnnotatedString("Schreib ein Wort, nach dem du suchst, etwa „Leine“ oder „Angst“.")
+        KnowledgeSearch.Pending -> AnnotatedString("Suche …")
+        is KnowledgeSearch.Results -> buildAnnotatedString {
+            append(if (search.hits.isEmpty()) "Keine Treffer" else "${search.hits.size} Treffer")
+            if (search.alsoSearched.isNotEmpty()) withStyle(small) { append(" · auch gesucht: ${alsoSearchedWords(search.alsoSearched)}") }
+        }
     }
 }
+
+/** At most [MAX_ALSO_SEARCHED] words, so that a long spoken question keeps the line short. */
+internal fun alsoSearchedWords(words: List<String>): String =
+    words.take(MAX_ALSO_SEARCHED).joinToString(", ") + if (words.size > MAX_ALSO_SEARCHED) " …" else ""
+
+private const val MAX_ALSO_SEARCHED = 3
 
 /** The lists start a little closer below the status line than below the top bar. */
 private val LIST_TOP_BELOW_STATUS = 10.dp
