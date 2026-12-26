@@ -46,7 +46,7 @@ class AppContainer(
     val quiz = QuizRepository(database, clock)
     val games = GameRepository(database, quiz, clock)
     val articles = ArticleRepository(database, clock)
-    val exercises = ExerciseRepository(database, clock)
+    val exercises = ExerciseRepository(database, clock, officialIndexUrl = indexUrl)
     val comments = CommentRepository(database, clock)
     val content = ContentRepository(
         db = database,

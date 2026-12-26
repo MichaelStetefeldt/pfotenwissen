@@ -98,7 +98,7 @@ class SourceLinksImportTest {
 
     private suspend fun articleLinks(id: String) = assertNotNull(ArticleRepository(db, clock).observeArticle(id).first()).body.sourceLinks
 
-    private suspend fun exerciseLinks(id: String) = assertNotNull(ExerciseRepository(db, clock).observeExercise(id).first()).body.sourceLinks
+    private suspend fun exerciseLinks(id: String) = assertNotNull(ExerciseRepository(db, clock, officialIndexUrl = "https://example.org/content/index.json").observeExercise(id).first()).body.sourceLinks
 
     @Test
     fun linksLandOnQuestionArticleAndExercise() = runTest {

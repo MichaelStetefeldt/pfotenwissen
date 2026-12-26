@@ -323,7 +323,12 @@ private fun ExerciseContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "title") {
-            Text(exercise.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(exercise.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+                exercise.foreignPack?.let { pack ->
+                    Text(foreignPackNote(pack), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
         if (exercise.goal.isNotBlank()) {
             item(key = "goal") {

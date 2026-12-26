@@ -298,7 +298,7 @@ class Release012IntegrationTest {
         val progress = assertNotNull(db.progressDao().get(questionWithSource))
 
         // Two ticks in the table. While the exercise is missing, they wait unseen.
-        val exercises = ExerciseRepository(db, clock)
+        val exercises = ExerciseRepository(db, clock, indexUrl)
         exercises.setStepDone(exerciseId, "s1", true)
         exercises.setStepDone(exerciseId, "s2", true)
         assertTrue(exercises.observeGroups(topic).first().isEmpty())

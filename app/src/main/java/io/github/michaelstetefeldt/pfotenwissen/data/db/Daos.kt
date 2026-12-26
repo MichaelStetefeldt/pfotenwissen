@@ -30,6 +30,9 @@ interface ContentDao {
     @Query("SELECT * FROM packs WHERE id = :id")
     suspend fun pack(id: String): PackEntity?
 
+    @Query("SELECT * FROM packs WHERE id = :id")
+    fun observePack(id: String): Flow<PackEntity?>
+
     @Upsert
     suspend fun upsertPack(pack: PackEntity)
 
@@ -194,6 +197,23 @@ interface GameDao {
 /** Result row: an item id and the pack it belongs to. */
 data class IdOwner(val id: String, val packId: String)
 
+/**
+ * One exercise of a topic for the list ("Üben"), without its text, with its pack: the list shows Pfotenwissen's own
+ * exercises first and names the pack of any other (see ExerciseRepository).
+ */
+data class ExerciseListRow(
+    val id: String,
+    val packId: String,
+    val categoryId: String,
+    val title: String,
+    val goal: String,
+    val stepIds: List<String>,
+    /** [PackEntity.origin], [PackEntity.sourceUrl] and [PackEntity.title] of the pack; null if it is not there. */
+    val packOrigin: PackOrigin?,
+    val packSourceUrl: String?,
+    val packTitle: String?,
+)
+
 /** SQLite on older Android versions allows at most 999 bound arguments per statement. */
 const val MAX_SQL_ARGS = 900
 
@@ -262,9 +282,15 @@ interface ExerciseDao {
     @Query("SELECT id, packId FROM exercises WHERE id IN (:ids) AND packId != :packId")
     suspend fun ownedByOtherPacks(ids: List<String>, packId: String): List<IdOwner>
 
-    /** The exercises of a topic without their text, in the authors' order. */
-    @Query("SELECT id, categoryId, title, goal, stepIds FROM exercises WHERE topicId = :topicId ORDER BY packId, sortOrder")
-    fun observeRowsForTopic(topicId: String): Flow<List<ExerciseRow>>
+    /**
+     * The exercises of a topic without their text, in the authors' order, each with where its pack came from - in one
+     * query, so both always match.
+     */
+    @Query(
+        "SELECT e.id, e.packId, e.categoryId, e.title, e.goal, e.stepIds, p.origin AS packOrigin, p.sourceUrl AS packSourceUrl, " +
+            "p.title AS packTitle FROM exercises e LEFT JOIN packs p ON p.id = e.packId WHERE e.topicId = :topicId ORDER BY e.packId, e.sortOrder",
+    )
+    fun observeRowsForTopic(topicId: String): Flow<List<ExerciseListRow>>
 
     @Query("SELECT * FROM exercises WHERE id = :id")
     fun observe(id: String): Flow<ExerciseEntity?>
