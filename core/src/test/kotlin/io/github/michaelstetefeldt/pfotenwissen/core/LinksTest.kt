@@ -77,6 +77,59 @@ class LinksTest {
         )
     }
 
+    /** Outside the first plane a character is two UTF-16 units, both of the category "surrogate", not "format". */
+    @Test
+    fun `invisible characters count by code point`() {
+        assertRefused(
+            "https://doi.org/10.1000/182\uDB40\uDC01", // LANGUAGE TAG in the path
+            "https://doi.org/10.1000/182?q=\uDB40\uDC20", // TAG SPACE in the query
+            "https://doi.org/10.1000/182#\uDB40\uDC65\uDB40\uDC76\uDB40\uDC69\uDB40\uDC6C", // "evil" hidden in tag characters
+            "https://doi.org/10.1000/\uD834\uDD73182", // MUSICAL SYMBOL BEGIN BEAM
+            "https://doi.org/10.1000/182\uD82F\uDCA0", // SHORTHAND FORMAT LETTER OVERLAP
+            "https://doi.org/10.1000/182\uD800", // a lone high surrogate
+            "https://doi.org/10.1000/\uDC00182", // a lone low surrogate
+        )
+        // What can be seen stays allowed outside the first plane too.
+        assertTrue(isSafeHttpsLink("https://example.org/pfote-\uD83D\uDC3E"))
+    }
+
+    /**
+     * A browser reads a host whose last label is a number as an IPv4 address, in octal and hex too: the host shown next
+     * to the link would not be the one it opens. Sources are never on the phone itself either.
+     */
+    @Test
+    fun `IP addresses and the phone itself are refused`() {
+        assertRefused(
+            "https://192.168.178.1/",
+            "https://127.0.0.1:8080/pfad",
+            "https://0177.0.0.1/", // 127.0.0.1 in a browser
+            "https://0127.0.0.1/", // 87.0.0.1
+            "https://2130706433/", // 127.0.0.1
+            "https://017700000001/",
+            "https://0x7f000001/",
+            "https://0X7F000001/",
+            "https://0/",
+            "https://[::1]/",
+            "https://[::ffff:127.0.0.1]/",
+            "https://localhost/",
+            "https://LOCALHOST:8443/",
+            "https://localhost./",
+            "https://dienst.localhost/",
+        )
+        // Names stay allowed: with digits, with the final dot, with a top-level domain in its xn-- form.
+        listOf(
+            "https://1.example.org/",
+            "https://10.0.0.1.example.org/",
+            "https://fritz.box/",
+            "https://doi.org./10.1000/182",
+            "https://example.xn--p1ai/",
+            "https://xn--80aswg.xn--p1ai/",
+            "https://localhost.example.org/",
+        ).forEach { assertTrue(isSafeHttpsLink(it), it) }
+        assertEquals("10.0.0.1.example.org", linkHost("https://10.0.0.1.example.org/"))
+        assertNull(linkHost("https://192.168.178.1/"))
+    }
+
     @Test
     fun `a link without a host is refused`() {
         assertRefused(

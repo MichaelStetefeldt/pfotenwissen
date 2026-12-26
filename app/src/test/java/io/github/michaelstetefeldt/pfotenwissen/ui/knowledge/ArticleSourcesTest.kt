@@ -287,7 +287,7 @@ class ArticleSourcesTest {
             "Ziv\u2029 2017\n", // paragraph and line breaks
             "Ziv\u200F\u061C 2017", // RIGHT-TO-LEFT MARK, ARABIC LETTER MARK
         )
-        val hosts = listOf("gro.elpmaxe.www", "1.example.org", "10.0.0.1")
+        val hosts = listOf("gro.elpmaxe.www", "1.example.org", "10.0.0.1.example.org")
         for (label in labels) for (host in hosts) {
             val shown = shownLinks("Ziv (2017): Titel", listOf(SourceLink("https://$host/a", label))).single()
             assertTrue(onScreen(shown.text).endsWith(" · $host"), "label ${label.map { "%04X".format(it.code) }}, host $host: ${onScreen(shown.text)}")
