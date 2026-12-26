@@ -4,8 +4,9 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.michaelstetefeldt.pfotenwissen.AppContainer
+import io.github.michaelstetefeldt.pfotenwissen.BuildConfig
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
-import io.github.michaelstetefeldt.pfotenwissen.core.content.CONTENT_FORMAT
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentCounts
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentIndex
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
@@ -21,6 +22,7 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.PackValidator
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLink
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLinkEntry
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SynonymGroup
+import io.github.michaelstetefeldt.pfotenwissen.core.content.contentCounts
 import io.github.michaelstetefeldt.pfotenwissen.core.content.sha256Hex
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.Focus
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.SessionMode
@@ -29,11 +31,19 @@ import io.github.michaelstetefeldt.pfotenwissen.core.search.MatchRange
 import io.github.michaelstetefeldt.pfotenwissen.data.content.BundledAssets
 import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetchException
 import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetcher
+import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentImporter
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackOrigin
+import io.github.michaelstetefeldt.pfotenwissen.data.db.contentCounts
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppClock
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleRepository
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentNews
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ExerciseRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizRepository
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.SettingsRepository
+import io.github.michaelstetefeldt.pfotenwissen.ui.library.OfferKind
+import io.github.michaelstetefeldt.pfotenwissen.ui.library.offerKind
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -44,14 +54,17 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
  * The parts of 0.12 working together: the data layer imports a pack with an exercise, a synonym group and a source
  * link; the search finds through that group in the index the "Wissen" page gets from [ArticleRepository]; the links
- * reach question, article and exercise in the form the screens read them; ticked steps outlive an update of the pack.
+ * reach question, article and exercise in the form the screens read them; ticked steps outlive an update of the pack;
+ * a copy an app before 0.12 stored without the new fields is completed, at the first start or from the library.
  * Everything takes the app's own way: [AppContainer], the bundled pack at the first start, the update from the official
- * source. The pack has the format of the new fields ([CONTENT_FORMAT], 2 in this release). The works and DOIs are made up.
+ * source. The pack is format 1 like every official pack (variant A): the new fields are optional fields of it, which
+ * older apps skip. The works and DOIs are made up.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
@@ -109,7 +122,7 @@ class Release012IntegrationTest {
         steps: List<ExerciseStep> = listOf(step("s1"), step("s2"), step("s3")),
         links: List<SourceLink> = studyLinks,
     ) = ContentPack(
-        format = CONTENT_FORMAT,
+        format = 1,
         id = packId,
         version = version,
         title = "Hundeerziehung – Grundwissen",
@@ -154,11 +167,19 @@ class Release012IntegrationTest {
 
     private fun bytes(p: ContentPack) = ContentJson.encodePack(p).encodeToByteArray()
 
-    /** The first start of an app with [bundled] in its APK. */
-    private suspend fun firstStart(bundled: ContentPack = pack()): AppContainer {
+    /** What an app before 0.12 stores of this pack: its parser skips the fields it does not know. */
+    private fun ContentPack.asStoredBefore012() = copy(exercises = emptyList(), synonyms = emptyList(), sourceLinks = emptyList())
+
+    /** A start of the app with [bundled] in its APK, before any check of the bundled packs. */
+    private fun app(bundled: ContentPack = pack()): AppContainer {
         val report = PackValidator.validate(bundled)
         assertTrue(report.isValid && report.warnings.isEmpty(), report.toString())
-        val app = AppContainer(context, clock = clock, database = db, fetcher = web, bundled = FakeBundled(mapOf("$packId.json" to bytes(bundled))), indexUrl = indexUrl)
+        return AppContainer(context, clock = clock, database = db, fetcher = web, bundled = FakeBundled(mapOf("$packId.json" to bytes(bundled))), indexUrl = indexUrl)
+    }
+
+    /** The first start of an app with [bundled] in its APK. */
+    private suspend fun firstStart(bundled: ContentPack = pack()): AppContainer {
+        val app = app(bundled)
         app.content.ensureReady()
         // A bundled pack that fails the app's own check would be skipped without a word.
         val installed = assertNotNull(db.contentDao().pack(packId), "the bundled pack was imported")
@@ -173,7 +194,8 @@ class Release012IntegrationTest {
         web.pages["https://example.org/content/packs/${p.id}.json"] = file
         val entry = IndexEntry(
             p.id, p.topic.id, p.title, version = p.version, file = "packs/${p.id}.json", sha256 = sha256Hex(file), size = file.size.toLong(),
-            questions = p.questions.size, articles = p.articles.size, exercises = p.exercises.size, format = p.format,
+            questions = p.questions.size, gameItems = p.games.size, articles = p.articles.size, exercises = p.exercises.size,
+            synonyms = p.synonyms.size, sourceLinks = p.sourceLinks.size, format = p.format,
         )
         web.pages[indexUrl] = ContentJson.encodeIndex(ContentIndex(name = "Pfotenwissen", packs = listOf(entry))).encodeToByteArray()
     }
@@ -235,9 +257,11 @@ class Release012IntegrationTest {
         publish(pack(version = 2, steps = listOf(step("s2", "Anders gesagt"), step("s1"), step("s4"), step("s3")), links = moved))
         val offer = app.content.checkForUpdates().offers.single()
         assertEquals(PackStatus.UPDATE_AVAILABLE, offer.status)
+        assertEquals(OfferKind.UPDATE, offerKind(offer), "the library shows „Update: Version 1 → 2“")
         assertTrue(app.content.install(offer).isSuccess)
         val installed = assertNotNull(db.contentDao().pack(packId))
         assertEquals(2 to PackOrigin.DOWNLOAD, installed.version to installed.origin)
+        assertEquals(pack(version = 2).contentCounts, installed.contentCounts)
 
         val done = app.exercises.observeDoneSteps(exerciseId).first()
         assertEquals(setOf("s1", "s2"), done, "no import touches the ticks")
@@ -253,5 +277,90 @@ class Release012IntegrationTest {
         assertEquals(moved, questions(app).getValue(questionWithSource).sourceLinks)
         assertEquals(mapOf(study to moved), assertNotNull(app.articles.observeArticle(ruteArticle).first()).body.sourceLinks)
         assertEquals(mapOf(study to moved), exercise.body.sourceLinks)
+    }
+
+    /**
+     * Variant A at the first start: an app before 0.12 loaded this very version from the official source and stored it
+     * without the new fields (origin DOWNLOAD, the new counts 0). 0.12 replaces it by the bundled copy of the same
+     * version. The exercise is there with its ticks, which hang on exercise and step ids and never on a pack; the
+     * official source then has nothing more for the pack, so nothing is fetched twice.
+     */
+    @Test
+    fun theBundledCopyOfTheSameVersionBringsTheExerciseBackWithItsTicks() = runBlocking<Unit> {
+        // What the older app left: the pack without the new fields, its own key of the bundled content, a user who
+        // learned with it.
+        ContentImporter(db).import(pack().asStoredBefore012(), PackOrigin.DOWNLOAD, indexUrl, clock.now())
+        SettingsRepository(context).update { it.copy(bundledCheckedKey = "$packId:1:older-apk") }
+        QuizRepository(db, clock).recordAnswer(questionWithSource, correct = true)
+        ArticleRepository(db, clock).markRead(ruteArticle)
+        val stored = assertNotNull(db.contentDao().pack(packId))
+        assertEquals(1 to ContentCounts(articles = 3), stored.version to stored.contentCounts, "the new counts are 0")
+        val progress = assertNotNull(db.progressDao().get(questionWithSource))
+
+        // Two ticks in the table. While the exercise is missing, they wait unseen.
+        val exercises = ExerciseRepository(db, clock)
+        exercises.setStepDone(exerciseId, "s1", true)
+        exercises.setStepDone(exerciseId, "s2", true)
+        assertTrue(exercises.observeGroups(topic).first().isEmpty())
+        assertNull(exercises.observeExercise(exerciseId).first())
+        assertTrue(exercises.observeDoneSteps(exerciseId).first().isEmpty())
+
+        val app = firstStart()
+        val installed = assertNotNull(db.contentDao().pack(packId))
+        assertEquals(1, installed.version, "the same version once more, from the APK")
+        assertEquals(pack().contentCounts, installed.contentCounts)
+
+        val item = app.exercises.observeGroups(topic).first().flatMap { it.exercises }.single()
+        assertEquals(exerciseId, item.id)
+        assertEquals(2 to 3, item.stepsDone to item.stepsTotal, "„2 von 3 Schritten“ in the list")
+        val done = app.exercises.observeDoneSteps(exerciseId).first()
+        assertEquals(setOf("s1", "s2"), done)
+        val exercise = assertNotNull(app.exercises.observeExercise(exerciseId).first())
+        assertEquals("s3", exercise.currentStep(done)?.id, "„Jetzt dran“")
+        assertEquals(listOf("hund-signale-ar-001"), exercise.articles.map { it.id })
+        assertEquals(mapOf(study to studyLinks), exercise.body.sourceLinks)
+
+        // What the user did stays; the rest the older app left out is back as well.
+        assertEquals(progress, db.progressDao().get(questionWithSource))
+        assertTrue(app.articles.observeRead(ruteArticle).first())
+        assertEquals(listOf(ruteArticle), searchIndex(app.articles).search("Schwanz").hits.map { it.articleId })
+        assertEquals(studyLinks, questions(app).getValue(questionWithSource).sourceLinks)
+        assertEquals(BuildConfig.BUNDLED_CONTENT_KEY, app.settings.current.bundledCheckedKey, "the next start does nothing")
+
+        // The official source has the same version: installed, nothing on the start page, the ticks stay.
+        publish(pack())
+        assertEquals(PackStatus.INSTALLED, app.content.checkForUpdates().offers.single().status)
+        assertTrue(app.content.news.first().isEmpty())
+        assertEquals(setOf("s1", "s2"), app.exercises.observeDoneSteps(exerciseId).first())
+    }
+
+    /**
+     * Variant A in the library: the older app loaded a version the APK does not bring (here newer than the bundled
+     * one), so only the official source can complete it. The library shows that offer as a completion of the installed
+     * version ("Ergänzung zu Version 2", "Ergänzen"), the start page announces it, and afterwards the exercise is there
+     * and nothing is offered any more.
+     */
+    @Test
+    fun theLibraryCompletesAVersionTheApkDoesNotBring() = runBlocking<Unit> {
+        ContentImporter(db).import(pack(version = 2).asStoredBefore012(), PackOrigin.DOWNLOAD, indexUrl, clock.now())
+        val app = app(bundled = pack(version = 1))
+        app.content.ensureReady()
+        val before = assertNotNull(db.contentDao().pack(packId))
+        assertEquals(2 to PackOrigin.DOWNLOAD, before.version to before.origin, "the bundled version 1 never replaces 2")
+
+        publish(pack(version = 2))
+        val offer = app.content.checkForUpdates().offers.single()
+        assertEquals(PackStatus.UPDATE_AVAILABLE to 2, offer.status to offer.installedVersion)
+        assertTrue(offer.completesInstalled)
+        assertEquals(OfferKind.COMPLETION, offerKind(offer))
+        assertEquals(listOf(ContentNews(packId, 2, offer.entry.title, isUpdate = true, completesInstalled = true)), app.content.news.first())
+
+        assertTrue(app.content.install(offer).isSuccess)
+        val installed = assertNotNull(db.contentDao().pack(packId))
+        assertEquals(2 to PackOrigin.DOWNLOAD, installed.version to installed.origin)
+        assertEquals(pack(version = 2).contentCounts, installed.contentCounts)
+        assertEquals(listOf(exerciseId), app.exercises.observeGroups(topic).first().flatMap { it.exercises }.map { it.id })
+        assertTrue(app.content.news.first().isEmpty(), "the start page has nothing left to announce")
+        assertEquals(PackStatus.INSTALLED, app.content.checkForUpdates().offers.single().status)
     }
 }
