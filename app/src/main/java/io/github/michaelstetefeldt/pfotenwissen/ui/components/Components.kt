@@ -256,7 +256,8 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(emoji, style = MaterialTheme.typography.displaySmall)
+        // Decoration, as in InfoNote: TalkBack starts with the title, not with "Pfotenabdrücke".
+        Text(emoji, style = MaterialTheme.typography.displaySmall, modifier = Modifier.clearAndSetSemantics {})
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(text, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         if (action != null) action()
