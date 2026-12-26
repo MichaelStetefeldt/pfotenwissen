@@ -13,7 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -150,7 +149,9 @@ class PracticeScreenTest {
         return compose.onNode(hasText(title) and SemanticsMatcher.keyIsDefined(SemanticsProperties.ToggleableState))
     }
 
-    private fun liveRegions() = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNodes()
+    /** In the unmerged tree: a live region inside a merged line counts too. */
+    private fun liveRegions() =
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion), useUnmergedTree = true).fetchSemanticsNodes()
 
     @Test
     fun theListShowsTheChaptersWithTheirExercisesAndHowFarTheUserIs() {
@@ -249,9 +250,12 @@ class PracticeScreenTest {
         stepLine("Locken").assert(!hasText("Jetzt dran"))
     }
 
-    /** The checkbox announces each tick itself; the page adds a word only when the last one is done. */
+    /**
+     * The checkbox announces each tick itself, so the page adds no live region, not even for the last tick: in the
+     * list it would only speak while the heading is on screen. The heading says it in words instead.
+     */
     @Test
-    fun onlyAllStepsDoneIsAnnounced() {
+    fun theCheckboxAloneAnnouncesATickAndTheHeadingSaysWhenAllAreDone() {
         start()
         showExercise()
         scrollTo("0 von 3 Schritten geschafft")
@@ -264,10 +268,12 @@ class PracticeScreenTest {
         stepLine("Handzeichen").performClick()
         stepLine("Wort dazu").performClick()
         waitUntilDone(SIT, setOf("s1", "s2", "s3"))
+        compose.waitForIdle()
+        assertTrue(liveRegions().isEmpty(), "none after the last tick either")
+
         scrollTo(ALL_STEPS_DONE)
-        val announced = liveRegions().single()
-        assertEquals(LiveRegionMode.Polite, announced.config[SemanticsProperties.LiveRegion])
-        assertEquals(ALL_STEPS_DONE, announced.config[SemanticsProperties.Text].joinToString { it.text })
+        compose.onNodeWithText(ALL_STEPS_DONE).assertExists()
+        assertTrue(liveRegions().isEmpty(), "the heading is plain text")
         assertEquals(0, compose.onAllNodes(hasText("Jetzt dran")).fetchSemanticsNodes().size)
     }
 

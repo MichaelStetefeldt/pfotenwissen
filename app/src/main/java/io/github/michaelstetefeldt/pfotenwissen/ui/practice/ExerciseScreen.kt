@@ -45,10 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -429,8 +427,9 @@ private fun Points(title: String, points: List<String>) {
 }
 
 /**
- * "Schritte" and how far the user is. Not announced after every tick, the checkbox already says that; only when the
- * last step is ticked does TalkBack hear "Alle Schritte geschafft".
+ * "Schritte" and, in plain text below it, how far the user is. Nothing here is announced: the checkbox already says
+ * each tick. A live region for "Alle Schritte geschafft" would not help either: it only speaks while it is on screen,
+ * and when the last step is ticked further down, this item mostly is not.
  */
 @Composable
 private fun StepsHeading(done: Int, total: Int) {
@@ -442,7 +441,6 @@ private fun StepsHeading(done: Int, total: Int) {
             if (all) ALL_STEPS_DONE else "$done von ${stepCount(total)} geschafft",
             style = MaterialTheme.typography.bodyMedium,
             color = if (all) feedback.good else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = if (all) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
         )
     }
 }
