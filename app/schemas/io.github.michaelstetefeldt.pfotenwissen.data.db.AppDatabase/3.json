@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "fd4c3bd5d374aab738ce4f0f3b7d8566",
+    "identityHash": "291284c40f37ca3442b385c164164663",
     "entities": [
       {
         "tableName": "topics",
@@ -42,7 +42,7 @@
       },
       {
         "tableName": "packs",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `topicId` TEXT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `version` INTEGER NOT NULL, `origin` TEXT NOT NULL, `sourceUrl` TEXT, `installedAt` INTEGER NOT NULL, `questionCount` INTEGER NOT NULL, `gameItemCount` INTEGER NOT NULL, `articleCount` INTEGER NOT NULL DEFAULT 0, `exerciseCount` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `topicId` TEXT NOT NULL, `title` TEXT NOT NULL, `description` TEXT NOT NULL, `version` INTEGER NOT NULL, `origin` TEXT NOT NULL, `sourceUrl` TEXT, `installedAt` INTEGER NOT NULL, `questionCount` INTEGER NOT NULL, `gameItemCount` INTEGER NOT NULL, `articleCount` INTEGER NOT NULL DEFAULT 0, `exerciseCount` INTEGER NOT NULL DEFAULT 0, `synonymCount` INTEGER NOT NULL DEFAULT 0, `sourceLinkCount` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -113,6 +113,20 @@
           {
             "fieldPath": "exerciseCount",
             "columnName": "exerciseCount",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "synonymCount",
+            "columnName": "synonymCount",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "sourceLinkCount",
+            "columnName": "sourceLinkCount",
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "0"
@@ -1037,7 +1051,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'fd4c3bd5d374aab738ce4f0f3b7d8566')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '291284c40f37ca3442b385c164164663')"
     ]
   }
 }

@@ -522,7 +522,7 @@ class DataLayerTest {
         assertNotNull(db.contentDao().source(futureUrl)?.lastError)
     }
 
-    private fun withSynonyms(p: ContentPack, vararg groups: SynonymGroup) = p.copy(format = 2, synonyms = groups.toList())
+    private fun withSynonyms(p: ContentPack, vararg groups: SynonymGroup) = p.copy(synonyms = groups.toList())
 
     private suspend fun storedGroups(topic: String = "hundeerziehung"): List<SynonymGroup> =
         db.synonymDao().observeForTopic(topic).first().map { SynonymGroup(ContentJson.decodeStrings(it.terms), ContentJson.decodeStrings(it.targets)) }

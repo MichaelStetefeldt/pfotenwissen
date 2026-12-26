@@ -168,8 +168,11 @@ class ContentImporter(private val db: AppDatabase) {
                     installedAt = now,
                     questionCount = questions.size,
                     gameItemCount = games.size,
-                    articleCount = articles.size,
-                    exerciseCount = exercises.size,
+                    // The lengths of the pack's lists, as its index entry counts them (see PackEntity.exerciseCount).
+                    articleCount = pack.articles.size,
+                    exerciseCount = pack.exercises.size,
+                    synonymCount = pack.synonyms.size,
+                    sourceLinkCount = pack.sourceLinks.size,
                 ),
             )
             content.deleteUnusedCategories(topicId)

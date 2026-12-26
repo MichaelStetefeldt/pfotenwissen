@@ -86,7 +86,6 @@ class ExercisesTest {
     )
 
     private fun pack(id: String = "basis", version: Int = 1, exercises: List<PackExercise>) = ContentPack(
-        format = 2,
         id = id,
         version = version,
         title = "Paket $id",

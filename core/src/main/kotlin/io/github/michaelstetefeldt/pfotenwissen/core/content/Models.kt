@@ -2,8 +2,11 @@ package io.github.michaelstetefeldt.pfotenwissen.core.content
 
 import kotlinx.serialization.Serializable
 
-/** Highest pack format this app version understands; it does not import packs above it (see [ContentPack]). */
-const val CONTENT_FORMAT = 2
+/**
+ * Highest pack format this app version understands; it does not import packs above it (see [ContentPack]). Still 1 in
+ * 0.12: exercises, synonym groups and source links are optional fields of format 1.
+ */
+const val CONTENT_FORMAT = 1
 
 /**
  * Format of a pack or index entry without "format", as every app up to 0.11 read it. Fixed on purpose: the same file
@@ -36,9 +39,15 @@ data class IndexEntry(
     val size: Long? = null,
     val questions: Int = 0,
     val gameItems: Int = 0,
+    /**
+     * Lengths of the pack's lists. An installed copy of the same version with fewer of them was imported by an app that
+     * dropped them ([articles]: the first beta; [exercises], [synonyms], [sourceLinks]: apps before 0.12), so it is
+     * fetched again (see [ContentCounts] and [UpdatePlanner.statusFor]).
+     */
     val articles: Int = 0,
-    /** Number of exercises (format 2). */
     val exercises: Int = 0,
+    val synonyms: Int = 0,
+    val sourceLinks: Int = 0,
     /** Content format the pack file needs. */
     val format: Int = DEFAULT_FORMAT,
     /** Shipped inside the APK (offline from the first start). */
@@ -46,15 +55,16 @@ data class IndexEntry(
 )
 
 /**
- * One downloadable content pack for one topic: questions, mini-game content and background articles; from format 2 also
+ * One downloadable content pack for one topic: questions, mini-game content and background articles; since 0.12 also
  * exercises, synonym groups for the search and links for the sources.
  *
  * Rules that keep packs readable for every app version:
- * - A field never changes its type or meaning. New content comes as a new, optional field: older apps skip fields
- *   they do not know.
- * - Content that an older app would drop without a word raises the [format]: a pack with [exercises], [synonyms] or
- *   [sourceLinks] has format 2. An app does not import a pack above its [CONTENT_FORMAT]; it shows "braucht eine neuere
- *   App-Version" and keeps what it has.
+ * - A field never changes its type or meaning. New content comes as a new, optional field in format 1: older apps skip
+ *   fields they do not know and still get every content update. The index entry counts the new lists
+ *   ([IndexEntry.exercises] …), so an app that can show them fetches the same version again where an older app left
+ *   them out.
+ * - A new [format] only for changes an older app would read wrongly. An app does not import a pack above its
+ *   [CONTENT_FORMAT]; it shows "braucht eine neuere App-Version" and keeps what it has.
  * - A pack without "format" is format 1 ([DEFAULT_FORMAT]). The index keeps [INDEX_FORMAT] as long as the structure
  *   of the list stays the same.
  */
@@ -73,11 +83,11 @@ data class ContentPack(
     val questions: List<PackQuestion> = emptyList(),
     val games: PackGames = PackGames(),
     val articles: List<PackArticle> = emptyList(),
-    /** Format 2: practical exercises ("Üben"), in the chapters of [categories]. */
+    /** Since 0.12: practical exercises ("Üben"), in the chapters of [categories]. */
     val exercises: List<PackExercise> = emptyList(),
-    /** Format 2: words the article search of the topic treats as one. */
+    /** Since 0.12: words the article search of the topic treats as one. */
     val synonyms: List<SynonymGroup> = emptyList(),
-    /** Format 2: links for the sources of this pack's questions, articles and exercises, by the exact source text. */
+    /** Since 0.12: links for the sources of this pack's questions, articles and exercises, by the exact source text. */
     val sourceLinks: List<SourceLinkEntry> = emptyList(),
 )
 

@@ -4,6 +4,7 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CONTENT_FORMAT
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CategorizeEntry
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CategorizeSet
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentCounts
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentIndex
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
@@ -23,6 +24,7 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLinkEntry
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SynonymGroup
 import io.github.michaelstetefeldt.pfotenwissen.core.content.TrueFalseItem
 import io.github.michaelstetefeldt.pfotenwissen.core.content.UpdatePlanner
+import io.github.michaelstetefeldt.pfotenwissen.core.content.contentCounts
 import io.github.michaelstetefeldt.pfotenwissen.core.content.sha256Hex
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -207,10 +209,55 @@ class ContentTest {
     @Test
     fun `same version with articles the installed copy lacks counts as an update`() {
         val entry = IndexEntry("p", "t", "P", version = 2, file = "packs/p.json", articles = 50)
-        assertEquals(PackStatus.UPDATE_AVAILABLE, UpdatePlanner.statusFor(entry, installedVersion = 2, installedArticles = 0))
-        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 2, installedArticles = 50))
-        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 2, installedArticles = null), "unknown: old behaviour")
-        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 3, installedArticles = 0), "never downgrade")
+        assertEquals(PackStatus.UPDATE_AVAILABLE, UpdatePlanner.statusFor(entry, installedVersion = 2, installedCounts = ContentCounts(articles = 0)))
+        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 2, installedCounts = ContentCounts(articles = 50)))
+        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 2, installedCounts = null), "unknown: old behaviour")
+        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 3, installedCounts = ContentCounts()), "never downgrade")
+    }
+
+    /**
+     * Apps before 0.12 import a pack without exercises, synonym groups and source links. The same version with more of
+     * any of them in the index is fetched again; once the counts are the same it is installed (no loop).
+     */
+    @Test
+    fun `same version with exercises, synonyms or source links the installed copy lacks counts as an update`() {
+        val entry = IndexEntry("p", "t", "P", version = 3, file = "packs/p.json", articles = 80, exercises = 13, synonyms = 40, sourceLinks = 270)
+        val complete = ContentCounts(articles = 80, exercises = 13, synonyms = 40, sourceLinks = 270)
+        assertEquals(complete, entry.contentCounts)
+        val dropped = listOf(
+            "by an app before 0.12" to ContentCounts(articles = 80),
+            "exercises" to complete.copy(exercises = 12),
+            "synonyms" to complete.copy(synonyms = 0),
+            "source links" to complete.copy(sourceLinks = 269),
+            "articles" to complete.copy(articles = 79),
+        )
+        for ((what, installed) in dropped) {
+            assertEquals(PackStatus.UPDATE_AVAILABLE, UpdatePlanner.statusFor(entry, installedVersion = 3, installedCounts = installed), what)
+            assertTrue(installed.lacksAnyOf(entry.contentCounts), what)
+        }
+        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 3, installedCounts = complete), "after the update: nothing again")
+        assertEquals(
+            PackStatus.INSTALLED,
+            UpdatePlanner.statusFor(entry, installedVersion = 3, installedCounts = ContentCounts(articles = 90, exercises = 20, synonyms = 50, sourceLinks = 300)),
+            "more installed than offered (a file of the same version) is no reason",
+        )
+        assertEquals(PackStatus.INSTALLED, UpdatePlanner.statusFor(entry, installedVersion = 4, installedCounts = ContentCounts()), "never downgrade")
+        assertEquals(PackStatus.UPDATE_AVAILABLE, UpdatePlanner.statusFor(entry, installedVersion = 2, installedCounts = complete))
+        assertEquals(PackStatus.NEW, UpdatePlanner.statusFor(entry, installedVersion = null, installedCounts = null))
+        assertEquals(PackStatus.INCOMPATIBLE, UpdatePlanner.statusFor(entry.copy(format = 2), installedVersion = 3, installedCounts = ContentCounts()))
+
+        // plan() takes the counts per pack; a pack without counts goes by its version alone.
+        val index = ContentIndex(packs = listOf(entry, entry.copy(id = "q", file = "packs/q.json")))
+        val offers = UpdatePlanner.plan("https://example.org/index.json", index, mapOf("p" to 3, "q" to 3), installedCounts = mapOf("p" to ContentCounts(articles = 80)))
+        assertEquals(listOf(PackStatus.UPDATE_AVAILABLE, PackStatus.INSTALLED), offers.map { it.status })
+        // Only the update to the installed version itself completes it; a higher version or a new pack does not.
+        assertEquals(listOf(true, false), offers.map { it.completesInstalled })
+        val others = UpdatePlanner.plan("https://example.org/index.json", index, mapOf("p" to 2), installedCounts = mapOf("p" to ContentCounts(articles = 80)))
+        assertEquals(listOf(PackStatus.UPDATE_AVAILABLE, PackStatus.NEW), others.map { it.status })
+        assertEquals(listOf(false, false), others.map { it.completesInstalled })
+
+        val pack = withNewContent(synonyms = listOf(SynonymGroup(listOf("Rute", "Schwanz"))))
+        assertEquals(ContentCounts(articles = 1, exercises = 1, synonyms = 1, sourceLinks = 0), pack.contentCounts)
     }
 
     @Test
@@ -239,7 +286,7 @@ class ContentTest {
         )
     }
 
-    // Format 2: exercises, synonym groups, source links.
+    // New in 0.12, optional fields of format 1: exercises, synonym groups, source links.
 
     private val steps = listOf(
         ExerciseStep("s1", "Aus dem Sitzen locken", "Futter an die Nase, dann langsam am Boden nach vorn.", "Klappt 8 von 10 Mal"),
@@ -254,47 +301,42 @@ class ContentTest {
         articles = listOf("ar1"), sources = listOf("Autor (2020): Titel – Zeitschrift"), tags = listOf("t1"),
     )
 
-    private fun formatTwo(
+    private fun withNewContent(
         exercises: List<PackExercise> = listOf(exercise()),
         synonyms: List<SynonymGroup> = emptyList(),
         sourceLinks: List<SourceLinkEntry> = emptyList(),
-    ) = pack().copy(format = 2, articles = listOf(article()), exercises = exercises, synonyms = synonyms, sourceLinks = sourceLinks)
+    ) = pack().copy(articles = listOf(article()), exercises = exercises, synonyms = synonyms, sourceLinks = sourceLinks)
 
     private fun errorsOf(pack: ContentPack) = PackValidator.validate(pack).errors.joinToString("\n")
 
+    /** Variant A (K7): older apps keep getting every content update; they skip what they do not know. */
     @Test
-    fun `this app reads format 2 and apps up to 0_11 refuse it`() {
-        assertEquals(2, CONTENT_FORMAT)
-        val result = PackValidator.validate(formatTwo())
-        assertTrue(result.isValid, result.errors.joinToString())
-        assertTrue(result.warnings.isEmpty(), result.warnings.joinToString())
-        // 0.11 knows format 1 only: it refuses the file with a clear message and shows the index entry as incompatible.
-        assertTrue("neuere App-Version" in PackValidator.validate(formatTwo(), supportedFormat = 1).errors.single())
-        val entry = IndexEntry("p", "t", "P", version = 3, file = "packs/p.json", exercises = 1, format = 2)
-        assertEquals(PackStatus.INCOMPATIBLE, UpdatePlanner.statusFor(entry, installedVersion = 2, installedArticles = 1, supportedFormat = 1))
-        assertEquals(PackStatus.UPDATE_AVAILABLE, UpdatePlanner.statusFor(entry, installedVersion = 2, installedArticles = 1))
-        // Format 1 stays valid.
-        assertTrue(PackValidator.validate(pack()).isValid)
-    }
-
-    @Test
-    fun `new content in a format 1 pack is a warning`() {
+    fun `exercises, synonyms and source links are optional fields of format 1`() {
+        assertEquals(1, CONTENT_FORMAT)
         val variants = listOf(
-            formatTwo(),
-            formatTwo(exercises = emptyList(), synonyms = listOf(SynonymGroup(listOf("Rute", "Schwanz")))),
-            formatTwo(exercises = emptyList(), sourceLinks = listOf(SourceLinkEntry("Autor (2020): Titel – Zeitschrift", listOf(SourceLink("https://doi.org/10.1000/x"))))),
+            withNewContent(),
+            withNewContent(exercises = emptyList(), synonyms = listOf(SynonymGroup(listOf("Rute", "Schwanz")))),
+            withNewContent(exercises = emptyList(), sourceLinks = listOf(SourceLinkEntry("Autor (2020): Titel – Zeitschrift", listOf(SourceLink("https://doi.org/10.1000/x"))))),
         )
         for (variant in variants) {
-            assertTrue(PackValidator.validate(variant).warnings.isEmpty())
-            val old = PackValidator.validate(variant.copy(format = 1))
-            assertTrue(old.isValid, "still imported: ${old.errors}")
-            assertTrue(old.warnings.any { "Format 2" in it }, old.warnings.toString())
+            assertEquals(1, variant.format)
+            val result = PackValidator.validate(variant)
+            assertTrue(result.isValid, result.errors.joinToString())
+            assertTrue(result.warnings.isEmpty(), "no warning about the format: ${result.warnings}")
+            assertEquals(variant, ContentJson.parsePack(ContentJson.encodePack(variant)))
         }
+        // An app of today offers such a pack to an app before 0.12 like any update (it is format 1); the LegacyAppsTest
+        // checks that with the copies of 0.9, 0.10 and 0.11.
+        val entry = IndexEntry("p", "t", "P", version = 3, file = "packs/p.json", articles = 1, exercises = 1, synonyms = 1, sourceLinks = 1)
+        assertEquals(PackStatus.UPDATE_AVAILABLE, UpdatePlanner.statusFor(entry, installedVersion = 2, installedCounts = ContentCounts(articles = 1), supportedFormat = 1))
+        // A format above the app's is still refused with a clear message, and shown as incompatible.
+        assertTrue("neuere App-Version" in PackValidator.validate(withNewContent().copy(format = 2)).errors.single())
+        assertEquals(PackStatus.INCOMPATIBLE, UpdatePlanner.statusFor(entry.copy(format = 2), installedVersion = 2, installedCounts = ContentCounts(articles = 1)))
     }
 
     @Test
     fun `exercises are validated`() {
-        fun broken(vararg exercises: PackExercise) = errorsOf(formatTwo(exercises = exercises.toList()))
+        fun broken(vararg exercises: PackExercise) = errorsOf(withNewContent(exercises = exercises.toList()))
         val longText = List(25) { "x".repeat(2_500) }
         val cases = mapOf(
             "Schritt-ID 's1' ist doppelt" to broken(exercise().copy(steps = steps + steps.first().copy(title = "Noch mal"))),
@@ -325,22 +367,22 @@ class ContentTest {
         for ((expected, errors) in cases) assertTrue(expected in errors, "expected „$expected“ in:\n$errors")
 
         // Only the form of an article id: a link to an article the app does not have is hidden by the screen.
-        assertTrue(PackValidator.validate(formatTwo(exercises = listOf(exercise().copy(articles = listOf("gibt-es-nicht"))))).isValid)
+        assertTrue(PackValidator.validate(withNewContent(exercises = listOf(exercise().copy(articles = listOf("gibt-es-nicht"))))).isValid)
         // The smallest exercise: one step, no criterion.
         val minimal = PackExercise("ue2", "c1", "Sitz", goal = "Er setzt sich.", steps = listOf(ExerciseStep("1", "Locken", "Futter über den Kopf.")))
-        assertTrue(PackValidator.validate(formatTwo(exercises = listOf(minimal))).isValid)
+        assertTrue(PackValidator.validate(withNewContent(exercises = listOf(minimal))).isValid)
     }
 
     @Test
     fun `exercises alone do not make a pack`() {
         // Apps up to 0.11 would offer such a pack and only refuse it after the download.
-        val onlyExercises = formatTwo().copy(questions = emptyList(), games = PackGames(), articles = emptyList(), exercises = listOf(exercise().copy(articles = emptyList())))
+        val onlyExercises = withNewContent().copy(questions = emptyList(), games = PackGames(), articles = emptyList(), exercises = listOf(exercise().copy(articles = emptyList())))
         assertTrue("keine Fragen und keine Spielinhalte" in errorsOf(onlyExercises))
     }
 
     @Test
     fun `exercises survive a json round trip and skip unknown fields`() {
-        val original = formatTwo()
+        val original = withNewContent()
         val json = ContentJson.encodePack(original)
         assertEquals(original, ContentJson.parsePack(json))
         val withExtra = json.replace("\"goal\":", "\"spaeter\":[1,2],\"goal\":").replace("\"criterion\":", "\"punkte\":[\"a\"],\"criterion\":")
@@ -352,14 +394,14 @@ class ContentTest {
 
     @Test
     fun `synonym groups are checked for their structure only`() {
-        fun groups(vararg g: SynonymGroup) = errorsOf(formatTwo(synonyms = g.toList()))
+        fun groups(vararg g: SynonymGroup) = errorsOf(withNewContent(synonyms = g.toList()))
         val fine = listOf(
             SynonymGroup(listOf("Rute", "Schwanz")),
             SynonymGroup(listOf("Reh", "Hase"), to = listOf("Wild")),
             SynonymGroup(listOf("pöbeln"), to = listOf("Leinenreaktivität")),
             SynonymGroup(listOf("zieht an der Leine", "Leinenziehen")),
         )
-        val result = PackValidator.validate(formatTwo(synonyms = fine))
+        val result = PackValidator.validate(withNewContent(synonyms = fine))
         assertTrue(result.isValid, result.errors.joinToString())
         assertTrue(result.warnings.isEmpty(), result.warnings.joinToString())
 
@@ -380,7 +422,7 @@ class ContentTest {
         val articleSource = "Autor (2020): Titel – Zeitschrift"
         val questionSource = "Amt (2026): Merkblatt; Beispiel (2001): Studie"
         val withSource = pack(listOf(question("q1").copy(source = "  $questionSource "))).copy(
-            format = 2, articles = listOf(article()), exercises = listOf(exercise().copy(sources = listOf("Nur Übung (2019)"))),
+            articles = listOf(article()), exercises = listOf(exercise().copy(sources = listOf("Nur Übung (2019)"))),
         )
         fun links(vararg entries: SourceLinkEntry) = PackValidator.validate(withSource.copy(sourceLinks = entries.toList()))
         val fine = links(
@@ -407,12 +449,38 @@ class ContentTest {
             "braucht 1–4 Links (0)" to links(SourceLinkEntry(articleSource, emptyList())),
             "braucht 1–4 Links (5)" to links(SourceLinkEntry(articleSource, List(5) { SourceLink("https://doi.org/10.1000/$it", "Werk $it") })),
             "'label' ist zu lang" to links(SourceLinkEntry(articleSource, listOf(link.copy(label = "x".repeat(61))))),
-            "Das Label von Link 1 enthält Steuerzeichen" to links(SourceLinkEntry(articleSource, listOf(link.copy(label = "Werk\u0000")))),
+            "Das Label von Link 1 enthält Steuer- oder Formatzeichen" to links(SourceLinkEntry(articleSource, listOf(link.copy(label = "Werk\u0000")))),
             "'source' ist zu lang" to links(SourceLinkEntry("x".repeat(201), listOf(link))),
             "'source' ist leer" to links(SourceLinkEntry("", listOf(link))),
             "Zu viele Einträge in 'sourceLinks' (5001)" to links(*Array(5_001) { SourceLinkEntry("Quelle $it", listOf(link)) }),
         )
         for ((expected, result) in cases) assertTrue(result.errors.any { expected in it }, "expected „$expected“ in:\n${result.errors}")
+
+        // Bidi controls and invisible characters (U2-1): in a label they could turn the host after it around, in the
+        // source text the line above the links. Refused like in the address itself (isSafeHttpsLink).
+        val hidden = mapOf(
+            "RIGHT-TO-LEFT OVERRIDE" to "\u202E", "LEFT-TO-RIGHT OVERRIDE" to "\u202D", "RIGHT-TO-LEFT ISOLATE" to "\u2067",
+            "POP DIRECTIONAL ISOLATE" to "\u2069", "RIGHT-TO-LEFT MARK" to "\u200F", "ZERO WIDTH SPACE" to "\u200B",
+            "ZERO WIDTH JOINER" to "\u200D", "WORD JOINER" to "\u2060", "BYTE ORDER MARK" to "\uFEFF", "SOFT HYPHEN" to "\u00AD",
+            "ARABIC LETTER MARK" to "\u061C", "LANGUAGE TAG (outside the first plane)" to "\uDB40\uDC01", "LINE SEPARATOR" to "\u2028",
+            "DELETE" to "\u007F", "NEXT LINE" to "\u0085", "line break" to "\n", "tab" to "\t",
+        )
+        for ((name, c) in hidden) {
+            val label = links(SourceLinkEntry(articleSource, listOf(link.copy(label = "Wells${c} 2001"))))
+            assertTrue(label.errors.any { "Das Label von Link 1 enthält Steuer- oder Formatzeichen" in it }, "$name in a label: ${label.errors}")
+            // The same characters in the source text of the entry (and in the element that names it).
+            val text = "Autor${c} (2020): Titel"
+            val source = PackValidator.validate(
+                withSource.copy(articles = listOf(article().copy(sources = listOf(text))), sourceLinks = listOf(SourceLinkEntry(text, listOf(link)))),
+            )
+            assertTrue(source.errors.any { "Die Quelle enthält Steuer- oder Formatzeichen" in it }, "$name in a source: ${source.errors}")
+            assertTrue(source.errors.none { c in it }, "$name stays out of the message")
+        }
+        // Letters of every script and ordinary spaces are fine: only the invisible ones go.
+        val plain = links(
+            SourceLinkEntry(articleSource, listOf(link.copy(label = "Müller\u00A02001 · Ζ Ш 東京 עברית"))),
+        )
+        assertTrue(plain.isValid, plain.errors.joinToString())
 
         // Warnings: several links without a label, and an entry no element of the pack names.
         val unlabelled = links(SourceLinkEntry(questionSource, listOf(SourceLink("https://www.example.org/merkblatt"), SourceLink("https://doi.org/10.1000/b", "Beispiel 2001"))))

@@ -6,7 +6,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentCounts
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
+import io.github.michaelstetefeldt.pfotenwissen.data.db.contentCounts
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -113,11 +115,12 @@ class MigrationTest {
                 assertEquals(listOf("article", "hund-leine-ar-001", "Gut erklärt."), listOf(c.getString(0), c.getString(1), c.getString(2)))
                 assertEquals(20, c.getInt(3))
             }
-            db.query("SELECT version, articleCount, exerciseCount FROM packs").use { c ->
+            db.query("SELECT version, articleCount, exerciseCount, synonymCount, sourceLinkCount FROM packs").use { c ->
                 assertTrue(c.moveToFirst())
                 assertEquals(2, c.getInt(0))
                 assertEquals(54, c.getInt(1))
-                assertEquals(0, c.getInt(2), "new column starts at 0 until the pack is updated")
+                // 0.11 stored none of these: at 0 the same version counts as incomplete, so 0.12 fetches it again.
+                assertEquals(listOf(0, 0, 0), listOf(c.getInt(2), c.getInt(3), c.getInt(4)), "new columns start at 0 until the pack is imported again")
             }
             db.query("SELECT source, sourceLinks FROM questions WHERE id = 'hund-leine-mc-001'").use { c ->
                 assertTrue(c.moveToFirst())
@@ -130,7 +133,7 @@ class MigrationTest {
 
         openWithRoom { room ->
             assertEquals(4, room.progressDao().get("hund-leine-mc-001")?.box)
-            assertEquals(0, room.contentDao().pack("hundeerziehung-grundwissen")?.exerciseCount)
+            assertEquals(ContentCounts(articles = 54), room.contentDao().pack("hundeerziehung-grundwissen")?.contentCounts)
             assertNull(room.questionDao().byIds(listOf("hund-leine-mc-001")).single().sourceLinks)
             assertTrue(room.exerciseDao().observeAllDone().first().isEmpty())
             assertEquals(1, room.commentDao().observeAll().first().size)
@@ -157,9 +160,9 @@ class MigrationTest {
                 assertTrue(c.moveToFirst(), "progress row is still there")
                 assertEquals(3, c.getInt(0))
             }
-            db.query("SELECT questionCount, articleCount, exerciseCount FROM packs").use { c ->
+            db.query("SELECT questionCount, articleCount, exerciseCount, synonymCount, sourceLinkCount FROM packs").use { c ->
                 assertTrue(c.moveToFirst())
-                assertEquals(listOf(241, 0, 0), listOf(c.getInt(0), c.getInt(1), c.getInt(2)))
+                assertEquals(listOf(241, 0, 0, 0, 0), listOf(c.getInt(0), c.getInt(1), c.getInt(2), c.getInt(3), c.getInt(4)))
             }
             db.query("SELECT COUNT(*) FROM game_results").use { c -> c.moveToFirst(); assertEquals(1, c.getInt(0)) }
             db.assertEmpty("comments", "article_reads", "exercises", "exercise_steps_done", "synonym_groups")
