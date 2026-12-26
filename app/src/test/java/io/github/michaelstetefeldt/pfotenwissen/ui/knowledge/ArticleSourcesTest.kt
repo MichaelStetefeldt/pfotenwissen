@@ -43,6 +43,10 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.Article
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
 import io.github.michaelstetefeldt.pfotenwissen.ui.LocalAppContainer
 import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackPrompt
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.SourceList
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.plainLabel
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.shownLinks
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.worksOf
 import io.github.michaelstetefeldt.pfotenwissen.ui.quiz.Answered
 import io.github.michaelstetefeldt.pfotenwissen.ui.quiz.QuizScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.quiz.QuizUiState
@@ -52,12 +56,15 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.text.Bidi
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Sources under an article and under an explanation. With "Quellen als Links" off nothing there can be tapped; on, a tap
- * opens exactly the address of that link, and only safe ones are offered. Sources and addresses are placeholders
- * (10.1000 is the example prefix of the DOI handbook); the browser is a fake.
+ * opens exactly the address of that link, and only safe ones are offered. What a link row shows and says comes from
+ * shownLinks: no label can disguise its host, and TalkBack hears the work of each link. Sources and addresses are
+ * placeholders (10.1000 is the example prefix of the DOI handbook); the browser is a fake.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = RobolectricDeviceQualifiers.Pixel7)
@@ -154,6 +161,21 @@ class ArticleSourcesTest {
         texts.forEach { compose.onNodeWithText(it).assertIsDisplayed().assert(hasNoClickAction()) }
     }
 
+    /** [text] in the order the screen shows it, left to right; java.text.Bidi follows the Unicode bidi algorithm. */
+    private fun onScreen(text: String): String {
+        val bidi = Bidi(text, Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT)
+        val levels = ByteArray(bidi.runCount) { bidi.getRunLevel(it).toByte() }
+        val runs = Array<Any>(bidi.runCount) {
+            val run = text.substring(bidi.getRunStart(it), bidi.getRunLimit(it))
+            if (levels[it] % 2 == 1) run.reversed() else run
+        }
+        Bidi.reorderVisually(levels, 0, runs, 0, runs.size)
+        return runs.joinToString("").filterNot { it.category == CharCategory.FORMAT }
+    }
+
+    /** A link row with a label: the label in its own bidi isolate, then the host. */
+    private fun labeled(label: String, host: String) = "\u2068$label\u2069 · $host"
+
     @Test
     fun articleOffTheSourcesArePlainText() {
         showArticle(sourceLinks = false)
@@ -167,9 +189,9 @@ class ArticleSourcesTest {
 
         tap("doi.org")
         assertEquals(listOf(URL_ONE), opened)
-        tap("Probe 2021 · www.example.org")
+        tap(labeled("Probe 2021", "www.example.org"))
         assertEquals(listOf(URL_ONE, URL_TWO_B), opened)
-        tap("Beispiel & Probe 2019 · doi.org")
+        tap(labeled("Beispiel & Probe 2019", "doi.org"))
         assertEquals(listOf(URL_ONE, URL_TWO_B, URL_TWO_A), opened)
 
         // A source without links, and one with only unsafe ones, stay plain text.
@@ -184,8 +206,8 @@ class ArticleSourcesTest {
         val button = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
         compose.onNodeWithText("doi.org").assert(hasContentDescription("Muster 2020, doi.org")).assert(button).assert(opensInBrowser)
         // The label names the work already: not twice.
-        compose.onNodeWithText("Beispiel & Probe 2019 · doi.org").assert(hasContentDescription("Beispiel & Probe 2019, doi.org"))
-        compose.onNodeWithText("Probe 2021 · www.example.org").assert(hasContentDescription("Probe 2021, www.example.org"))
+        compose.onNodeWithText(labeled("Beispiel & Probe 2019", "doi.org")).assert(hasContentDescription("Beispiel & Probe 2019, doi.org"))
+        compose.onNodeWithText(labeled("Probe 2021", "www.example.org")).assert(hasContentDescription("Probe 2021, www.example.org"))
     }
 
     @Test
@@ -232,6 +254,94 @@ class ArticleSourcesTest {
         }
         compose.onNodeWithText("Quelle: $ONE").performScrollTo()
         compose.onAllNodes(opensInBrowser).assertCountEquals(0)
+    }
+
+    /** A pack from elsewhere hides U+202E in a label: on screen the host after it would read "www.example.org". */
+    @Test
+    fun aLabelCannotTurnTheHostAround() {
+        val source = "Ziv (2017): Ein Beispieltitel – Beispieljournal"
+        show { SourceList(listOf(source), mapOf(source to listOf(SourceLink("https://gro.elpmaxe.www/a", "Ziv 2017 \u202E"))), enabled = true) }
+        compose.onNodeWithText(labeled("Ziv 2017", "gro.elpmaxe.www")).assertIsDisplayed().assert(hasContentDescription("Ziv 2017, gro.elpmaxe.www"))
+        compose.onAllNodes(hasText("\u202E", substring = true)).assertCountEquals(0)
+        compose.onNodeWithText(labeled("Ziv 2017", "gro.elpmaxe.www")).performClick()
+        assertEquals(listOf("https://gro.elpmaxe.www/a"), opened)
+    }
+
+    /** Whatever a label holds, the screen shows the real host last, as it is (java.text.Bidi as the reference). */
+    @Test
+    fun theHostStaysAsItIsAfterAnyLabel() {
+        // The reference itself: without cleaning, the override turns the host around.
+        assertEquals("Ziv 2017 www.example.org ·", onScreen("Ziv 2017 \u202E · gro.elpmaxe.www").trim())
+        // Right-to-left letters alone would put the host first and part of the label after it.
+        assertEquals("www.example.com · \u05D1 doi.org \u05D0", onScreen("\u05D0 doi.org \u05D1 · www.example.com"))
+
+        val labels = listOf(
+            "Ziv 2017 \u202E", // RIGHT-TO-LEFT OVERRIDE
+            "\u202DZiv 2017", // LEFT-TO-RIGHT OVERRIDE
+            "\u202BZiv\u202C 2017", // RIGHT-TO-LEFT EMBEDDING, POP DIRECTIONAL FORMATTING
+            "Ziv\u2069\u202E 2017", // an early POP DIRECTIONAL ISOLATE, then an override
+            "\u2067Ziv 2017", // RIGHT-TO-LEFT ISOLATE, never closed
+            "\u05D0 doi.org \u05D1", // Hebrew around a host-like text
+            "\u0627\u0644\u0645\u0631\u062C\u0639 \u0661\u0662", // Arabic with Arabic-Indic digits
+            "\uD83A\uDD00 2017", // Adlam, right to left beyond the BMP
+            "Ziv\u2029 2017\n", // paragraph and line breaks
+            "Ziv\u200F\u061C 2017", // RIGHT-TO-LEFT MARK, ARABIC LETTER MARK
+        )
+        val hosts = listOf("gro.elpmaxe.www", "1.example.org", "10.0.0.1")
+        for (label in labels) for (host in hosts) {
+            val shown = shownLinks("Ziv (2017): Titel", listOf(SourceLink("https://$host/a", label))).single()
+            assertTrue(onScreen(shown.text).endsWith(" · $host"), "label ${label.map { "%04X".format(it.code) }}, host $host: ${onScreen(shown.text)}")
+            assertTrue(shown.description.endsWith(", $host"), shown.description)
+        }
+        assertEquals("Ziv 2017", plainLabel(" Ziv\u2029 \u202E2017\n"))
+        assertEquals("", plainLabel("\u202E\u2066 \u200B"))
+    }
+
+    /** Who and when, for TalkBack: every branch of shownLinks and worksOf. */
+    @Test
+    fun eachLinkIsAnnouncedWithItsWork() {
+        fun said(source: String, vararg links: SourceLink) = shownLinks(source, links.toList()).map { it.text to it.description }
+
+        // Works by author and year, at the start or after "; ". A semicolon in a title starts no work.
+        assertEquals(listOf("Ziv 2017"), worksOf("Ziv (2017): The effects of using aversive training methods in dogs – J. Vet. Behav."))
+        assertEquals(listOf("TVT 2026", "Wells 2001a"), worksOf("TVT (2026): Merkblatt Nr. 1; Wells (2001a): Dogs; cats and more"))
+        assertEquals(listOf("Chiandetti et al. 2016"), worksOf("Chiandetti et al. (2016): Can clicker training (2015) help? – AABS"))
+        assertEquals(emptyList(), worksOf("Tierärztliche Vereinigung für Tierschutz: Merkblatt Nr. 1"))
+
+        val two = "TVT (2026): Merkblatt zum Hund; Wells (2001): Dogs and their owners"
+        val tvt = "https://www.tierschutz-tvt.de/merkblatt"
+        val doi = "https://doi.org/10.1000/beispiel-1"
+        // Labels name their works, whatever the order of the links.
+        assertEquals(
+            listOf(labeled("Wells 2001", "doi.org") to "Wells 2001, doi.org", labeled("TVT 2026", "www.tierschutz-tvt.de") to "TVT 2026, www.tierschutz-tvt.de"),
+            said(two, SourceLink(doi, "Wells 2001"), SourceLink(tvt, "TVT 2026")),
+        )
+        // Without labels, the links go by the order of the works.
+        assertEquals(listOf("www.tierschutz-tvt.de" to "TVT 2026, www.tierschutz-tvt.de", "doi.org" to "Wells 2001, doi.org"), said(two, SourceLink(tvt), SourceLink(doi)))
+        // One link for two works, without a label: both.
+        assertEquals(listOf("doi.org" to "TVT 2026 und Wells 2001, doi.org"), said(two, SourceLink(doi)))
+        // No author and year: the text up to the colon.
+        assertEquals(
+            listOf("www.tierschutz-tvt.de" to "Tierärztliche Vereinigung für Tierschutz, www.tierschutz-tvt.de"),
+            said("Tierärztliche Vereinigung für Tierschutz: Merkblatt Nr. 1", SourceLink(tvt)),
+        )
+        // No author and year, with a label: the label.
+        assertEquals(listOf(labeled("TVT", "www.tierschutz-tvt.de") to "TVT, www.tierschutz-tvt.de"), said("Tierärztliche Vereinigung für Tierschutz: Merkblatt", SourceLink(tvt, "TVT")))
+
+        val one = "Ziv (2017): The effects of using aversive training methods in dogs – J. Vet. Behav."
+        // One work: each link is about it, a label that names something else comes after it.
+        assertEquals(
+            listOf("doi.org" to "Ziv 2017, doi.org", labeled("Volltext", "www.example.org") to "Ziv 2017, Volltext, www.example.org"),
+            said(one, SourceLink(doi), SourceLink("https://www.example.org/ziv.pdf", "Volltext")),
+        )
+        // The same work in another spelling is not said twice.
+        assertEquals(listOf(labeled("Ziv (2017)", "doi.org") to "Ziv (2017), doi.org"), said(one, SourceLink(doi, " Ziv (2017) ")))
+        // A label that is just the host shows nothing new.
+        assertEquals(listOf("doi.org" to "Ziv 2017, doi.org"), said(one, SourceLink(doi, "DOI.org")))
+        // Unsafe links are left out, the others keep their place among the works.
+        assertEquals(listOf("doi.org" to "Wells 2001, doi.org"), said(two, SourceLink("http://www.tierschutz-tvt.de/merkblatt"), SourceLink(doi)))
+        assertEquals(emptyList(), shownLinks(one, null))
+        assertEquals(emptyList(), shownLinks(one, emptyList()))
     }
 
     /** The route reads the setting, also when it changes while the article is open. */

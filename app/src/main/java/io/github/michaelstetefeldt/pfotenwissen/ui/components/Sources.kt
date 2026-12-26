@@ -83,30 +83,60 @@ internal class ShownLink(val url: String, val text: String, val description: Str
 
 /**
  * The links of [source] that may be opened ([linkHost] refuses all others), each with its host on screen and, if it
- * has one, its label first ("Wells 2001 · doi.org"). A label alone could pass any host off as another one.
+ * has one, its label first ("Wells 2001 · doi.org"). A label alone could pass any host off as another one, so it must
+ * not change how the host looks either: it is cleaned ([plainLabel]) and set apart as a bidi isolate, whatever its
+ * writing direction. The host then always stands last and as it is.
  *
- * TalkBack hears which work a link belongs to, then the label and the host: "Ziv 2017, doi.org", and from the click
- * label "im Browser öffnen". Several "doi.org" in a row would say nothing on their own.
+ * TalkBack hears which work a link belongs to, then the host: "Ziv 2017, doi.org", and from the click label "im Browser
+ * öffnen". Several "doi.org" in a row would say nothing on their own. A label names the work of its link ("Wells
+ * 2001"), so only links without one go by their position among the works of the text. If the text names a single work,
+ * every link belongs to it, and a label that says something else ("Volltext") comes after it.
  */
 internal fun shownLinks(source: String, links: List<SourceLink>?): List<ShownLink> {
     if (links.isNullOrEmpty()) return emptyList()
     val works = worksOf(source)
     return links.mapIndexedNotNull { i, link ->
         val host = linkHost(link.url) ?: return@mapIndexedNotNull null
-        val label = link.label.trim()
+        val label = plainLabel(link.label).takeUnless { it.equals(host, ignoreCase = true) }.orEmpty()
         val work = when {
-            works.size == links.size -> works[i]
-            label.isNotEmpty() -> null // names the work itself
-            works.isNotEmpty() -> works.joinToString(" und ")
-            else -> source.substringBefore(": ").trim()
+            label.isEmpty() && works.size == links.size -> works[i]
+            label.isEmpty() && works.isNotEmpty() -> works.joinToString(" und ")
+            label.isEmpty() -> source.substringBefore(": ").trim()
+            works.size == 1 && !sameWork(works.single(), label) -> "${works.single()}, $label"
+            else -> label
         }
-        val text = if (label.isEmpty() || label.equals(host, ignoreCase = true)) host else "$label · $host"
-        val description = listOfNotNull(work, label.takeIf { it.isNotEmpty() && !it.equals(work, ignoreCase = true) }, host)
-            .distinct()
-            .joinToString(", ")
-        ShownLink(link.url, text, description)
+        val text = if (label.isEmpty()) host else "$ISOLATE_START$label$ISOLATE_END · $host"
+        ShownLink(link.url, text, listOf(work, host).filter { it.isNotEmpty() }.distinct().joinToString(", "))
     }
 }
+
+/**
+ * [label] as it may stand before a host: on one line and without control and format characters. Packs can come from
+ * foreign sources: a bidi override (U+202E) in a label would turn the host after it around on screen, and
+ * "gro.elpmaxe.www" would show as "www.example.org". `isSafeHttpsLink` keeps these characters out of the address.
+ */
+internal fun plainLabel(label: String): String = buildString {
+    label.codePoints().forEach { c ->
+        val type = Character.getType(c)
+        when {
+            Character.isWhitespace(c) || Character.isSpaceChar(c) -> if (isNotEmpty() && last() != ' ') append(' ')
+            type == Character.CONTROL.toInt() || type == Character.FORMAT.toInt() -> Unit
+            else -> appendCodePoint(c)
+        }
+    }
+}.trimEnd()
+
+/** True if [label] names [work] in another spelling ("Ziv (2017)" for "Ziv 2017"): the same letters and digits. */
+private fun sameWork(work: String, label: String): Boolean = workKey(work) == workKey(label)
+
+private fun workKey(text: String) = text.filter { it.isLetterOrDigit() }.lowercase()
+
+/*
+ * A label stands in its own bidi isolate: right-to-left letters in it cannot move the host or the separator. A cleaned
+ * label (plainLabel) cannot end the isolate early: it has no U+2069 of its own and no line or paragraph break.
+ */
+private const val ISOLATE_START = '\u2068' // FIRST STRONG ISOLATE
+private const val ISOLATE_END = '\u2069' // POP DIRECTIONAL ISOLATE
 
 /** Who and when for each work [source] names: "Ziv (2017): …; Wells (2001): …" gives "Ziv 2017" and "Wells 2001". */
 internal fun worksOf(source: String): List<String> =
