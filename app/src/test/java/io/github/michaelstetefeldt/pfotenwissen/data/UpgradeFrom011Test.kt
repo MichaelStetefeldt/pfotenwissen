@@ -280,9 +280,12 @@ class UpgradeFrom011Test {
         app.autoCheckIfDue()
         val done = assertIs<UpdateState.Done>(app.updateState.value)
         assertEquals(mapOf(grundwissen to PackStatus.UPDATE_AVAILABLE, mythen to PackStatus.UPDATE_AVAILABLE), app.statuses(), "the daily check")
-        assertTrue(done.offers.all { it.installedVersion == it.entry.version }, done.offers.toString())
+        assertTrue(done.offers.all { it.installedVersion == it.entry.version && it.completesInstalled }, done.offers.toString())
         assertEquals(
-            listOf(ContentNews(grundwissen, 4, "Hundeerziehung – Grundwissen", isUpdate = true), ContentNews(mythen, 3, "Mythen & Faktencheck", isUpdate = true)),
+            listOf(
+                ContentNews(grundwissen, 4, "Hundeerziehung – Grundwissen", isUpdate = true, completesInstalled = true),
+                ContentNews(mythen, 3, "Mythen & Faktencheck", isUpdate = true, completesInstalled = true),
+            ),
             app.news.first(),
             "the start page announces both",
         )
@@ -309,6 +312,41 @@ class UpgradeFrom011Test {
         assertTrue(again.actionable.isEmpty(), again.offers.toString())
         assertEquals(setOf("s1"), exercises.observeDoneSteps(exerciseId).first())
         assertEquals(before, userData(), "progress, read articles and comments are the same")
+    }
+
+    /**
+     * "Ausblenden" in 0.11 hid Mythen v3 on the start page (removing it there stores the same), and the user loaded it
+     * from the library all the same, without what 0.11 leaves out. 0.12 still announces the completion: that was never
+     * shown. Hiding the completion hides only that; the next version is announced again.
+     */
+    @Test
+    fun aVersionHiddenBefore012DoesNotHideWhatThatAppLeftOut() = runTest {
+        as011Left(mythenPack = mythenV3().asStoredBefore012())
+        SettingsRepository(context).update { it.withDismissedContent(mapOf(mythen to 3)) }
+        publish(grundwissenV3(), mythenV3())
+
+        val app = app012()
+        app.ensureReady()
+        app.checkForUpdates()
+        assertEquals(mapOf(grundwissen to PackStatus.INSTALLED, mythen to PackStatus.UPDATE_AVAILABLE), app.statuses())
+        val news = app.news.first()
+        assertEquals(listOf(ContentNews(mythen, 3, "Mythen & Faktencheck", isUpdate = true, completesInstalled = true)), news)
+
+        // "Ausblenden" for the completion: gone from the start page, also after a restart; the library still has it.
+        app.dismissNews(news)
+        assertTrue(app.news.first().isEmpty())
+        val restarted = app012()
+        restarted.checkForUpdates()
+        assertTrue(restarted.news.first().isEmpty())
+        assertEquals(PackStatus.UPDATE_AVAILABLE, restarted.statuses().getValue(mythen))
+
+        // A later version is a regular update, announced as usual - and loaded, nothing is announced any more.
+        publish(grundwissenV3(), mythenV3().copy(version = 4))
+        val v4 = restarted.checkForUpdates().offers.single { it.entry.id == mythen }
+        assertEquals(listOf(ContentNews(mythen, 4, "Mythen & Faktencheck", isUpdate = true)), restarted.news.first())
+        assertTrue(restarted.install(v4).isSuccess)
+        assertEquals(4 to mythenV3().contentCounts, db.contentDao().pack(mythen)?.let { it.version to it.contentCounts })
+        assertTrue(restarted.news.first().isEmpty())
     }
 
     /**

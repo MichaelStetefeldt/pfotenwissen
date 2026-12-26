@@ -250,6 +250,11 @@ class ContentTest {
         val index = ContentIndex(packs = listOf(entry, entry.copy(id = "q", file = "packs/q.json")))
         val offers = UpdatePlanner.plan("https://example.org/index.json", index, mapOf("p" to 3, "q" to 3), installedCounts = mapOf("p" to ContentCounts(articles = 80)))
         assertEquals(listOf(PackStatus.UPDATE_AVAILABLE, PackStatus.INSTALLED), offers.map { it.status })
+        // Only the update to the installed version itself completes it; a higher version or a new pack does not.
+        assertEquals(listOf(true, false), offers.map { it.completesInstalled })
+        val others = UpdatePlanner.plan("https://example.org/index.json", index, mapOf("p" to 2), installedCounts = mapOf("p" to ContentCounts(articles = 80)))
+        assertEquals(listOf(PackStatus.UPDATE_AVAILABLE, PackStatus.NEW), others.map { it.status })
+        assertEquals(listOf(false, false), others.map { it.completesInstalled })
 
         val pack = withNewContent(synonyms = listOf(SynonymGroup(listOf("Rute", "Schwanz"))))
         assertEquals(ContentCounts(articles = 1, exercises = 1, synonyms = 1, sourceLinks = 0), pack.contentCounts)

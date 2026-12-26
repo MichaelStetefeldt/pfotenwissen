@@ -10,7 +10,13 @@ data class PackOffer(
     val packUrl: String,
     val status: PackStatus,
     val installedVersion: Int?,
-)
+) {
+    /**
+     * An update to the version that is installed already: it brings what an older app left out of that copy (see
+     * [UpdatePlanner.statusFor]). There is no step from one version to another to show.
+     */
+    val completesInstalled: Boolean get() = status == PackStatus.UPDATE_AVAILABLE && installedVersion == entry.version
+}
 
 /**
  * The optional content of a pack, counted as the lengths of its lists: in the index entry ([IndexEntry.contentCounts])

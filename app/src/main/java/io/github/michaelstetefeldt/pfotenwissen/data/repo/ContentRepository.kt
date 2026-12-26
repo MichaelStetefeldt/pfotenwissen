@@ -47,8 +47,11 @@ sealed interface UpdateState {
     }
 }
 
-/** A pack the start page points to: new in a source, or an update of an installed one. */
-data class ContentNews(val packId: String, val version: Int, val title: String, val isUpdate: Boolean)
+/**
+ * A pack the start page points to: new in a source, or an update of an installed one. [completesInstalled]: the update
+ * is the installed version again, with what an older app left out of it (see [PackOffer.completesInstalled]).
+ */
+data class ContentNews(val packId: String, val version: Int, val title: String, val isUpdate: Boolean, val completesInstalled: Boolean = false)
 
 /**
  * Everything about content: bundled packs, online sources, downloads, file imports.
@@ -82,15 +85,25 @@ class ContentRepository(
      */
     val news: Flow<List<ContentNews>> = combine(updateState, settings.settings.map { it.dismissedContent }.distinctUntilChanged()) { state, dismissed ->
         (state as? UpdateState.Done)?.actionable.orEmpty()
-            .filter { offer -> dismissed[offer.entry.id]?.let { offer.entry.version > it } ?: true }
-            .map { ContentNews(it.entry.id, it.entry.version, it.entry.title, isUpdate = it.status == PackStatus.UPDATE_AVAILABLE) }
+            .map { offer ->
+                val isUpdate = offer.status == PackStatus.UPDATE_AVAILABLE
+                ContentNews(offer.entry.id, offer.entry.version, offer.entry.title, isUpdate, completesInstalled = offer.completesInstalled)
+            }
+            .filter { news -> dismissed[dismissKey(news)]?.let { news.version > it } ?: true }
     }.distinctUntilChanged()
 
     /**
      * "Ausblenden": these packs are not announced again at these versions, only at a higher one. Otherwise anyone
      * who deliberately does not load a pack would be reminded of it every day.
      */
-    fun dismissNews(shown: List<ContentNews>) = settings.update { s -> s.withDismissedContent(shown.associate { it.packId to it.version }) }
+    fun dismissNews(shown: List<ContentNews>) = settings.update { s -> s.withDismissedContent(shown.associate { dismissKey(it) to it.version }) }
+
+    /**
+     * Where "Ausblenden" keeps a note: under the pack id, and for a completion under a key of its own. So a version
+     * hidden in an app before 0.12 - also by removing it there, see [uninstall] - does not hide what that app then left
+     * out of it. Pack ids never hold a "#" (`PackValidator.PACK_ID`).
+     */
+    private fun dismissKey(news: ContentNews): String = if (news.completesInstalled) news.packId + COMPLETION_KEY else news.packId
 
     fun categoriesOf(topicId: String): Flow<List<CategoryEntity>> = content.observeCategories(topicId)
 
@@ -332,6 +345,9 @@ class ContentRepository(
         const val MAX_PACK_BYTES = 10 * 1024 * 1024
         private const val DAY_MS = 24L * 60 * 60 * 1000
         private const val NEWER_INDEX = "Diese Paketliste braucht eine neuere Version der App."
+
+        /** Suffix of the [dismissKey] of a completion, e.g. "hundeerziehung-mythen#complete". */
+        private const val COMPLETION_KEY = "#complete"
 
         /** "Grundwissen (316 Fragen, 12 Übungen)": what a file import brought. */
         internal fun importedText(pack: ContentPack): String = buildString {
