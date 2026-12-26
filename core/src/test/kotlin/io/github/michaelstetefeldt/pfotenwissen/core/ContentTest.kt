@@ -270,6 +270,28 @@ class ContentTest {
         assertEquals(4, merged.single().entry.version)
     }
 
+    /**
+     * Two added sources offer the installed version of a pack imported from a file by 0.11: one with an index of before
+     * 0.12 (no counts, so it is installed), one with the counts (an update that completes the copy). The completion
+     * wins, whichever source comes first; a higher version still goes before it.
+     */
+    @Test
+    fun `merge prefers the completion of the same version, whatever the order of the sources`() {
+        val installed = mapOf("x" to 3)
+        val counts = mapOf("x" to ContentCounts())
+        fun offer(url: String, entry: IndexEntry) = UpdatePlanner.plan(url, ContentIndex(packs = listOf(entry)), installed, installedCounts = counts).single()
+        val stale = offer("https://a.example/index.json", IndexEntry("x", "t", "X", version = 3, file = "x.json"))
+        val complete = offer("https://b.example/index.json", IndexEntry("x", "t", "X", version = 3, file = "x.json", exercises = 13))
+        assertEquals(PackStatus.INSTALLED to PackStatus.UPDATE_AVAILABLE, stale.status to complete.status)
+        for (offers in listOf(listOf(stale, complete), listOf(complete, stale))) {
+            val merged = UpdatePlanner.merge(offers).single()
+            assertEquals("https://b.example/index.json", merged.sourceUrl, "order ${offers.map { it.sourceUrl }}")
+            assertTrue(merged.completesInstalled)
+        }
+        val newer = offer("https://a.example/index.json", IndexEntry("x", "t", "X", version = 4, file = "x.json"))
+        assertEquals(4, UpdatePlanner.merge(listOf(complete, newer)).single().entry.version)
+    }
+
     @Test
     fun `only https sources are accepted`() {
         assertTrue(UpdatePlanner.isValidSourceUrl("https://raw.githubusercontent.com/x/y/main/content/index.json"))
