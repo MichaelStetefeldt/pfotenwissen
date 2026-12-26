@@ -23,9 +23,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.michaelstetefeldt.pfotenwissen.ui.LocalAppContainer
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.BrowsableUriHandler
 import io.github.michaelstetefeldt.pfotenwissen.ui.navigation.AppNavigation
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.PfotenwissenTheme
 
@@ -37,8 +39,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle()
             val systemReducedMotion = remember { systemAnimationsOff() }
+            // Links from packs (and the other links of the app) open as links from content should: see BrowsableUriHandler.
+            val links = remember { BrowsableUriHandler(this@MainActivity) }
             PfotenwissenTheme(reduceMotion = settings.reduceMotion || systemReducedMotion) {
-                CompositionLocalProvider(LocalAppContainer provides container) {
+                CompositionLocalProvider(LocalAppContainer provides container, LocalUriHandler provides links) {
                     Surface(color = MaterialTheme.colorScheme.background) {
                         ReadyGate(container) { AppNavigation() }
                     }
