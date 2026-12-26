@@ -1,6 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.practice
 
 import android.content.Context
+import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -9,7 +10,9 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -29,8 +32,11 @@ import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowTextToSpeech
 import java.text.Bidi
+import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -109,6 +115,33 @@ class ForeignExercisesTest {
         assertTrue(line.top >= title.bottom && line.top < title.bottom + (title.bottom - title.top), "$title / $line")
     }
 
+    /**
+     * "Vorlesen" says it as well, right after the title, as the page shows it: the reading ends with "Grundlage: …".
+     * Robolectric's speech engine finishes every text at once.
+     */
+    @Test
+    fun readingTheExerciseAloudNamesThePackRightAfterTheTitle() {
+        ShadowTextToSpeech.addLanguageAvailability(Locale.GERMAN)
+        start()
+        show { ExerciseRoute(exerciseId = foreignId, onBack = {}, onOpenArticle = {}, onComments = {}) }
+        waitFor("Bleib aus der Hundeschule")
+        val tts = shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance())
+        compose.runOnUiThread { tts.onInitListener.onInit(TextToSpeech.SUCCESS) }
+
+        compose.onNodeWithContentDescription("Vorlesen").performClick()
+        assertEquals(
+            listOf(
+                "Bleib aus der Hundeschule",
+                "Aus dem Paket „Eigene Übungen“, nicht von Pfotenwissen.",
+                "Ziel: Dein Hund bleibt liegen, bis du zurück bist.",
+                "Schritt 1: Kurz",
+                "Geh einen Schritt weg und gleich zurück.",
+                "Grundlage: mehrere kontrollierte Studien",
+            ),
+            tts.spokenTextList,
+        )
+    }
+
     @Test
     fun anOwnExerciseHasNoSuchLine() {
         start()
@@ -123,6 +156,11 @@ class ForeignExercisesTest {
         assertEquals("Aus dem Paket „\u2068Eigene Übungen\u2069“, nicht von Pfotenwissen", note)
         // Overrides, an early end of the isolate, line breaks and invisible characters go.
         assertEquals(foreignPackNote("Pfotenwissen Grundwissen"), foreignPackNote("Pfoten\u200Bwissen\u2069\u202E Grund\u00ADwissen\n"))
+        // Read aloud, the line is the same, without the isolates.
+        assertEquals(
+            "Aus dem Paket „Pfotenwissen Grundwissen“, nicht von Pfotenwissen.",
+            foreignPackSpoken("Pfoten\u200Bwissen\u2069\u202E Grund\u00ADwissen\n"),
+        )
         val tail = ", nicht von Pfotenwissen"
         for (title in listOf("Ziv\u202E", "\u2067Hundeschule", "\u05D0\u05D1 Schule \u05D2", "\u0627\u0644\u0645\u0631\u062C\u0639", "X\u2069\u202EY")) {
             val shown = foreignPackNote(title)

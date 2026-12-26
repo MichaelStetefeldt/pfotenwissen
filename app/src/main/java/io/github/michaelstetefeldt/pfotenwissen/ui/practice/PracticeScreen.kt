@@ -129,17 +129,23 @@ internal const val PRACTICE_INTRO = "Übungspläne zum Mitmachen, Schritt für S
  * the pack calls itself. The title is the pack's: without control and format characters, and set apart as a bidi run
  * of its own (U+2068 … U+2069), nothing in it can turn the rest of the line around.
  */
-internal fun foreignPackNote(packTitle: String): String {
-    val title = buildString {
-        packTitle.codePoints().forEach { c ->
-            when (Character.getType(c).toByte()) {
-                Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE -> Unit
-                else -> appendCodePoint(c)
-            }
+internal fun foreignPackNote(packTitle: String): String = "Aus dem Paket „\u2068${plainPackTitle(packTitle)}\u2069“, nicht von Pfotenwissen"
+
+/**
+ * The same line read aloud (see [wholeExerciseParts]), as a sentence of its own: the isolates around the title are for
+ * the screen only.
+ */
+internal fun foreignPackSpoken(packTitle: String): String = "Aus dem Paket „${plainPackTitle(packTitle)}“, nicht von Pfotenwissen."
+
+/** [packTitle] without control and format characters, line and paragraph separators and lone surrogates. */
+private fun plainPackTitle(packTitle: String): String = buildString {
+    packTitle.codePoints().forEach { c ->
+        when (Character.getType(c).toByte()) {
+            Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE -> Unit
+            else -> appendCodePoint(c)
         }
-    }.trim()
-    return "Aus dem Paket „\u2068$title\u2069“, nicht von Pfotenwissen"
-}
+    }
+}.trim()
 
 @Composable
 private fun ExerciseCard(exercise: ExerciseListItem, onClick: () -> Unit) {

@@ -149,7 +149,7 @@ fun ExerciseRoute(exerciseId: String, onBack: () -> Unit, onOpenArticle: (articl
             state.exercise?.let { exercise ->
                 reader.speak(
                     when (what) {
-                        ReadAloud.Whole -> ExerciseSpeech.partsFor(exercise)
+                        ReadAloud.Whole -> wholeExerciseParts(exercise)
                         is ReadAloud.Step -> ExerciseSpeech.partsForStep(exercise, what.id)
                     },
                 )
@@ -167,6 +167,18 @@ fun ExerciseRoute(exerciseId: String, onBack: () -> Unit, onOpenArticle: (articl
         onOpenSpeechSettings = { openSpeechSettings(context) },
         sourceLinks = sourceLinksEnabled(),
     )
+}
+
+/**
+ * What the button in the top bar reads: the whole exercise ([ExerciseSpeech.partsFor]) and, as the page shows it right
+ * under the title, the pack of an exercise that is not Pfotenwissen's own. The reading says "Grundlage: …" as well; it
+ * must not leave out whose plan it is.
+ */
+internal fun wholeExerciseParts(exercise: Exercise): List<String> {
+    val parts = ExerciseSpeech.partsFor(exercise)
+    val pack = exercise.foreignPack ?: return parts
+    // partsFor starts with the title.
+    return parts.take(1) + foreignPackSpoken(pack) + parts.drop(1)
 }
 
 /** The window's screen stays on while this is in the composition. */
