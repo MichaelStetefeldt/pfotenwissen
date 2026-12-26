@@ -280,7 +280,7 @@ fun CommentsScreen(
                     EmptyState(
                         emoji = "✍️",
                         title = "Noch keine Kommentare",
-                        text = "Unter jeder Erklärung und am Ende jedes Artikels kannst du einen Kommentar oder eine andere Meinung festhalten.",
+                        text = "Unter jeder Erklärung, am Ende jedes Artikels und jeder Übung kannst du einen Kommentar oder eine andere Meinung festhalten.",
                     )
                 }
             }
@@ -377,8 +377,8 @@ private fun SendCard(
 private fun sendHint(profile: FeedbackProfile): String = buildString {
     append(
         "Ein GitHub-Issue ist öffentlich und erscheint unter deinem GitHub-Konto. „Teilen“ schickt den Text über eine " +
-            "App deiner Wahl, zum Beispiel per E-Mail an eine Adresse, die du selbst eingibst. Mitgeschickt werden die Frage oder der " +
-            "Artikeltitel, gegebenenfalls die gewählte Antwort sowie die Version der App und der betroffenen Pakete.",
+            "App deiner Wahl, zum Beispiel per E-Mail an eine Adresse, die du selbst eingibst. Mitgeschickt werden die Frage, der " +
+            "Artikel- oder Übungstitel, gegebenenfalls die gewählte Antwort sowie die Version der App und der betroffenen Pakete.",
     )
     val name = profile.name.isNotBlank()
     val level = profile.level != FeedbackLevel.NONE
