@@ -114,7 +114,8 @@ class ArticleSearchIndex private constructor(
 
     /**
      * The articles that match [query], best first. The thesaurus comes from the packs and is only read here: should it
-     * ever break a search, the query is searched for again without it. A broken group costs its synonyms, not the search.
+     * ever break a search, the query is searched for again without it. That search loses the synonyms of every group,
+     * not only those of a broken one, but still finds what its own words find.
      */
     fun search(query: String): SearchResult = try {
         find(query)
@@ -123,7 +124,11 @@ class ArticleSearchIndex private constructor(
         withoutThesaurus.find(query)
     }
 
-    private fun find(query: String): SearchResult {
+    /**
+     * [search] without the second try: what [query] finds with the thesaurus as it is, or the error that breaks the
+     * search. For tests, as [search] would hide that error.
+     */
+    internal fun find(query: String): SearchResult {
         val distance = PrefixDistance()
         val queryTerms = SearchText.queryTerms(query)
         val joined = writtenApart(queryTerms)

@@ -12,7 +12,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** The search with a thesaurus: what a query word finds through other words, and how much that counts. */
+/**
+ * The search with a thesaurus: what a query word finds through other words, and how much that counts.
+ *
+ * Searched through [ArticleSearchIndex.find]: [ArticleSearchIndex.search] would go on without a thesaurus that breaks
+ * it, and a test that expects what the search finds without one (dead entries, words of no group) would pass all the
+ * same. That second try has its own test (ThesaurusContractTest).
+ */
 class ThesaurusSearchTest {
 
     private fun article(
@@ -33,9 +39,9 @@ class ThesaurusSearchTest {
 
     private val tail = thesaurus(listOf("Rute", "Schwanz"))
 
-    private fun ids(query: String, search: ArticleSearchIndex) = search.search(query).hits.map { it.articleId }
+    private fun ids(query: String, search: ArticleSearchIndex) = search.find(query).hits.map { it.articleId }
 
-    private fun hit(query: String, id: String, search: ArticleSearchIndex) = search.search(query).hits.single { it.articleId == id }
+    private fun hit(query: String, id: String, search: ArticleSearchIndex) = search.find(query).hits.single { it.articleId == id }
 
     private fun MatchRange.of(text: String) = text.substring(start, end)
 
@@ -75,9 +81,9 @@ class ThesaurusSearchTest {
             article("tail", "Was die Rute verrät", text = "Eine hoch getragene Rute heißt nicht immer Freude."),
             article("ears", "Ohren und Blick", text = "Angelegte Ohren zeigen oft Unsicherheit."),
         )
-        assertTrue(ArticleSearchIndex.build(articles).search("Schwanz").hits.isEmpty())
+        assertTrue(ArticleSearchIndex.build(articles).find("Schwanz").hits.isEmpty())
 
-        val result = ArticleSearchIndex.build(articles, tail).search("Schwanz")
+        val result = ArticleSearchIndex.build(articles, tail).find("Schwanz")
         assertEquals(listOf("schwanz"), result.words, "the query words stay what the query says")
         assertEquals(listOf("Rute"), result.alsoSearched)
         val hit = result.hits.single()
@@ -102,7 +108,7 @@ class ThesaurusSearchTest {
         )
         // Half the strength: in the title 0.5 × 10, the word itself in the text 2.5, the synonym there 1.25, in „Mehr Tiefe“ 1.
         assertEquals(listOf("synonym-title", "word-text", "synonym-text", "word-deeper"), ids("Schwanz", search))
-        assertEquals(listOf(1, 1, 1, 1), search.search("Schwanz").hits.map { it.matchedWords }, "one query word, wherever it was found")
+        assertEquals(listOf(1, 1, 1, 1), search.find("Schwanz").hits.map { it.matchedWords }, "one query word, wherever it was found")
     }
 
     @Test
@@ -117,7 +123,7 @@ class ThesaurusSearchTest {
         val search = ArticleSearchIndex.build(articles, tail)
         assertEquals(listOf("tail"), ids("Schwanz", search))
 
-        val both = search.search("Rute Schwanz")
+        val both = search.find("Rute Schwanz")
         assertEquals(listOf("rute", "schwanz"), both.words)
         assertEquals(1, both.hits.single().matchedWords, "the synonym of another query word is not searched for twice")
         assertEquals(emptyList(), both.alsoSearched, "„Rute“ is a query word")
@@ -127,7 +133,7 @@ class ThesaurusSearchTest {
             thesaurus(listOf("Rute", "Schwanz", "Wedeln")),
         )
         assertEquals(1, hit("Schwanz Rute", "wag", three).matchedWords)
-        assertEquals(listOf("Wedeln"), three.search("Schwanz Rute").alsoSearched)
+        assertEquals(listOf("Wedeln"), three.find("Schwanz Rute").alsoSearched)
     }
 
     @Test
@@ -149,7 +155,7 @@ class ThesaurusSearchTest {
         )
         for (thesaurus in listOf(dead, tail)) {
             val search = ArticleSearchIndex.build(library, thesaurus)
-            for (query in queries) assertEquals(plain.search(query), search.search(query), query)
+            for (query in queries) assertEquals(plain.find(query), search.find(query), query)
         }
     }
 
@@ -159,12 +165,12 @@ class ThesaurusSearchTest {
             listOf(article("tail", "Die Rute", text = "Wedeln heißt nicht immer Freude."), article("ears", "Ohren")),
             thesaurus(listOf("Schwanz", "Rute"), listOf("schwanz", "RUTE", "Wedeln"), listOf("Schwanz", "Okapi")),
         )
-        assertEquals(listOf("Rute", "Wedeln"), search.search("Schwanz").alsoSearched, "not „Okapi“, which finds nothing")
-        assertEquals(listOf("Wedeln"), search.search("Rute").alsoSearched)
-        assertEquals(listOf("Rute", "Wedeln"), search.search("Schwanz Schwänze Ohren").alsoSearched)
-        assertEquals(emptyList(), search.search("Ohren").alsoSearched)
-        assertEquals(emptyList(), search.search("").alsoSearched)
-        assertEquals(emptyList(), ArticleSearchIndex.build(library).search("Leine ziehen").alsoSearched)
+        assertEquals(listOf("Rute", "Wedeln"), search.find("Schwanz").alsoSearched, "not „Okapi“, which finds nothing")
+        assertEquals(listOf("Wedeln"), search.find("Rute").alsoSearched)
+        assertEquals(listOf("Rute", "Wedeln"), search.find("Schwanz Schwänze Ohren").alsoSearched)
+        assertEquals(emptyList(), search.find("Ohren").alsoSearched)
+        assertEquals(emptyList(), search.find("").alsoSearched)
+        assertEquals(emptyList(), ArticleSearchIndex.build(library).find("Leine ziehen").alsoSearched)
     }
 
     @Test
@@ -182,13 +188,13 @@ class ThesaurusSearchTest {
         )
         // Not for a query word, not for a two-word term, and "Kaninchen" is no known part of "Kaninchenjagd" either.
         for (query in listOf("Kaninchen", "Rute", "Kaninchen Rute", "Meister Lampe", "Kaninchenjagd")) {
-            assertEquals(plain.search(query), search.search(query), query)
+            assertEquals(plain.find(query), search.find(query), query)
         }
-        assertTrue(search.search("Kaninchen").hits.isEmpty(), "no „hase“ in bold inside „Lernphase“")
-        assertEquals(emptyList(), search.search("Rute").alsoSearched, "„Tisch“ adds nothing to „Rute“")
+        assertTrue(search.find("Kaninchen").hits.isEmpty(), "no „hase“ in bold inside „Lernphase“")
+        assertEquals(emptyList(), search.find("Rute").alsoSearched, "„Tisch“ adds nothing to „Rute“")
         // The other way round the group works: "Rute" is a word of the articles.
         assertEquals(listOf("tail"), ids("Tisch", search))
-        assertEquals(listOf("Rute"), search.search("Tisch").alsoSearched)
+        assertEquals(listOf("Rute"), search.find("Tisch").alsoSearched)
         // What the check of the packs relies on (ThesaurusFilesTest).
         assertFalse(plain.finds("Hase"))
         assertFalse(plain.finds("Tisch"))
@@ -217,11 +223,11 @@ class ThesaurusSearchTest {
         val plain = ArticleSearchIndex.build(library)
         val foreign = ArticleSearchIndex.build(library, thesaurus(listOf("Leine", "Hund")))
         for (query in listOf("Leine ziehen", "Leine", "Mein Hund zieht an der Leine, was kann ich tun?", "Schleppleine Rückruf")) {
-            val before = plain.search(query).hits.take(3)
-            val after = foreign.search(query).hits.take(3)
+            val before = plain.find(query).hits.take(3)
+            val after = foreign.find(query).hits.take(3)
             assertEquals(before.map { it.articleId }, after.map { it.articleId }, query)
             assertEquals(before.map { it.matchedWords }, after.map { it.matchedWords }, query)
-            assertEquals(emptyList(), foreign.search(query).alsoSearched, query)
+            assertEquals(emptyList(), foreign.find(query).alsoSearched, query)
         }
     }
 
@@ -242,7 +248,7 @@ class ThesaurusSearchTest {
         assertEquals("both", ids("Leine ziehen", search).first())
         assertEquals(2, hit("Leine ziehen", "both", search).matchedWords)
         assertEquals(1, hit("Leine ziehen", "rope", search).matchedWords, "the synonym counts where it is found")
-        assertEquals(listOf("Strick"), search.search("Leine ziehen").alsoSearched)
+        assertEquals(listOf("Strick"), search.find("Leine ziehen").alsoSearched)
     }
 
     @Test
@@ -257,7 +263,7 @@ class ThesaurusSearchTest {
         // Without the thesaurus "Leine" finds the start of "Leinenführigkeit", one word of two.
         assertEquals(1, hit("zieht an der Leine", "loose", plain).matchedWords)
         for (query in listOf("zieht an der Leine", "Leine zieht er", "Er zieht immer an der Leine")) {
-            val result = search.search(query)
+            val result = search.find(query)
             assertEquals("loose", result.hits.first().articleId, query)
             assertEquals(2, result.hits.first().matchedWords, "the term stands for both words: $query")
             assertEquals(listOf("Leinenführigkeit"), result.alsoSearched, query)
@@ -265,7 +271,7 @@ class ThesaurusSearchTest {
         }
         // Another word between them: no pair, the term is no separable verb.
         assertEquals(1, hit("zieht wild an der Leine", "loose", search).matchedWords)
-        assertEquals(emptyList(), search.search("zieht wild an der Leine").alsoSearched)
+        assertEquals(emptyList(), search.find("zieht wild an der Leine").alsoSearched)
     }
 
     @Test
@@ -278,13 +284,13 @@ class ThesaurusSearchTest {
         val search = ArticleSearchIndex.build(articles, thesaurus(listOf("lässt los", "tauschen")))
         assertFalse("swap" in ids("Mein Hund lässt den Ball nicht los", ArticleSearchIndex.build(articles)))
         for (query in listOf("Mein Hund lässt den Ball nicht los", "lässt nicht los", "los lassen")) {
-            val result = search.search(query)
+            val result = search.find(query)
             assertEquals("swap", result.hits.first().articleId, query)
             assertEquals(2, result.hits.first().matchedWords, query)
             assertEquals(listOf("tauschen"), result.alsoSearched, query)
         }
         // Two words between them are too many.
-        val far = search.search("Er lässt den Ball und die Socke nicht los")
+        val far = search.find("Er lässt den Ball und die Socke nicht los")
         assertFalse("swap" in far.hits.map { it.articleId }, far.hits.toString())
         assertEquals(emptyList(), far.alsoSearched)
     }
@@ -300,13 +306,13 @@ class ThesaurusSearchTest {
         val search = ArticleSearchIndex.build(articles, thesaurus(listOf("Koprophagie", "Kot fressen"), listOf("Piloerektion", "Haare aufstellen")))
         assertEquals(2, hit("Kot fressen", "copro", search).matchedWords)
         for (query in listOf("frisst Kot", "Kot frisst er")) {
-            val result = search.search(query)
+            val result = search.find(query)
             assertEquals(listOf("copro"), result.hits.map { it.articleId }, query)
             assertEquals(2, result.hits.single().matchedWords, "the term stands for both words: $query")
             assertEquals(listOf("Koprophagie"), result.alsoSearched, query)
         }
         // A separable verb the articles know ("stellt … auf" → "aufstellen") is another form as well.
-        val hair = search.search("Mein Hund stellt die Haare auf")
+        val hair = search.find("Mein Hund stellt die Haare auf")
         assertEquals("hair", hair.hits.first().articleId, hair.hits.toString())
         assertEquals(2, hair.hits.first().matchedWords)
         assertEquals(listOf("Piloerektion"), hair.alsoSearched)
@@ -324,9 +330,16 @@ class ThesaurusSearchTest {
             thesaurus(listOf("zieht an der Leine", "Leinenführigkeit"), listOf("trödelt", "Leinenführigkeit")),
         )
         // "trödelt" took "Leinenführigkeit", so it does not count for the pair "zieht … Leine" as well.
-        val result = search.search("zieht an der Leine und trödelt")
+        val result = search.find("zieht an der Leine und trödelt")
         assertEquals(listOf("pull", "loose"), result.hits.map { it.articleId })
         assertEquals(listOf(2, 2), result.hits.map { it.matchedWords })
+        // Nor does a second pair with the same word: after "zieht … Leine", "rennt los" gets no "Leinenführigkeit".
+        val twoPairs = ArticleSearchIndex.build(
+            articles,
+            thesaurus(listOf("zieht an der Leine", "Leinenführigkeit"), listOf("rennt los", "Leinenführigkeit")),
+        )
+        assertEquals(2, hit("zieht an der Leine und rennt los", "loose", twoPairs).matchedWords, "one pair, not both")
+        assertEquals(listOf("Leinenführigkeit"), twoPairs.find("zieht an der Leine und rennt los").alsoSearched)
         // What its own words took, the pair still uses: it competes with them, so nothing counts twice.
         val swap = ArticleSearchIndex.build(
             listOf(
@@ -337,7 +350,7 @@ class ThesaurusSearchTest {
             thesaurus(listOf("loslassen", "hergeben"), listOf("lässt los", "hergeben")),
         )
         assertEquals(2, hit("lässt nicht los", "swap", swap).matchedWords, "„lässt“ took „hergeben“ through „loslässt“")
-        assertEquals(listOf("hergeben"), swap.search("lässt nicht los").alsoSearched)
+        assertEquals(listOf("hergeben"), swap.find("lässt nicht los").alsoSearched)
     }
 
     @Test
@@ -348,10 +361,10 @@ class ThesaurusSearchTest {
             article("pull", "Ziehen lohnt sich", text = "Die Leine strafft sich."),
         )
         val pairs = thesaurus(listOf("Leinen ziehen", "Leinenführigkeit"))
-        val result = ArticleSearchIndex.build(articles, pairs).search("Leinen ziehen")
+        val result = ArticleSearchIndex.build(articles, pairs).find("Leinen ziehen")
         assertEquals(listOf("leinen", "ziehen", "leinenziehen"), result.words, "written apart, as „Leinenziehen“")
         assertEquals(emptyList(), result.alsoSearched, "so the pair is not searched for")
-        assertEquals(ArticleSearchIndex.build(articles).search("Leinen ziehen"), result)
+        assertEquals(ArticleSearchIndex.build(articles).find("Leinen ziehen"), result)
     }
 
     @Test
@@ -362,11 +375,11 @@ class ThesaurusSearchTest {
             article("old", "Der alte Hund", text = "Ein alter Hund schläft mehr."),
         )
         val query = "wie viel pennt so ein Hunde Baby"
-        val plain = ArticleSearchIndex.build(articles).search(query)
+        val plain = ArticleSearchIndex.build(articles).find(query)
         assertEquals(listOf("pennt", "hunde", "baby"), plain.words)
         assertFalse("puppy" in plain.hits.map { it.articleId })
 
-        val result = ArticleSearchIndex.build(articles, thesaurus(listOf("Hundebaby", "Welpe"))).search(query)
+        val result = ArticleSearchIndex.build(articles, thesaurus(listOf("Hundebaby", "Welpe"))).find(query)
         assertEquals(listOf("pennt", "hunde", "baby", "hundebaby"), result.words)
         assertTrue("puppy" in result.hits.map { it.articleId }, result.hits.toString())
         assertEquals(2, result.hits.single { it.articleId == "puppy" }.matchedWords, "„Hundebaby“ stands for both words")
@@ -384,7 +397,7 @@ class ThesaurusSearchTest {
         assertTrue("mood" in ids("Schwanzwedeln", ArticleSearchIndex.build(articles)))
 
         val search = ArticleSearchIndex.build(articles, tail)
-        val result = search.search("Schwanzwedeln")
+        val result = search.find("Schwanzwedeln")
         assertEquals(listOf("tail"), result.hits.map { it.articleId })
         assertEquals(2, result.hits.single().matchedWords, "„Schwanz“ and „Wedeln“")
         assertEquals(listOf("Rute"), result.alsoSearched)
@@ -407,7 +420,7 @@ class ThesaurusSearchTest {
         assertEquals(setOf("poo", "food"), ids("fressen", search).toSet())
         assertEquals(listOf("fressen"), hit("frisst", "poo", search).titleMatches.map { it.of("Kotfressen") }, "the part of the compound")
         assertEquals(2, hit("frisst Kot", "poo", search).matchedWords, "„frisst“ through „fressen“, and „Kot“")
-        assertEquals(emptyList(), search.search("frisst").alsoSearched, "no word of a thesaurus")
+        assertEquals(emptyList(), search.find("frisst").alsoSearched, "no word of a thesaurus")
     }
 
     @Test
@@ -420,6 +433,7 @@ class ThesaurusSearchTest {
                 article("sample", "Kleine Studien", text = "Eine kleine Stichprobe sagt wenig über die Vorlieben vieler Hunde."),
                 article("give", "Futter anbieten", text = "Halte die Hand ruhig."),
                 article("offer", "Nähe auf Wunsch", text = "Er kommt, wenn man ihm Ruhe anbietet."),
+                article("gulp", "Schlingen", text = "Ein hastig fressender Hund schluckt viel Luft."),
             ),
         )
         // "liest" and "lies" count as "lesen" where they stand, but "lies" is no start of "ließen" (from "lassen").
@@ -427,6 +441,8 @@ class ThesaurusSearchTest {
         assertEquals(listOf("read"), ids("liest", search))
         // Nor are "misst", "sticht" and "vorlies" the start of "Misstrauen", "Stichprobe" and "Vorlieben".
         for (query in listOf("messen", "stechen", "vorlesen")) assertEquals(emptyList(), ids(query, search), query)
+        // The infinitive still starts words: "frisst" through "fressen" finds "fressender", not only "Kotfressen".
+        assertEquals(listOf("gulp"), ids("frisst", search))
         // A separable verb is no fixed form: it still finds the forms its stem starts, "biete … an" also "anbietet".
         assertEquals(listOf("give", "offer"), ids("Ich biete es an", search))
     }
@@ -441,7 +457,7 @@ class ThesaurusSearchTest {
             article("rest", "Ruhe", text = "Besuch ist da, er bleibt auf der Decke."),
         )
         val search = ArticleSearchIndex.build(articles)
-        val jump = search.search("Mein Hund springt jeden Besuch an")
+        val jump = search.find("Mein Hund springt jeden Besuch an")
         assertEquals("jump", jump.hits.first().articleId)
         assertEquals(2, jump.hits.first().matchedWords, "„anspringt“ for „springt“, and „Besuch“")
         assertEquals(listOf("Anspringen"), jump.hits.first().titleMatches.map { it.of("Anspringen abgewöhnen") })
@@ -473,7 +489,7 @@ class ThesaurusSearchTest {
             ),
             Thesaurus.of(groups),
         )
-        val result = search.search(query)
+        val result = search.find(query)
         assertEquals(words, result.words)
         assertEquals((synonyms + pairs).toSet(), result.alsoSearched.toSet())
         val hit = result.hits.single()
@@ -507,7 +523,7 @@ class ThesaurusSearchTest {
             "Schwanz", "Strick", "Böller", "zieht an der Leine", "Hunde Baby", "Leine ziehen", "Böllerangst", "Maul Korb",
             "Mein Hund hat an Silvester Angst vor dem Feuerwerk und zieht an der Leine", "Gewiter", "frisst",
         )
-        val expected = queries.map { ArticleSearchIndex.build(library, thesaurus).search(it) }
+        val expected = queries.map { ArticleSearchIndex.build(library, thesaurus).find(it) }
         repeat(5) {
             // A fresh index each round: all threads fill its store of alternatives at the same time.
             val search = ArticleSearchIndex.build(library, thesaurus)
@@ -519,7 +535,7 @@ class ThesaurusSearchTest {
                         Callable {
                             start.await()
                             List(ROUNDS) { round -> queries.indices.map { (it + t + round) % queries.size } }.flatten()
-                                .map { it to search.search(queries[it]) }
+                                .map { it to search.find(queries[it]) }
                         },
                     )
                 }

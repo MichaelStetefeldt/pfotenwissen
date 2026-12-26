@@ -9,8 +9,8 @@ import kotlin.test.assertTrue
 
 /**
  * What the data layer relies on, however the thesaurus works inside: making one never throws, whatever the packs
- * bring, without one the search stays exactly as it was, and should one ever break a search, that search goes on
- * without it.
+ * bring, nor does a search with it; without one the search stays exactly as it was, and should one ever break a search
+ * all the same, that search goes on without it.
  */
 class ThesaurusContractTest {
 
@@ -40,11 +40,14 @@ class ThesaurusContractTest {
             SynonymGroup(listOf("1", "2", "-", "–", "…")),
         )
         val many = List(5_000) { SynonymGroup(listOf("wort$it", "begriff$it")) }
+        val queries = listOf(
+            "Rute", "Schwanz", "zieht an der Leine", "", "der die das", "x".repeat(300), "wort17 begriff4999", "Schwanzwedeln",
+            "Hunde Baby", "Er lässt die Rute nicht los",
+        )
         for (groups in listOf(emptyList(), broken, many, broken + many)) {
             val index = ArticleSearchIndex.build(articles, Thesaurus.of(groups))
-            for (query in listOf("Rute", "Schwanz", "zieht an der Leine", "", "der die das", "x".repeat(300))) {
-                assertTrue(index.search(query).hits.size <= articles.size, query)
-            }
+            // Not through search(), which would go on without the thesaurus (see below) and so hide that it broke.
+            for (query in queries) assertTrue(index.find(query).hits.size <= articles.size, query)
         }
     }
 
