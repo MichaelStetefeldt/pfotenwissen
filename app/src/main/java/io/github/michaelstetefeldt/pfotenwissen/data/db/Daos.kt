@@ -335,13 +335,14 @@ interface CommentDao {
     suspend fun markUnsent(id: Long)
 
     /**
-     * Packs ("id vN") that own the given questions, articles or exercises - only those go into a hand-over. [ids] is
-     * bound only once, so a call takes as many ids as before there were exercises.
+     * Packs ("id vN") that own the given questions, articles and exercises - only those go into a hand-over. Each id is
+     * looked up among its own kind: ids are unique per kind only, so an exercise of a private pack may have the id of
+     * an official article. The lists together hold at most [MAX_SQL_ARGS] ids.
      */
     @Query(
         "SELECT DISTINCT p.id || ' v' || p.version FROM packs p WHERE p.id IN " +
-            "(SELECT o.packId FROM (SELECT id, packId FROM questions UNION ALL SELECT id, packId FROM articles " +
-            "UNION ALL SELECT id, packId FROM exercises) o WHERE o.id IN (:ids)) ORDER BY p.id",
+            "(SELECT packId FROM questions WHERE id IN (:questions) UNION ALL SELECT packId FROM articles WHERE id IN (:articles) " +
+            "UNION ALL SELECT packId FROM exercises WHERE id IN (:exercises)) ORDER BY p.id",
     )
-    suspend fun packLabelsFor(ids: List<String>): List<String>
+    suspend fun packLabelsFor(questions: List<String>, articles: List<String>, exercises: List<String>): List<String>
 }

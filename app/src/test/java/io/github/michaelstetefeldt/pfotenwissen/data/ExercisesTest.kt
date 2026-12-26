@@ -26,6 +26,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleRef
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentExport
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentRepository
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentSubject
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ExerciseListItem
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ExerciseRepository
@@ -240,6 +241,37 @@ class ExercisesTest {
         assertTrue("Übung (ue1): Übung ue1\nGut erklärt." in text, text)
         val issue = java.net.URLDecoder.decode(CommentExport.githubIssue("https://github.com/x/y", all, "0.12.0", listOf("basis v1")).url, "UTF-8")
         assertTrue("**Übung** `ue1`" in issue, issue)
+    }
+
+    /**
+     * Ids are unique per kind only: a private pack may give an exercise the id of an official article or question. A
+     * comment names the pack of what it is about, and only that one - the private pack stays private.
+     */
+    @Test
+    fun aCommentNamesThePackOfItsOwnKindOnly() = runTest {
+        import(pack(exercises = listOf(exercise("ue1"))))
+        val private = pack(id = "hundeschule-intern", exercises = listOf(exercise("basis-a1"), exercise("basis-q-0")))
+        assertTrue(PackValidator.validate(private).isValid, PackValidator.validate(private).errors.toString())
+        ContentImporter(db).import(private, PackOrigin.FILE, null, clock.now())
+
+        val comments = CommentRepository(db, clock)
+        val subjects = listOf(
+            CommentSubject(CommentTarget.ARTICLE, "basis-a1", "Artikel basis-a1"),
+            CommentSubject(CommentTarget.QUESTION, "basis-q-0", "Frage 0?"),
+            CommentSubject(CommentTarget.EXERCISE, "ue1", "Übung ue1"),
+            CommentSubject(CommentTarget.EXERCISE, "basis-a1", "Übung basis-a1"),
+            CommentSubject.App,
+        )
+        subjects.forEach { comments.add(it, "Kommentar zu ${it.context}", answerIndex = null) }
+        val all = comments.observeAll().first()
+        suspend fun labelsFor(target: CommentTarget, id: String?) = comments.packLabelsFor(all.filter { it.target == target && it.targetId == id })
+
+        assertEquals(listOf("basis v1"), labelsFor(CommentTarget.ARTICLE, "basis-a1"), "the official article")
+        assertEquals(listOf("basis v1"), labelsFor(CommentTarget.QUESTION, "basis-q-0"), "the official question")
+        assertEquals(listOf("basis v1"), labelsFor(CommentTarget.EXERCISE, "ue1"))
+        assertEquals(listOf("hundeschule-intern v1"), labelsFor(CommentTarget.EXERCISE, "basis-a1"), "the private exercise")
+        assertTrue(labelsFor(CommentTarget.APP, null).isEmpty())
+        assertEquals(listOf("basis v1", "hundeschule-intern v1"), comments.packLabelsFor(all))
     }
 
     @Test

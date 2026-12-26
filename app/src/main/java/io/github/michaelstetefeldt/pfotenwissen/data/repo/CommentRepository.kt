@@ -90,10 +90,18 @@ class CommentRepository(private val db: AppDatabase, private val clock: AppClock
 
     suspend fun markUnsent(id: Long) = withContext(Dispatchers.IO) { comments.markUnsent(id) }
 
-    /** The packs the comments are about (not every installed pack: a private one is nobody's business). */
+    /**
+     * The packs the comments are about (not every installed pack: a private one is nobody's business). By kind: a
+     * question, an article and an exercise may share an id, and only the pack of the one commented on is named.
+     */
     suspend fun packLabelsFor(selected: List<Comment>): List<String> = withContext(Dispatchers.IO) {
-        val ids = selected.mapNotNull { it.targetId }.distinct()
-        ids.chunked(MAX_SQL_ARGS / 2).flatMap { comments.packLabelsFor(it) }.distinct().sorted()
+        fun ids(target: CommentTarget) = selected.filter { it.target == target }.mapNotNull { it.targetId }.distinct()
+        val none = emptyList<String>()
+        buildList {
+            ids(CommentTarget.QUESTION).chunked(MAX_SQL_ARGS).forEach { addAll(comments.packLabelsFor(questions = it, articles = none, exercises = none)) }
+            ids(CommentTarget.ARTICLE).chunked(MAX_SQL_ARGS).forEach { addAll(comments.packLabelsFor(questions = none, articles = it, exercises = none)) }
+            ids(CommentTarget.EXERCISE).chunked(MAX_SQL_ARGS).forEach { addAll(comments.packLabelsFor(questions = none, articles = none, exercises = it)) }
+        }.distinct().sorted()
     }
 
     private fun CommentEntity.toComment() = Comment(
