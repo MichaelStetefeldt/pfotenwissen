@@ -50,7 +50,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,6 +64,8 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.comments.rememberFeedbackProm
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.EmptyState
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.SourceLine
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.sourceLinksEnabled
 import io.github.michaelstetefeldt.pfotenwissen.ui.difficultyLabel
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalFeedbackColors
 
@@ -93,6 +94,7 @@ fun QuizRoute(
         onOpenArticle = onOpenArticle,
         onComment = vm::addComment,
         feedbackPrompt = rememberFeedbackPrompt(),
+        sourceLinks = sourceLinksEnabled(),
     )
 }
 
@@ -111,6 +113,8 @@ fun QuizScreen(
     onComment: (text: String, shownAnswer: Int?) -> Unit = { _, _ -> },
     /** Before the first comment anywhere: name and experience, once (see [rememberCommentStarter]). */
     feedbackPrompt: FeedbackPrompt,
+    /** The setting "Quellen als Links": off, the source under the explanation is plain text. */
+    sourceLinks: Boolean = false,
 ) {
     Scaffold(topBar = { AppTopBar(state.title, onBack = onClose) }) { padding ->
         val modifier = Modifier.padding(padding)
@@ -130,7 +134,7 @@ fun QuizScreen(
                 },
             )
             state.finished -> RoundSummary(state, onAgain, onClose, onPlayGame, modifier)
-            question != null -> QuestionView(state, question, onSelect, onCheck, onDontKnow, onNext, onOpenArticle, onComment, feedbackPrompt, modifier)
+            question != null -> QuestionView(state, question, onSelect, onCheck, onDontKnow, onNext, onOpenArticle, onComment, feedbackPrompt, sourceLinks, modifier)
         }
     }
 }
@@ -146,6 +150,7 @@ private fun QuestionView(
     onOpenArticle: (String) -> Unit,
     onComment: (text: String, shownAnswer: Int?) -> Unit,
     feedbackPrompt: FeedbackPrompt,
+    sourceLinks: Boolean,
     modifier: Modifier,
 ) {
     val comment = rememberCommentStarter(feedbackPrompt, q.id)
@@ -257,9 +262,7 @@ private fun QuestionView(
                             q.nuance?.takeIf { it.isNotBlank() }?.let {
                                 Text("Gut zu wissen: $it", style = MaterialTheme.typography.bodyMedium)
                             }
-                            q.source?.takeIf { it.isNotBlank() }?.let {
-                                Text("Quelle: $it", style = MaterialTheme.typography.labelMedium, fontStyle = FontStyle.Italic)
-                            }
+                            q.source?.takeIf { it.isNotBlank() }?.let { SourceLine(it, q.sourceLinks, enabled = sourceLinks) }
                         }
                     }
                     if (!answered.correct) {

@@ -1,7 +1,5 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.knowledge
 
-import android.content.Intent
-import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -24,10 +22,8 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,16 +43,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.michaelstetefeldt.pfotenwissen.AppContainer
-import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
 import io.github.michaelstetefeldt.pfotenwissen.data.db.CommentTarget
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.Article
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentSubject
@@ -66,8 +59,14 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackPrompt
 import io.github.michaelstetefeldt.pfotenwissen.ui.comments.rememberCommentStarter
 import io.github.michaelstetefeldt.pfotenwissen.ui.comments.rememberFeedbackPrompt
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.Bullet
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.EmptyState
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.LoadingBox
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.ReaderUnavailableDialog
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.Section
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.SourceList
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.openSpeechSettings
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.sourceLinksEnabled
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalFeedbackColors
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalReduceMotion
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -138,17 +137,13 @@ fun ArticleRoute(articleId: String, onBack: () -> Unit, onComments: () -> Unit, 
         },
         onStopReading = reader::stop,
         onRetryReader = reader::retry,
-        onOpenSpeechSettings = {
-            // Not every device has this screen; then the general settings are the best we can do.
-            val tts = Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            runCatching { context.startActivity(tts) }
-                .recoverCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        },
+        onOpenSpeechSettings = { openSpeechSettings(context) },
         onReachedEnd = vm::markRead,
         onAddComment = vm::addComment,
         onComments = onComments,
         onBack = onBack,
         feedbackPrompt = rememberFeedbackPrompt(),
+        sourceLinks = sourceLinksEnabled(),
     )
 }
 
@@ -169,6 +164,8 @@ fun ArticleScreen(
     listState: LazyListState = rememberLazyListState(),
     onRetryReader: () -> Unit = {},
     onOpenSpeechSettings: () -> Unit = {},
+    /** The setting "Quellen als Links": off, the sources are plain text. */
+    sourceLinks: Boolean = false,
 ) {
     val comment = rememberCommentStarter(feedbackPrompt)
     var explainReader by rememberSaveable { mutableStateOf(false) }
@@ -212,22 +209,11 @@ fun ArticleScreen(
                 text = "Vielleicht wurde das Paket entfernt oder aktualisiert.",
                 modifier = Modifier.padding(padding),
             )
-            else -> ArticleContent(article, state, deeperOpen, onToggleDeeper, onReachedEnd, comment::open, onComments, listState, Modifier.padding(padding))
+            else -> ArticleContent(article, state, deeperOpen, onToggleDeeper, onReachedEnd, comment::open, onComments, listState, sourceLinks, Modifier.padding(padding))
         }
     }
     if (explainReader && readerState is ReaderState.Unavailable) {
-        AlertDialog(
-            onDismissRequest = { explainReader = false },
-            title = { Text("Vorlesen geht gerade nicht") },
-            text = { Text(readerState.message) },
-            confirmButton = {
-                TextButton(onClick = {
-                    explainReader = false
-                    onOpenSpeechSettings()
-                }) { Text("Zu den Einstellungen") }
-            },
-            dismissButton = { TextButton(onClick = { explainReader = false }) { Text("OK") } },
-        )
+        ReaderUnavailableDialog(readerState.message, onOpenSettings = onOpenSpeechSettings, onDismiss = { explainReader = false })
     }
     if (article != null) {
         comment.Dialogs {
@@ -254,6 +240,7 @@ private fun ArticleContent(
     onWrite: () -> Unit,
     onComments: () -> Unit,
     listState: LazyListState,
+    sourceLinks: Boolean,
     modifier: Modifier,
 ) {
     val feedback = LocalFeedbackColors.current
@@ -292,7 +279,7 @@ private fun ArticleContent(
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Das Wichtigste in Kürze", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-                        article.body.summary.forEach { Bullet(it, MaterialTheme.typography.bodyLarge) }
+                        article.body.summary.forEach { Bullet(it, style = MaterialTheme.typography.bodyLarge) }
                     }
                 }
             }
@@ -328,15 +315,7 @@ private fun ArticleContent(
             }
         }
         if (article.body.sources.isNotEmpty()) {
-            item(key = "sources") {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    HorizontalDivider()
-                    Text("Quellen", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
-                    article.body.sources.forEach {
-                        Text(it, style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
+            item(key = "sources") { SourceList(article.body.sources, article.body.sourceLinks, enabled = sourceLinks) }
         }
         item(key = "footer") {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -355,24 +334,6 @@ private fun ArticleContent(
                 Text("Artikel-ID: ${article.id}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-    }
-}
-
-@Composable
-private fun Section(section: ArticleSection) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(section.heading, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-        Text(section.text, style = MaterialTheme.typography.bodyLarge)
-        section.points.forEach { Bullet(it, MaterialTheme.typography.bodyLarge) }
-    }
-}
-
-@Composable
-private fun Bullet(text: String, style: androidx.compose.ui.text.TextStyle) {
-    // One TalkBack stop per point; the dot itself is decoration.
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-        Text("•", style = style, modifier = Modifier.padding(end = 8.dp).clearAndSetSemantics {})
-        Text(text, style = style, modifier = Modifier.weight(1f))
     }
 }
 

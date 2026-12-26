@@ -40,6 +40,11 @@ data class AppSettings(
     val lastAppVersionCheck: Long = 0,
     /** "Ausblenden" on the start page: pack id -> highest version announced there, not announced again. */
     val dismissedContent: Map<String, Int> = emptyMap(),
+    /**
+     * "Quellen als Links": sources under articles, questions and exercises open in the browser on a tap. Off by default:
+     * then the app never goes online for them.
+     */
+    val sourceLinks: Boolean = false,
 ) {
     fun focusFor(topicId: String?): Focus = topicId?.let { focusByTopic[it] } ?: Focus()
 
@@ -104,6 +109,8 @@ class SettingsRepository(context: Context) {
             dismissedAppVersion = prefs.getString(K_DISMISSED_VERSION, null).orEmpty(),
             lastAppVersionCheck = prefs.getLong(K_LAST_APP_CHECK, 0),
             dismissedContent = decodeVersions(prefs.getString(K_DISMISSED_CONTENT, null)),
+            // A value of another type (e.g. from a backup of another app version) would throw: then the default.
+            sourceLinks = runCatching { prefs.getBoolean(K_SOURCE_LINKS, d.sourceLinks) }.getOrDefault(d.sourceLinks),
         )
     }
 
@@ -129,6 +136,7 @@ class SettingsRepository(context: Context) {
             putString(K_DISMISSED_VERSION, s.dismissedAppVersion)
             putLong(K_LAST_APP_CHECK, s.lastAppVersionCheck)
             putString(K_DISMISSED_CONTENT, encodeVersions(s.dismissedContent))
+            putBoolean(K_SOURCE_LINKS, s.sourceLinks)
             remove(K_BUNDLED_OLD)
         }
     }
@@ -200,5 +208,6 @@ class SettingsRepository(context: Context) {
         const val K_DISMISSED_VERSION = "dismissed_app_version"
         const val K_LAST_APP_CHECK = "last_app_version_check"
         const val K_DISMISSED_CONTENT = "dismissed_content"
+        const val K_SOURCE_LINKS = "source_links"
     }
 }
