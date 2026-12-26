@@ -215,6 +215,7 @@ object SampleData {
         tags = listOf("stress", "koerpersprache"),
     )
 
+    /** With the 13 exercises of 0.12 (ten signals, three for everyday life): the library names them. */
     val pack = PackEntity(
         id = "hundeerziehung-grundwissen",
         topicId = "hundeerziehung",
@@ -226,6 +227,7 @@ object SampleData {
         installedAt = 0,
         questionCount = 240,
         gameItemCount = 280,
+        exerciseCount = 13,
     )
 
     val offer = PackOffer(
