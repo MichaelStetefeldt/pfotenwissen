@@ -49,7 +49,8 @@ object SearchText {
      * word, „woran“ would find them for „Woran merke ich …“ too, but it would put them first whatever else a question asks
      * about („Woran erkenne ich, dass mein Hund sich wohlfühlt?“). As a filler word, „Woran merke ich, dass mein Hund
      * gestresst ist?“ finds the stress article later, because „merken“ and „sehen“ do not meet its „erkennen“. Two such
-     * questions are among the measured queries of the tests, until a thesaurus brings these verbs together.
+     * questions are among the measured queries of the tests, unless the [Thesaurus] of the topic brings these verbs
+     * together.
      */
     private val FILLERS: Set<String> = words(
         """
@@ -180,11 +181,75 @@ object SearchText {
             if (k in middle || !seen.add(stems[k])) continue
             // Across a left-out middle no word follows the one before: at least one left-out word stands between them.
             val follows = last != null && candidate.index == last.index + 1 && onlySpaceOrHyphen(text, last.value.end, candidate.value.start)
-            out += QueryTerm(candidate.value.word, stems[k], follows)
+            out += QueryTerm(candidate.value.word, stems[k], follows, position = k)
             last = candidate
         }
         return out
     }
+
+    /**
+     * Separable verbs, whose particle German puts at the end of the clause: "Er springt jeden Besuch an", "Er gibt den Ball
+     * nicht her". For each particle that ends a clause, the words in front of it in the same clause, without filler words
+     * but with the verbs among them ("gibt", "macht"): one of them is perhaps the verb ("anspringt", "hergibt"), and the
+     * search keeps only what its articles know. A clause ends at a punctuation mark, before a conjunction such as "und" or
+     * "wenn" and with the query, so "an der Tür" in the middle of a sentence has no particle, and "Er springt. Der Besuch
+     * kommt an." joins nothing to "springt".
+     */
+    internal fun separableVerbs(query: String): List<SeparableVerb> {
+        val text = cutQuery(query)
+        val tokens = tokens(text)
+        val out = ArrayList<SeparableVerb>()
+        var start = 0
+        for ((i, token) in tokens.withIndex()) {
+            if (token.word in CONJUNCTIONS) {
+                start = i + 1
+                continue
+            }
+            val next = tokens.getOrNull(i + 1)
+            val broken = next != null && clauseBreak(text, token.end, next.start)
+            val endsClause = next == null || broken || next.word in CONJUNCTIONS
+            if (endsClause && token.word in PARTICLE_WORDS && i > start) {
+                val words = tokens.subList(start, i).map { it.word }
+                    .filter { it.length >= MIN_WORD && (it !in STOPWORDS || it in FUNCTION_VERBS) }.distinct()
+                if (words.isNotEmpty()) out += SeparableVerb(token.word, words)
+            }
+            if (broken) start = i + 1
+        }
+        return out
+    }
+
+    /** True if [word] (normalized) is a particle of separable verbs ("an", "los", "zurück"). */
+    internal fun isParticle(word: String): Boolean = word in PARTICLE_WORDS
+
+    /**
+     * The other forms of a strong verb whose present tense turns the e of the infinitive into i or ie: "fressen" and
+     * "frisst", "geben" and "gibt", "sehen" and "sieht". The light [stem] cannot see that they are one verb. Also with a
+     * prefix in front ("unterbricht" and "unterbrechen", "hergibt" and "hergeben"). Empty for every other word.
+     *
+     * A fixed list of verbs ([STRONG_VERBS]), not a rule for vowels: that would turn "riecht" into "recht", "liegt" into
+     * "legt" and "sitzt" into "setzt". Works on normalized words; each form returned has a stem of its own, none the stem of
+     * [word].
+     */
+    internal fun wordForms(word: String): List<String> {
+        VERB_BY_STEM[stem(word)]?.let { return otherForms(STRONG_VERBS[it], "", word) }
+        for (prefix in PREFIXES) {
+            if (word.length - prefix.length < MIN_FORM || !word.startsWith(prefix)) continue
+            val verb = VERB_BY_STEM[stem(word.substring(prefix.length))] ?: continue
+            if (verb in NO_PREFIX) continue
+            return otherForms(STRONG_VERBS[verb], prefix, word)
+        }
+        return emptyList()
+    }
+
+    private fun otherForms(forms: List<String>, prefix: String, word: String): List<String> {
+        val stems = hashSetOf(stem(word))
+        return forms.map { prefix + it }.filter { stems.add(stem(it)) }
+    }
+
+    /** Between two words of a query: a mark that ends a clause or part of it. Hyphens and quotes do not. */
+    private fun clauseBreak(text: String, from: Int, to: Int): Boolean = (from until to).any { text[it] in CLAUSE_MARKS }
+
+    private const val CLAUSE_MARKS = ".,;:!?…–—()[]\n"
 
     /**
      * Which of [stems] (the words of a query in their order, a stem perhaps more than once) are left out when there are
@@ -281,6 +346,52 @@ object SearchText {
     /** The verb after the particle has at least this many letters ("an|fangen", not "an|en"). */
     private const val MIN_VERB = 4
 
+    private val PARTICLE_WORDS: Set<String> = PARTICLES.toSet()
+
+    /** The verbs among the [FUNCTION_WORDS] that make separable verbs ("gibt … her", "macht … mit"). */
+    private val FUNCTION_VERBS: Set<String> = words("gibt macht mache mach tut tue hilft")
+
+    /**
+     * Words that start a new clause, so a particle in front of them ends one ("Er springt Besuch an, wenn …", also when
+     * speech input leaves out the comma). Not "aber", "denn" or "doch", which are often no conjunctions in spoken German.
+     */
+    private val CONJUNCTIONS: Set<String> = words("und oder sondern weil wenn dass ob obwohl sobald bevor nachdem falls sodass")
+
+    /**
+     * Strong verbs whose present tense has i or ie for the e of the infinitive, each with those forms: 3rd person first,
+     * the most common one in the articles, then 2nd person and imperative. Not "helfen", whose "hilft" is a function word
+     * here and whose "hilf" would find "Hilfe", nor "werden". Verbs with a or o ("läuft", "schläft", "stößt") need no list:
+     * the umlaut is normalized away.
+     */
+    private val STRONG_VERBS: List<List<String>> = listOf(
+        "fressen frisst friss", "essen isst iss", "vergessen vergisst vergiss", "messen misst miss",
+        "geben gibt gibst gib", "sehen sieht siehst sieh", "geschehen geschieht", "lesen liest lies",
+        "nehmen nimmt nimmst nimm", "sprechen spricht sprichst sprich", "brechen bricht brichst brich",
+        "stechen sticht stichst stich", "treffen trifft triffst triff", "treten tritt trittst",
+        "werfen wirft wirfst wirf", "sterben stirbt stirbst stirb", "verderben verdirbt verdirbst verdirb",
+        "stehlen stiehlt stiehlst stiehl", "befehlen befiehlt befiehlst befiehl", "empfehlen empfiehlt empfiehlst empfiehl",
+        "erschrecken erschrickt erschrickst erschrick", "gelten gilt giltst",
+    ).map { verb -> verb.split(' ').map(::normalizeWord) }
+
+    /** Each form of [STRONG_VERBS] by its stem: the index of its verb. */
+    private val VERB_BY_STEM: Map<String, Int> = HashMap<String, Int>().apply {
+        STRONG_VERBS.forEachIndexed { verb, forms -> forms.forEach { putIfAbsent(stem(it), verb) } }
+    }
+
+    /** Verbs of [STRONG_VERBS] that take no prefix here: "vermisst" is "vermissen", not "vermessen". */
+    private val NO_PREFIX: Set<Int> = setOf(STRONG_VERBS.indexOfFirst { it.first() == "messen" })
+
+    /**
+     * Prefixes in front of a strong verb ("unter|bricht", "her|gibt"), longest first. Not "ge-", which makes participles:
+     * they keep the e ("gefressen").
+     */
+    private val PREFIXES: List<String> =
+        (PARTICLES + listOf("be", "ent", "er", "ver", "zer", "miss", "über", "unter", "wider", "hinter", "durch", "wieder", "voll"))
+            .map(::normalizeWord).distinct().sortedByDescending { it.length }
+
+    /** The shortest form of a verb after a prefix ("gib", "iss"). */
+    private const val MIN_FORM = 3
+
     /**
      * At most this many different words of a query are searched for. Spoken questions can be long, and the actual problem
      * often comes last ("… und wenn ein anderer Hund kommt, bellt er und zieht an der Leine"). Measured on questions of 230
@@ -307,5 +418,12 @@ object SearchText {
     const val MAX_QUERY_CHARS = 300
 }
 
-/** A query word, normalized, with its stem; [follows] if it comes right after the previous query word ("Maul Korb"). */
-internal data class QueryTerm(val word: String, val stem: String, val follows: Boolean = false)
+/**
+ * A query word, normalized, with its stem; [follows] if it comes right after the previous query word ("Maul Korb").
+ * [position]: its place among the words of the query without filler words, also those not searched for (a repeated stem,
+ * a left-out middle): two words are neighbours if their positions differ by one, whatever filler words stand between.
+ */
+internal data class QueryTerm(val word: String, val stem: String, val follows: Boolean = false, val position: Int = 0)
+
+/** A particle at the end of a clause ("an") and the words in front of it in the clause, one of which may be its verb. */
+internal data class SeparableVerb(val particle: String, val words: List<String>)

@@ -21,6 +21,10 @@ import kotlin.test.assertTrue
  *
  * Measured: the ideal article in first place, and an acceptable article among the first three (what the screen
  * shows without scrolling).
+ *
+ * The index has the thesaurus of the packs, as in the app. Queries marked "thesaurus" were written by someone who does
+ * not know its groups ("kläffen", "zieht an der Leine"): they show what the thesaurus brings and are reported on their
+ * own, but they count for no group and not for the threshold, so the thesaurus cannot be fitted to the measure.
  */
 class SearchQualityTest {
 
@@ -32,6 +36,8 @@ class SearchQualityTest {
         val ideal: String,
         val acceptable: List<String>,
         val note: String = "",
+        /** A query about words of the thesaurus, written without knowing it: reported on its own, never counted. */
+        val thesaurus: Boolean = false,
     )
 
     private class Outcome(val query: Query, val top: List<String>) {
@@ -48,12 +54,22 @@ class SearchQualityTest {
     }
 
     /**
+     * The index the app builds for the topic: the articles of all packs with their synonym groups, those by pack and
+     * place as the app reads them (ArticleRepository.observeSearchIndex).
+     */
+    private fun index(dir: File): ArticleSearchIndex = ArticleSearchIndex.build(articles(dir), thesaurus(dir))
+
+    private fun packs(dir: File) = ContentJson.parseIndex(File(dir, "index.json").readText()).packs
+        .map { ContentJson.parsePack(File(dir, it.file).readText()) }
+
+    private fun thesaurus(dir: File): Thesaurus = Thesaurus.of(packs(dir).sortedBy { it.id }.flatMap { it.synonyms })
+
+    /**
      * The articles in the order the app builds its index in (ArticleRepository.observeSearchIndex), which breaks ties:
      * chapters by their place in their pack, then by title; within a chapter by pack and place.
      */
     private fun articles(dir: File): List<SearchableArticle> {
-        val packs = ContentJson.parseIndex(File(dir, "index.json").readText()).packs
-            .map { ContentJson.parsePack(File(dir, it.file).readText()) }
+        val packs = packs(dir)
         val chapters = packs.flatMap { pack -> pack.categories.mapIndexed { place, c -> Triple(c.id, place, c.title) } }
             .sortedWith(compareBy({ it.second }, { it.third }))
             .mapIndexed { i, c -> c.first to i }
@@ -73,13 +89,16 @@ class SearchQualityTest {
             assertTrue(unknown.isEmpty(), "„${q.query}“ erwartet unbekannte Artikel $unknown")
             assertTrue(q.ideal in q.acceptable, "„${q.query}“: ${q.ideal} fehlt in acceptable")
         }
-        val index = ArticleSearchIndex.build(articles)
+        val thesaurus = thesaurus(dir)
+        val index = ArticleSearchIndex.build(articles, thesaurus)
         val outcomes = queries.map { q -> Outcome(q, index.search(q.query).hits.take(TOP).map { it.articleId }) }
 
         val titles = articles.associate { it.id to it.title }
+        val groups = packs(dir).sumOf { it.synonyms.size }
+        println(if (groups == 0) "Thesaurus: keine Gruppen" else "Thesaurus: $groups Gruppen" + if (thesaurus.isEmpty) ", keine nutzbar" else "")
         println(report(outcomes, titles))
 
-        val lexical = outcomes.filter { it.query.lexical }
+        val lexical = outcomes.filter { it.query.lexical && !it.query.thesaurus }
         val share = lexical.count { it.amongFirstThree }.toDouble() / lexical.size
         assertTrue(
             share >= THRESHOLD,
@@ -94,7 +113,7 @@ class SearchQualityTest {
     @Test
     fun `wohl next to fühlen and words written apart find the articles about them`() {
         val dir = contentDir ?: return
-        val index = ArticleSearchIndex.build(articles(dir))
+        val index = index(dir)
         fun hits(query: String) = index.search(query).hits.map { it.articleId }
 
         // „Körpersprache lesen“: „… ob sich dein Hund wohlfühlt“.
@@ -116,7 +135,7 @@ class SearchQualityTest {
     @Test
     fun `woran erkenne ich finds the article about what comes after it`() {
         val dir = contentDir ?: return
-        val index = ArticleSearchIndex.build(articles(dir))
+        val index = index(dir)
         fun firstThree(query: String) = index.search(query).hits.take(3).map { it.articleId }
 
         val wellBeing = firstThree("Woran erkenne ich, dass mein Hund sich wohlfühlt?")
@@ -134,7 +153,7 @@ class SearchQualityTest {
     @Test
     fun `the end of a long spoken question brings the articles about the leash forward`() {
         val dir = contentDir ?: return
-        val index = ArticleSearchIndex.build(articles(dir))
+        val index = index(dir)
         val question = "Hallo, wir haben seit drei Monaten einen Labrador Mischling aus dem Tierschutz, er ist zwei Jahre alt, " +
             "sehr lieb zu Kindern und Katzen, frisst gut und schläft viel, nur beim Gassi gehen am Abend im Park, " +
             "wenn ein anderer Rüde kommt, dann bellt er laut und zieht an der Leine"
@@ -149,20 +168,25 @@ class SearchQualityTest {
             val three = group.count { it.amongFirstThree }.toDouble() / group.size
             appendLine("%-22s %3d   %5.3f   %5.3f".format(Locale.ROOT, name, group.size, first, three))
         }
-        appendLine("Suchqualität: ${outcomes.size} Anfragen")
+        // Queries about the thesaurus count for no group; they get their own lines.
+        val counted = outcomes.filter { !it.query.thesaurus }
+        val aboutThesaurus = outcomes.filter { it.query.thesaurus }
+        appendLine("Suchqualität: ${counted.size} Anfragen" + if (aboutThesaurus.isEmpty()) "" else ", dazu ${aboutThesaurus.size} zum Thesaurus")
         appendLine("%-22s %3s   %5s   %5s".format(Locale.ROOT, "Gruppe", "n", "Platz1", "Top3"))
-        line("gesamt", outcomes)
-        for (kind in KINDS) line(kind, outcomes.filter { it.query.kind == kind })
-        line("lexical", outcomes.filter { it.query.lexical })
-        line("nicht lexical", outcomes.filter { !it.query.lexical })
+        line("gesamt", counted)
+        for (kind in KINDS) line(kind, counted.filter { it.query.kind == kind })
+        line("lexical", counted.filter { it.query.lexical })
+        line("nicht lexical", counted.filter { !it.query.lexical })
         for (kind in KINDS) {
-            line("$kind lexical", outcomes.filter { it.query.kind == kind && it.query.lexical })
-            line("$kind nicht lexical", outcomes.filter { it.query.kind == kind && !it.query.lexical })
+            line("$kind lexical", counted.filter { it.query.kind == kind && it.query.lexical })
+            line("$kind nicht lexical", counted.filter { it.query.kind == kind && !it.query.lexical })
         }
+        line("Thesaurus", aboutThesaurus)
+        for (kind in KINDS) line("Thesaurus $kind", aboutThesaurus.filter { it.query.kind == kind })
         appendLine()
         appendLine("Ohne passenden Artikel unter den ersten drei:")
         for (o in outcomes.filter { !it.amongFirstThree }) {
-            val tag = if (o.query.lexical) "lexical" else "nicht lexical"
+            val tag = (if (o.query.lexical) "lexical" else "nicht lexical") + if (o.query.thesaurus) ", Thesaurus" else ""
             appendLine("- „${o.query.query}“ (${o.query.kind}, $tag), erwartet ${o.query.ideal}")
             o.top.take(3).forEachIndexed { i, id -> appendLine("    ${i + 1}. $id ${titles[id]}") }
             if (o.top.isEmpty()) appendLine("    (keine Treffer)")
