@@ -251,22 +251,42 @@ object PackValidator {
         if (pack.sourceLinks.size > MAX_SOURCE_LINK_ENTRIES) errors += "Zu viele Einträge in 'sourceLinks' (${pack.sourceLinks.size})."
         val linked = mutableSetOf<String>()
         for (entry in pack.sourceLinks) {
-            val owner = "Quelle '${entry.source.take(60)}'"
+            val owner = "Quelle '${visible(entry.source).take(60)}'"
             checkLength(owner, "source", entry.source, MAX_TITLE, required = true)
+            // Source text and label stand right next to the link and its host, on screen and for TalkBack: like the
+            // address (isSafeHttpsLink), neither may hold a bidi control or an invisible character.
+            if (hasHiddenCharacters(entry.source)) errors += "$owner: Die Quelle enthält Steuer- oder Formatzeichen."
             if (!linked.add(entry.source)) errors += "$owner: steht mehr als einmal in 'sourceLinks'."
             if (entry.links.size !in 1..MAX_LINKS_PER_SOURCE) errors += "$owner: braucht 1–$MAX_LINKS_PER_SOURCE Links (${entry.links.size})."
             entry.links.forEachIndexed { i, link ->
                 // The address itself stays out of the message: it may be anything.
                 if (!isSafeHttpsLink(link.url)) errors += "$owner: Link ${i + 1} ist keine sichere https-Adresse."
                 checkLength(owner, "label", link.label, MAX_LINK_LABEL)
-                if (link.label.any { it < ' ' }) errors += "$owner: Das Label von Link ${i + 1} enthält Steuerzeichen."
+                if (hasHiddenCharacters(link.label)) errors += "$owner: Das Label von Link ${i + 1} enthält Steuer- oder Formatzeichen."
             }
             if (entry.links.size > 1 && entry.links.any { it.label.isBlank() }) warnings += "$owner: Bei mehreren Links braucht jeder ein Label."
         }
         // The importer looks links up by the source text as it stores it: trimmed for questions, exact for the others.
         val usedSources = pack.questions.mapNotNull { it.source?.trim() }.toSet() + pack.articles.flatMap { it.sources } + pack.exercises.flatMap { it.sources }
-        linked.filterNot { it in usedSources }.forEach { warnings += "Quelle '${it.take(60)}': steht in 'sourceLinks', aber kein Element des Pakets nennt sie." }
+        linked.filterNot { it in usedSources }.forEach { warnings += "Quelle '${visible(it).take(60)}': steht in 'sourceLinks', aber kein Element des Pakets nennt sie." }
 
         return Result(errors.distinct(), warnings.distinct())
+    }
+
+    /**
+     * True if [text] holds a control character (line breaks and tabs included), a line or paragraph separator or a
+     * format character: bidi controls such as U+202E, zero-width characters, the soft hyphen. Checked by code point,
+     * so format characters outside the first plane count too.
+     */
+    private fun hasHiddenCharacters(text: String): Boolean = text.codePoints().anyMatch { isHidden(it) }
+
+    private fun isHidden(codePoint: Int): Boolean = when (Character.getType(codePoint).toByte()) {
+        Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR -> true
+        else -> false
+    }
+
+    /** [text] without the characters of [hasHiddenCharacters], for messages: they must not turn the message around. */
+    private fun visible(text: String): String = buildString {
+        text.codePoints().forEach { if (!isHidden(it)) appendCodePoint(it) }
     }
 }

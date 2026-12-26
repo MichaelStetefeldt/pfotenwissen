@@ -444,12 +444,38 @@ class ContentTest {
             "braucht 1–4 Links (0)" to links(SourceLinkEntry(articleSource, emptyList())),
             "braucht 1–4 Links (5)" to links(SourceLinkEntry(articleSource, List(5) { SourceLink("https://doi.org/10.1000/$it", "Werk $it") })),
             "'label' ist zu lang" to links(SourceLinkEntry(articleSource, listOf(link.copy(label = "x".repeat(61))))),
-            "Das Label von Link 1 enthält Steuerzeichen" to links(SourceLinkEntry(articleSource, listOf(link.copy(label = "Werk\u0000")))),
+            "Das Label von Link 1 enthält Steuer- oder Formatzeichen" to links(SourceLinkEntry(articleSource, listOf(link.copy(label = "Werk\u0000")))),
             "'source' ist zu lang" to links(SourceLinkEntry("x".repeat(201), listOf(link))),
             "'source' ist leer" to links(SourceLinkEntry("", listOf(link))),
             "Zu viele Einträge in 'sourceLinks' (5001)" to links(*Array(5_001) { SourceLinkEntry("Quelle $it", listOf(link)) }),
         )
         for ((expected, result) in cases) assertTrue(result.errors.any { expected in it }, "expected „$expected“ in:\n${result.errors}")
+
+        // Bidi controls and invisible characters (U2-1): in a label they could turn the host after it around, in the
+        // source text the line above the links. Refused like in the address itself (isSafeHttpsLink).
+        val hidden = mapOf(
+            "RIGHT-TO-LEFT OVERRIDE" to "\u202E", "LEFT-TO-RIGHT OVERRIDE" to "\u202D", "RIGHT-TO-LEFT ISOLATE" to "\u2067",
+            "POP DIRECTIONAL ISOLATE" to "\u2069", "RIGHT-TO-LEFT MARK" to "\u200F", "ZERO WIDTH SPACE" to "\u200B",
+            "ZERO WIDTH JOINER" to "\u200D", "WORD JOINER" to "\u2060", "BYTE ORDER MARK" to "\uFEFF", "SOFT HYPHEN" to "\u00AD",
+            "ARABIC LETTER MARK" to "\u061C", "LANGUAGE TAG (outside the first plane)" to "\uDB40\uDC01", "LINE SEPARATOR" to "\u2028",
+            "DELETE" to "\u007F", "NEXT LINE" to "\u0085", "line break" to "\n", "tab" to "\t",
+        )
+        for ((name, c) in hidden) {
+            val label = links(SourceLinkEntry(articleSource, listOf(link.copy(label = "Wells${c} 2001"))))
+            assertTrue(label.errors.any { "Das Label von Link 1 enthält Steuer- oder Formatzeichen" in it }, "$name in a label: ${label.errors}")
+            // The same characters in the source text of the entry (and in the element that names it).
+            val text = "Autor${c} (2020): Titel"
+            val source = PackValidator.validate(
+                withSource.copy(articles = listOf(article().copy(sources = listOf(text))), sourceLinks = listOf(SourceLinkEntry(text, listOf(link)))),
+            )
+            assertTrue(source.errors.any { "Die Quelle enthält Steuer- oder Formatzeichen" in it }, "$name in a source: ${source.errors}")
+            assertTrue(source.errors.none { c in it }, "$name stays out of the message")
+        }
+        // Letters of every script and ordinary spaces are fine: only the invisible ones go.
+        val plain = links(
+            SourceLinkEntry(articleSource, listOf(link.copy(label = "Müller\u00A02001 · Ζ Ш 東京 עברית"))),
+        )
+        assertTrue(plain.isValid, plain.errors.joinToString())
 
         // Warnings: several links without a label, and an entry no element of the pack names.
         val unlabelled = links(SourceLinkEntry(questionSource, listOf(SourceLink("https://www.example.org/merkblatt"), SourceLink("https://doi.org/10.1000/b", "Beispiel 2001"))))
