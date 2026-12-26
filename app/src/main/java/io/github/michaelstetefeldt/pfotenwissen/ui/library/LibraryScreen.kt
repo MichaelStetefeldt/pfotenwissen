@@ -319,12 +319,13 @@ internal enum class OfferKind { NEW, UPDATE, COMPLETION }
 
 /**
  * [OfferKind.COMPLETION]: the installed version again, with what an older app left out of its copy (articles in the
- * first beta; exercises, synonyms and source links before 0.12). There is no step from one version to another to show.
+ * first beta; exercises, synonyms and source links before 0.12), as [PackOffer.completesInstalled] says, which the start
+ * page goes by as well. There is no step from one version to another to show.
  */
 internal fun offerKind(offer: PackOffer): OfferKind = when {
-    offer.status != PackStatus.UPDATE_AVAILABLE -> OfferKind.NEW
-    offer.installedVersion == offer.entry.version -> OfferKind.COMPLETION
-    else -> OfferKind.UPDATE
+    offer.completesInstalled -> OfferKind.COMPLETION
+    offer.status == PackStatus.UPDATE_AVAILABLE -> OfferKind.UPDATE
+    else -> OfferKind.NEW
 }
 
 @Composable
