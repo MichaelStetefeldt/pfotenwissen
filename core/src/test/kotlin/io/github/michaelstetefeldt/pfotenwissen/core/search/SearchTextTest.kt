@@ -1,5 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.core.search
 
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleBody
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -259,5 +261,109 @@ class SearchTextTest {
         assertEquals("anzufangen", SearchText.zuInfinitive("anfangen"))
         assertEquals("zuruckzuholen", SearchText.zuInfinitive(SearchText.normalize("zurückholen")))
         for (word in listOf("bedeuten", "einen", "antwort", "anzug")) assertEquals(null, SearchText.zuInfinitive(word), word)
+    }
+
+    private fun forms(word: String) = SearchText.wordForms(SearchText.normalize(word))
+
+    @Test
+    fun `strong verbs with e and i are one verb`() {
+        assertEquals(listOf("fressen"), forms("frisst"))
+        assertEquals(listOf("frisst"), forms("fressen"))
+        assertEquals(listOf("fressen"), forms("friss"))
+        assertTrue("geben" in forms("gibt"))
+        assertTrue("sehen" in forms("sieht"))
+        assertTrue("nehmen" in forms("nimmt"))
+        assertTrue("essen" in forms("isst"))
+        assertTrue("vergessen" in forms("vergisst"))
+        assertTrue("werfen" in forms("wirft"))
+        assertTrue("treten" in forms("tritt"))
+        assertTrue("sprechen" in forms("Spricht"))
+        assertTrue("empfehlen" in forms("empfiehlt"))
+        // With a prefix in front, both ways.
+        assertTrue("unterbrechen" in forms("unterbricht"))
+        assertTrue("unterbricht" in forms("unterbrechen"))
+        assertTrue("hergeben" in forms("hergibt"))
+        assertTrue("aufnehmen" in forms("aufnimmt"))
+        assertTrue("aussehen" in forms("aussieht"))
+        assertTrue("erbrechen" in forms("erbricht"))
+        // Each form has a stem of its own, none the stem of the word.
+        for (word in listOf("frisst", "gibt", "sieht", "unterbricht", "geben", "nimm")) {
+            val stems = (forms(word) + SearchText.normalize(word)).map(SearchText::stem)
+            assertEquals(stems.toSet().size, stems.size, word)
+        }
+    }
+
+    @Test
+    fun `forms come from a fixed list of verbs, not from a rule for vowels`() {
+        for (word in listOf("riecht", "riechen", "liegt", "liegen", "sitzt", "sitzen", "recht", "legt", "setzt", "kriecht", "hund", "leine", "zieht")) {
+            assertEquals(emptyList(), forms(word), word)
+        }
+        assertEquals(emptyList(), forms("vermisst"), "„vermissen“, not „vermessen“")
+        assertEquals(emptyList(), forms("gefressen"), "a participle keeps its e")
+        assertEquals(emptyList(), forms("hilft"), "a function word, and „hilf“ would find „Hilfe“")
+        assertEquals(emptyList(), forms("Absicht"), "no verb after the prefix")
+    }
+
+    @Test
+    fun `riecht finds no Recht, liegt no legen, sitzt no setzen`() {
+        fun article(id: String, title: String, text: String) =
+            SearchableArticle(id, title, "", ArticleBody(sections = listOf(ArticleSection("Worum es geht", text))))
+        val search = ArticleSearchIndex.build(
+            listOf(
+                article("law", "Recht und Gesetz", "Das Recht gilt für jeden Halter."),
+                article("lie", "Die Decke", "Leg die Decke hin, dann kann er sich legen."),
+                article("sit", "Ruhig bleiben", "Setzen lernt er schnell, wenn er sich setzt."),
+                article("nose", "Die Nase", "Er riecht, liegt und sitzt gern im Garten."),
+            ),
+        )
+        fun ids(query: String) = search.search(query).hits.map { it.articleId }
+        assertEquals(listOf("nose"), ids("riecht"))
+        assertEquals(listOf("nose"), ids("liegt"))
+        assertEquals(listOf("nose"), ids("sitzt"))
+        // Without the word in the articles, nothing, not the neighbours with e.
+        val other = ArticleSearchIndex.build(
+            listOf(article("law", "Recht und Gesetz", "Das Recht gilt."), article("lie", "Die Decke", "Er soll sich legen."), article("sit", "Ruhig", "Er setzt sich.")),
+        )
+        for (query in listOf("riecht", "liegt", "sitzt")) assertTrue(other.search(query).hits.isEmpty(), query)
+    }
+
+    @Test
+    fun `a particle at the end of a clause goes with the words in front of it`() {
+        fun verbs(query: String) = SearchText.separableVerbs(query)
+        assertEquals(listOf(SeparableVerb("an", listOf("hund", "springt", "besuch"))), verbs("Mein Hund springt jeden Besuch an"))
+        assertEquals(listOf(SeparableVerb("an", listOf("hund", "springt", "besuch"))), verbs("Mein Hund springt jeden Besuch an!"))
+        // "gibt" is a function word, but a verb: it can make "hergibt".
+        assertEquals(listOf(SeparableVerb("her", listOf("gibt", "ball"))), verbs("Er gibt den Ball nicht her."))
+        assertEquals(listOf(SeparableVerb("los", listOf("lass"))), verbs("Lass los"))
+        // A comma, a conjunction (also without the comma) or the end of a sentence ends the clause.
+        assertEquals(listOf(SeparableVerb("an", listOf("springt", "besuch"))), verbs("Er springt Besuch an, wenn es klingelt"))
+        assertEquals(listOf(SeparableVerb("an", listOf("springt", "besuch"))), verbs("Er springt Besuch an wenn es klingelt"))
+        assertEquals(listOf(SeparableVerb("an", listOf("bellt"))), verbs("Er springt hoch und bellt jeden an"))
+        assertEquals(listOf(SeparableVerb("an", listOf("besuch", "kommt"))), verbs("Er springt. Der Besuch kommt an."))
+        assertEquals(
+            listOf(SeparableVerb("weg", listOf("lauft")), SeparableVerb("zuruck", listOf("kommt"))),
+            verbs("Er läuft weg und kommt nicht zurück"),
+        )
+    }
+
+    @Test
+    fun `a particle in the middle of a sentence or alone makes no verb`() {
+        for (query in listOf("Er bellt an der Tür", "Er wartet an der Tür und bellt", "an", "An!", "Hund an der Leine", "an der Tür, dann bellt er")) {
+            assertEquals(emptyList(), SearchText.separableVerbs(query), query)
+        }
+        assertTrue(SearchText.isParticle("an"))
+        assertTrue(SearchText.isParticle(SearchText.normalize("zurück")))
+        assertFalse(SearchText.isParticle("leine"))
+    }
+
+    @Test
+    fun `query words know their place among the words without filler words`() {
+        val terms = SearchText.queryTerms("Mein Hund lässt den Ball nicht los, Hund!")
+        assertEquals(listOf("hund", "lasst", "ball", "los"), terms.map { it.word })
+        assertEquals(listOf(0, 1, 2, 3), terms.map { it.position })
+        // A repeated word keeps its place, so the words after it do not move closer.
+        val repeated = SearchText.queryTerms("Leine Hund Leine zieht")
+        assertEquals(listOf("leine", "hund", "zieht"), repeated.map { it.word })
+        assertEquals(listOf(0, 1, 3), repeated.map { it.position })
     }
 }

@@ -3,7 +3,9 @@ package io.github.michaelstetefeldt.pfotenwissen.core.search
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleBody
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
+import io.github.michaelstetefeldt.pfotenwissen.core.content.SynonymGroup
 import java.io.File
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -496,7 +498,7 @@ class ArticleSearchTest {
         )
     }
 
-    /** The real articles of the repository: typed queries must stay fast. */
+    /** The real articles of the repository: typed queries must stay fast, with a thesaurus and long spoken questions too. */
     @Test
     fun `searching the real articles is fast enough for every keystroke`() {
         val dir = System.getProperty("pfotenwissen.contentDir")?.let(::File)?.takeIf { File(it, "index.json").exists() } ?: return
@@ -505,16 +507,65 @@ class ArticleSearchTest {
             pack.articles.map { SearchableArticle(it.id, it.title, it.teaser, it.body()) }
         }
         assertTrue(articles.size >= 50, "${articles.size} articles")
-        val real = ArticleSearchIndex.build(articles)
         val queries = listOf(
             "l", "le", "lei", "leine", "Mein Hund zieht an der Leine, was kann ich tun?", "Gewitter", "Leinenfürigkeit",
             "welpe beisst", "Hund hat Angst vor Silvester", "Silvesterangst", "Rueckruf", "Stubenreinhiet", "Hund",
         )
-        repeat(3) { queries.forEach(real::search) } // warm up
+        val plain = perQueryMs(ArticleSearchIndex.build(articles), queries)
+        assertTrue(plain < 10.0, "%.2f ms per query".format(plain))
+
+        val thesaurus = Thesaurus.of(TEST_THESAURUS)
+        assertTrue(TEST_THESAURUS.size >= 40)
+        val spoken = SPOKEN_QUESTIONS.onEach { assertTrue(it.length in 200..SearchText.MAX_QUERY_CHARS, "${it.length}: $it") }
+        val withThesaurus = perQueryMs(ArticleSearchIndex.build(articles, thesaurus), queries + spoken)
+        println("Suche: %.2f ms je Anfrage, mit Thesaurus und langen Fragen %.2f ms".format(Locale.ROOT, plain, withThesaurus))
+        assertTrue(withThesaurus < 10.0, "%.2f ms per query with the thesaurus".format(withThesaurus))
+    }
+
+    /** Milliseconds per query, after warming up (which also fills what the index keeps of the alternatives). */
+    private fun perQueryMs(index: ArticleSearchIndex, queries: List<String>): Double {
+        repeat(3) { queries.forEach(index::search) }
         val rounds = 20
         val start = System.nanoTime()
-        repeat(rounds) { queries.forEach(real::search) }
-        val perQueryMs = (System.nanoTime() - start) / 1e6 / (rounds * queries.size)
-        assertTrue(perQueryMs < 10.0, "%.2f ms per query".format(perQueryMs))
+        repeat(rounds) { queries.forEach(index::search) }
+        return (System.nanoTime() - start) / 1e6 / (rounds * queries.size)
+    }
+
+    private companion object {
+        /**
+         * A thesaurus of the size and kind the packs will have, made up for timing only: everyday words and technical
+         * terms, English and German, two-word terms, groups with "to". Not checked for content.
+         */
+        val TEST_THESAURUS: List<SynonymGroup> = listOf(
+            "Rute Schwanz", "wedeln wackeln", "eingezogen eingeklemmt", "Pubertät Flegelphase Flegelalter Teenager",
+            "Krallen Nägel", "Kot Kacke Hundekot Haufen", "Leinenreaktivität pöbeln Pöbler Leinenpöbler",
+            "Feuerwerk Böller Böllerei Knaller Jahreswechsel", "Spaziergang Gassi", "schlafen pennen dösen",
+            "ziehen zerren", "jaulen heulen winseln fiepen", "auslasten auspowern Auslastung", "aufreiten rammeln",
+            "Leckerli Leckerchen Belohnungshappen", "Rückzugsort verkriechen", "Rückruf Recall", "Notfall Emergency",
+            "locken Lure Lockfutter", "ausschleichen Fading", "Löschung Extinktion Extinction",
+            "Ressourcenverteidigung Guarding bewachen", "Trennung Separation", "Leine Leash", "locker loose",
+            "Entspannung Relaxation", "Auslöser Trigger", "Zusammenhang Korrelation", "Ursache Kausalität",
+            "Signalkontrolle Stimuluskontrolle", "Walauge Whale", "Beißhemmung Inhibition", "Giftköder vergiftet",
+            "gucken schauen blicken", "merken bemerken erkennen", "Tierarzt Tierärztin Veterinär",
+        ).map { SynonymGroup(it.split(' ')) } + listOf(
+            SynonymGroup(listOf("lässt los", "hergeben", "tauschen")),
+            SynonymGroup(listOf("kommt zurück", "Rückruf")),
+            SynonymGroup(listOf("zieht an der Leine", "Leinenführigkeit")),
+            SynonymGroup(listOf("Hundebaby", "Welpe")),
+            SynonymGroup(listOf("Reh", "Hase", "Fuchs"), to = listOf("Wild")),
+        )
+
+        /** Spoken questions as long as the search field allows, with words of [TEST_THESAURUS], verb forms and particles. */
+        val SPOKEN_QUESTIONS = listOf(
+            "Hallo, wir haben seit drei Monaten einen Labrador Mischling aus dem Tierschutz, er ist zwei Jahre alt, " +
+                "sehr lieb zu Kindern und Katzen, frisst gut und schläft viel, nur beim Gassi gehen am Abend im Park, " +
+                "wenn ein anderer Rüde kommt, dann bellt er laut und zieht an der Leine",
+            "Mein Hund lässt beim Spielen den Ball nicht los und knurrt, wenn ich ihn wegnehmen will, was kann ich da " +
+                "machen, damit er ihn freiwillig hergibt und wir weiter entspannt spielen können, ohne dass er schnappt",
+            "Unser Welpe ist jetzt in der Flegelphase, er pöbelt an der Leine andere Hunde an, frisst draußen Kacke vom " +
+                "Boden, springt jeden Besuch an und kommt nicht zurück, wenn ich ihn rufe, wo fange ich am besten an",
+            "Seit Silvester hat er Angst vor Knallern und Böllern, verkriecht sich unter dem Tisch, jault nachts und " +
+                "schläft kaum noch, die Rute ist oft eingeklemmt, wie kann ich ihm helfen und was hilft gegen die Panik",
+        )
     }
 }
