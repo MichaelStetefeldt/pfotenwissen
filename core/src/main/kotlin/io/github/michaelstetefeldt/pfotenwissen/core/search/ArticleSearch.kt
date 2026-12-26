@@ -53,7 +53,8 @@ data class SearchResult(val words: List<String>, val hits: List<SearchHit>, val 
  *   the articles ("Tisch" in "praktisch", "Spiel" in "Beispiel"), those letters are never counted as found, and they
  *   only weakly match (and are shown in bold) if the word occurs nowhere else,
  * - the [Thesaurus] of the topic has the word for it ("Schwanz" → "Rute"), at half the strength of the word itself: in
- *   the same field the word itself comes first, a synonym in the title still beats the word itself in „Mehr Tiefe“,
+ *   the same field the word itself comes first, a synonym in the title still beats the word itself in „Mehr Tiefe“; a
+ *   synonym only counts where it stands as a word, never as letters inside another ("Hase" in "Lernphase"),
  * - it is misspelled: from 5 letters one error, from 9 letters two (only if the word itself occurs nowhere and the
  *   thesaurus has no word for it). The first letter has to be right, and short words only allow the most common slips
  *   ("Leinne", "Gewiter", "aleine"),
@@ -200,7 +201,7 @@ class ArticleSearchIndex private constructor(
                 val used = ArrayList<Alternative>()
                 for (synonym in pair.synonyms) {
                     val term = alternativeTerm(synonym.word)
-                    if (term.df > 0 && synonym.stem !in seenStems && mixable(term)) used += Alternative(term, SYNONYM, synonym.stem, synonym)
+                    if (term.solid && synonym.stem !in seenStems && mixable(term)) used += Alternative(term, SYNONYM, synonym.stem, synonym)
                 }
                 if (used.isEmpty()) continue
                 for (alternative in used) alternative.synonym?.let { also.putIfAbsent(it.stem, it.label) }
@@ -239,9 +240,10 @@ class ArticleSearchIndex private constructor(
     /**
      * What a query word also finds, besides itself: the same word in another form at full strength (other forms of a
      * strong verb, the separable verbs in [verbs] and their forms), then the words the thesaurus has for any of them,
-     * at [SYNONYM]. Left out: words that find nothing, words another query word stands for ("Rute Schwanz" counts once),
-     * words another query word took already ([claimed], which gets the stems of those used here), and words in nearly
-     * every article, which would make the query word worthless ("Hund" for "Leine").
+     * at [SYNONYM]. Left out: words that find nothing or only letters inside other words ("Hase" in "Lernphase", a guess
+     * like a spelling error), words another query word stands for ("Rute Schwanz" counts once), words another query word
+     * took already ([claimed], which gets the stems of those used here), and words in nearly every article, which would
+     * make the query word worthless ("Hund" for "Leine").
      */
     private fun alternatives(
         word: String,
@@ -272,7 +274,7 @@ class ArticleSearchIndex private constructor(
             val s = synonym?.stem ?: SearchText.stem(w)
             if (s == stem) continue
             val term = alternativeTerm(w)
-            if (term.df == 0) continue
+            if (!term.solid) continue
             known = true
             if (s in seenStems || s in claimed || !mixable(term)) continue
             used += Alternative(term, factor * (if (synonym == null) SAME_WORD else SYNONYM), s, synonym)
@@ -325,9 +327,9 @@ class ArticleSearchIndex private constructor(
     /** An alternative found in nearly every article is not mixed in: it would make its query word count for nothing. */
     private fun mixable(term: Term): Boolean = term.df <= MEANINGFUL_SHARE * articles.size
 
-    /** True if the thesaurus has words for [word] that the articles have ("Schwanz" → "Rute"). */
+    /** True if the thesaurus has words for [word] that the articles have ("Schwanz" → "Rute"), see [finds]. */
     private fun thesaurusFinds(word: String): Boolean =
-        !thesaurus.isEmpty && thesaurus.synonyms(SearchText.stem(word)).any { alternativeTerm(it.word).df > 0 }
+        !thesaurus.isEmpty && thesaurus.synonyms(SearchText.stem(word)).any { alternativeTerm(it.word).solid }
 
     /** True if the articles have [word] as it is or with another ending, not only as the start or part of a longer one. */
     private fun hasWord(word: String): Boolean = isWord(word) || stemIds[SearchText.stem(word)]?.any { !stopword[it] } == true
@@ -337,11 +339,12 @@ class ArticleSearchIndex private constructor(
 
     /**
      * True if [word] in this index finds what a word of the thesaurus has to find to be of use: it occurs in an article, as
-     * it is, with another ending, at the start of a word or as part of a compound. For checking the groups of a pack.
+     * it is, with another ending, at the start of a word or as part of a compound. Letters inside another word ("Hase" in
+     * "Lernphase") are not enough, the search does not use them for a synonym. For checking the groups of a pack.
      */
     internal fun finds(word: String): Boolean {
         val terms = SearchText.queryTerms(word)
-        return terms.size == 1 && alternativeTerm(terms[0].word).df > 0
+        return terms.size == 1 && alternativeTerm(terms[0].word).solid
     }
 
     /**

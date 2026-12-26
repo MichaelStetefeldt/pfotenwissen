@@ -35,6 +35,7 @@ class ThesaurusFilesTest {
             listOf(
                 article("tail", "Die Rute lesen", "Wedeln mit der Rute heißt nicht immer Freude."),
                 article("leash", "Leinenführigkeit", "Locker gehen lernt dein Hund in kleinen Schritten."),
+                article("young", "Junge Hunde", "In der Lernphase übt er jeden Tag ein wenig."),
             ),
             listOf(
                 SynonymGroup(listOf("Rute", "Schwanz")),
@@ -44,6 +45,8 @@ class ThesaurusFilesTest {
                 SynonymGroup(listOf("Zebra", "Giraffe")),
                 SynonymGroup(listOf("zieht an der Leine", "geht an der lockeren Leine")),
                 SynonymGroup(listOf("Rute"), to = listOf("Schwanz wedeln")),
+                // "Hase" only as letters inside "Lernphase": no word of the articles.
+                SynonymGroup(listOf("Kaninchen", "Hase")),
             ),
         )
         assertEquals(
@@ -56,6 +59,7 @@ class ThesaurusFilesTest {
                 "Gruppe 6 (zieht an der Leine, geht an der lockeren Leine): kein Ziel kommt in einem Artikel des Pakets vor",
                 "Gruppe 7: „Schwanz wedeln“ in „to“ hat 2 Wörter, gefunden werden nur Einwort-Begriffe",
                 "Gruppe 7 (Rute → Schwanz wedeln): kein Ziel kommt in einem Artikel des Pakets vor",
+                "Gruppe 8 (Kaninchen, Hase): kein Ziel kommt in einem Artikel des Pakets vor",
             ),
             problems(pack),
         )

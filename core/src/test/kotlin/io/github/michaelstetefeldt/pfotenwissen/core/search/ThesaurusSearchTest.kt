@@ -168,6 +168,35 @@ class ThesaurusSearchTest {
     }
 
     @Test
+    fun `a word of the thesaurus that is only letters inside other words is not searched for`() {
+        // "Hase" stands only inside "Lernphase", "Tisch" only inside "praktisch": neither is a word of the articles.
+        val articles = listOf(
+            article("tail", "Die Rute lesen", text = "Eine hoch getragene Rute heißt nicht immer Freude."),
+            article("young", "Junge Hunde", text = "In der Lernphase übt er jeden Tag. Das ist praktisch."),
+            article("hunt", "Jagd", text = "Wild weckt den Jagdtrieb."),
+        )
+        val plain = ArticleSearchIndex.build(articles)
+        val search = ArticleSearchIndex.build(
+            articles,
+            thesaurus(listOf("Kaninchen", "Hase"), listOf("Rute", "Tisch"), listOf("Meister Lampe", "Hase")),
+        )
+        // Not for a query word, not for a two-word term, and "Kaninchen" is no known part of "Kaninchenjagd" either.
+        for (query in listOf("Kaninchen", "Rute", "Kaninchen Rute", "Meister Lampe", "Kaninchenjagd")) {
+            assertEquals(plain.search(query), search.search(query), query)
+        }
+        assertTrue(search.search("Kaninchen").hits.isEmpty(), "no „hase“ in bold inside „Lernphase“")
+        assertEquals(emptyList(), search.search("Rute").alsoSearched, "„Tisch“ adds nothing to „Rute“")
+        // The other way round the group works: "Rute" is a word of the articles.
+        assertEquals(listOf("tail"), ids("Tisch", search))
+        assertEquals(listOf("Rute"), search.search("Tisch").alsoSearched)
+        // What the check of the packs relies on (ThesaurusFilesTest).
+        assertFalse(plain.finds("Hase"))
+        assertFalse(plain.finds("Tisch"))
+        assertTrue(plain.finds("Rute"))
+        assertTrue(plain.finds("Lernphase"))
+    }
+
+    @Test
     fun `a group with to only leads there`() {
         val search = ArticleSearchIndex.build(
             listOf(
