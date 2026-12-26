@@ -2,6 +2,7 @@ package io.github.michaelstetefeldt.pfotenwissen.core
 
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleBody
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentCounts
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentIndex
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
@@ -18,6 +19,7 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.PackTopic
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLink
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLinkEntry
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SynonymGroup
+import io.github.michaelstetefeldt.pfotenwissen.core.content.contentCounts
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -31,8 +33,9 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * The pack format of 0.12: exercises, synonym groups and source links are new optional fields (format 2). Packs
- * without them read as before, and so does every value of the packs in content/.
+ * The pack format of 0.12: exercises, synonym groups and source links are new optional fields of format 1, which
+ * apps before 0.12 pass over (variant A). Packs without them read as before, and so does every value of the packs in
+ * content/.
  */
 class PackFormatTest {
 
@@ -63,7 +66,6 @@ class PackFormatTest {
     )
 
     private val pack = ContentPack(
-        format = 2,
         id = "neu",
         version = 3,
         title = "Neu",
@@ -113,7 +115,7 @@ class PackFormatTest {
     @Test
     fun `the new fields read under the names of the format`() {
         val text = """
-            {"format": 2, "id": "neu", "version": 3, "title": "Neu", "topic": {"id": "hund", "title": "Hund"},
+            {"format": 1, "id": "neu", "version": 3, "title": "Neu", "topic": {"id": "hund", "title": "Hund"},
              "categories": [{"id": "signale", "title": "Signale"}],
              "questions": [{"id": "q1", "category": "signale", "question": "Frage?", "answers": ["A", "B"], "correct": [0],
                             "source": "Amt (2026): Merkblatt; Beispiel (2001): Studie"}],
@@ -145,9 +147,13 @@ class PackFormatTest {
              ]}
         """
         assertEquals(pack, ContentJson.parsePack(text))
-        val entry = ContentJson.parseIndex("""{"packs": [{"id": "neu", "topic": "hund", "title": "Neu", "version": 3, "file": "n.json", "exercises": 12, "format": 2}]}""")
-        assertEquals(12, entry.packs.single().exercises)
-        assertEquals(2, entry.packs.single().format)
+        // The index entry counts the lists of its pack, under their names (tools/build_index.py writes them).
+        val entry = ContentJson.parseIndex(
+            """{"packs": [{"id": "neu", "topic": "hund", "title": "Neu", "version": 3, "file": "n.json", "format": 1,
+               "articles": 1, "exercises": 12, "synonyms": 40, "sourceLinks": 270}]}""",
+        ).packs.single()
+        assertEquals(ContentCounts(articles = 1, exercises = 12, synonyms = 40, sourceLinks = 270), entry.contentCounts)
+        assertEquals(1, entry.format)
     }
 
     @Test
@@ -162,7 +168,7 @@ class PackFormatTest {
         assertTrue(extra != json)
         assertEquals(pack, ContentJson.parsePack(extra))
 
-        val index = ContentIndex(packs = listOf(IndexEntry("neu", "hund", "Neu", version = 3, file = "packs/neu.json", exercises = 12, format = 2)))
+        val index = ContentIndex(packs = listOf(IndexEntry("neu", "hund", "Neu", version = 3, file = "packs/neu.json", exercises = 12, synonyms = 40, sourceLinks = 270)))
         assertEquals(index, ContentJson.parseIndex(ContentJson.encodeIndex(index)))
     }
 
