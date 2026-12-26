@@ -94,6 +94,48 @@ class LinksTest {
     }
 
     /**
+     * Not everything that shows as nothing is a format character: variation selectors (256 of them, enough to hide any
+     * bytes behind a DOI), fillers and the combining grapheme joiner are marks or letters. Unicode marks them as default
+     * ignorable, together with code points it keeps free for more of their kind (such as U+E0080 … U+E00FF).
+     */
+    @Test
+    fun `default ignorable code points are refused`() {
+        val hidden = mapOf(
+            "VARIATION SELECTOR-1" to 0xFE00,
+            "VARIATION SELECTOR-16" to 0xFE0F,
+            "VARIATION SELECTOR-17" to 0xE0100,
+            "VARIATION SELECTOR-256" to 0xE01EF,
+            "COMBINING GRAPHEME JOINER" to 0x034F,
+            "HANGUL CHOSEONG FILLER" to 0x115F,
+            "HANGUL JUNGSEONG FILLER" to 0x1160,
+            "KHMER VOWEL INHERENT AQ" to 0x17B4,
+            "KHMER VOWEL INHERENT AA" to 0x17B5,
+            "MONGOLIAN FREE VARIATION SELECTOR ONE" to 0x180B,
+            "MONGOLIAN FREE VARIATION SELECTOR FOUR" to 0x180F,
+            "HANGUL FILLER" to 0x3164,
+            "HALFWIDTH HANGUL FILLER" to 0xFFA0,
+            "reserved U+2065" to 0x2065,
+            "reserved U+FFF0" to 0xFFF0,
+            "reserved U+FFF8" to 0xFFF8,
+            "reserved U+E0000" to 0xE0000,
+            "reserved U+E0080" to 0xE0080,
+            "reserved U+E0FFF" to 0xE0FFF,
+        )
+        for ((name, codePoint) in hidden) {
+            val c = String(Character.toChars(codePoint))
+            for (url in listOf("https://doi.org/10.1000/182$c", "https://doi.org/10.1000/182?q=a${c}b", "https://doi.org/10.1000/182#$c")) {
+                assertFalse(isSafeHttpsLink(url), "$name in ${url.substringBefore(c)}…")
+            }
+        }
+        val bytes = (0x48..0x4B).joinToString("") { String(Character.toChars(0xE0100 + it - 0x10)) }
+        assertFalse(isSafeHttpsLink("https://doi.org/10.1000/182$bytes"), "four bytes hidden in variation selectors")
+        // Visible letters, marks and symbols stay allowed.
+        listOf("https://de.wikipedia.org/wiki/Hund_(Begriffsklärung)", "https://example.org/caf\u0065\u0301", "https://example.org/\u2764").forEach {
+            assertTrue(isSafeHttpsLink(it), it)
+        }
+    }
+
+    /**
      * A browser reads a host whose last label is a number as an IPv4 address, in octal and hex too: the host shown next
      * to the link would not be the one it opens. Sources are never on the phone itself either.
      */
