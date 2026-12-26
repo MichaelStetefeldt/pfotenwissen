@@ -386,9 +386,11 @@ private fun ExerciseContent(
         }
         item(key = "footer") {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                TextButton(onClick = onWrite) { Text("Kommentar oder andere Meinung zu dieser Übung") }
+                // Small corners, not the full rounding: with a large font the labels wrap to three lines, and the round
+                // ends would cut into their first letters (the shape clips the content).
+                TextButton(onClick = onWrite, shape = MaterialTheme.shapes.small) { Text("Kommentar oder andere Meinung zu dieser Übung") }
                 if (state.comments > 0) {
-                    TextButton(onClick = onComments) {
+                    TextButton(onClick = onComments, shape = MaterialTheme.shapes.small) {
                         Text(if (state.comments == 1) "Dein Kommentar hierzu: unter „Meine Kommentare“" else "Deine ${state.comments} Kommentare hierzu: unter „Meine Kommentare“")
                     }
                 }
