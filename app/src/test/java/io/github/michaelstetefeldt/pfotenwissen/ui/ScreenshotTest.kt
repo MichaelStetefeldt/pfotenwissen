@@ -1,21 +1,10 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.speech.RecognizerIntent
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onRoot
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
-import com.github.takahirom.roborazzi.captureRoboImage
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.Focus
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.WeeklyGoal
 import io.github.michaelstetefeldt.pfotenwissen.data.db.CategoryEntity
@@ -82,17 +71,15 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.quiz.Answered
 import io.github.michaelstetefeldt.pfotenwissen.ui.quiz.QuizScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.quiz.QuizUiState
 import io.github.michaelstetefeldt.pfotenwissen.ui.settings.SettingsScreen
-import io.github.michaelstetefeldt.pfotenwissen.ui.theme.PfotenwissenTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.random.Random
 
 /**
- * Renders every screen with sample data into PNG files (app/screenshots/).
+ * Renders every screen with sample data into PNG files (app/screenshots/); the helpers are in ScreenshotSupport.kt.
  * Record with: ./gradlew :app:recordRoborazziDebug  –  compare with: ./gradlew :app:compareRoborazziDebug
  */
 @RunWith(AndroidJUnit4::class)
@@ -103,20 +90,7 @@ class ScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val noop: () -> Unit = {}
     private val play = GameSettings(reduceMotion = false, haptics = false)
-
-    private fun shot(name: String, dark: Boolean = false, withDialog: Boolean = false, content: @Composable () -> Unit) {
-        compose.mainClock.autoAdvance = false
-        compose.setContent {
-            PfotenwissenTheme(darkTheme = dark) {
-                Surface(color = MaterialTheme.colorScheme.background) { content() }
-            }
-        }
-        compose.mainClock.advanceTimeBy(1_000)
-        // A dialog has a window of its own: then the whole screen is captured.
-        if (withDialog) captureScreenRoboImage("screenshots/$name.png") else compose.onRoot().captureRoboImage("screenshots/$name.png")
-    }
 
     private val home = HomeUiState(
         loading = false,
@@ -132,17 +106,17 @@ class ScreenshotTest {
     )
 
     @Test
-    fun home() = shot("01_lernen") { HomeScreen(home, { _, _ -> }, noop, noop, noop, noop) {} }
+    fun home() = compose.shot("01_lernen") { HomeScreen(home, { _, _ -> }, noop, noop, noop, noop) {} }
 
     @Test
-    fun homeDark() = shot("01_lernen_dunkel", dark = true) { HomeScreen(home, { _, _ -> }, noop, noop, noop, noop) {} }
+    fun homeDark() = compose.shot("01_lernen_dunkel", dark = true) { HomeScreen(home, { _, _ -> }, noop, noop, noop, noop) {} }
 
     @Test
-    fun homeWithComments() = shot("26_lernen_kommentare") { HomeScreen(home.copy(unsentComments = 2), { _, _ -> }, noop, noop, noop, noop) {} }
+    fun homeWithComments() = compose.shot("26_lernen_kommentare") { HomeScreen(home.copy(unsentComments = 2), { _, _ -> }, noop, noop, noop, noop) {} }
 
     /** All notes at once, in their fixed order: own comments, a new app version, new content. */
     @Test
-    fun homeWithNotes() = shot("27_lernen_hinweise") {
+    fun homeWithNotes() = compose.shot("27_lernen_hinweise") {
         val notes = home.copy(
             unsentComments = 1,
             appUpdate = AppUpdate("0.12.0", "https://github.com/MichaelStetefeldt/pfotenwissen/releases/tag/v0.12.0"),
@@ -157,12 +131,12 @@ class ScreenshotTest {
     }
 
     @Test
-    fun quizMultiSelect() = shot("02_frage_mehrfach") {
+    fun quizMultiSelect() = compose.shot("02_frage_mehrfach") {
         QuizShot(QuizUiState(loading = false, questions = listOf(SampleData.markerQuestion, SampleData.stressQuestion), index = 1, selected = setOf(0), results = listOf(true)))
     }
 
     @Test
-    fun quizExplanation() = shot("03_erklaerung") {
+    fun quizExplanation() = compose.shot("03_erklaerung") {
         QuizShot(
             QuizUiState(
                 loading = false,
@@ -180,7 +154,7 @@ class ScreenshotTest {
      */
     @Test
     @Config(qualifiers = "w320dp-h711dp-420dpi")
-    fun feedbackProfile() = shot("25_name_und_erfahrung", withDialog = true) {
+    fun feedbackProfile() = compose.shot("25_name_und_erfahrung", withDialog = true) {
         QuizShot(
             QuizUiState(
                 loading = false,
@@ -194,7 +168,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun quizSummary() = shot("04_auswertung") {
+    fun quizSummary() = compose.shot("04_auswertung") {
         QuizShot(
             QuizUiState(
                 loading = false,
@@ -215,7 +189,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun focus() = shot("05_fokus") {
+    fun focus() = compose.shot("05_fokus") {
         FocusScreen(
             FocusUiState(
                 loading = false,
@@ -237,7 +211,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun games() = shot("06_spiele") {
+    fun games() = compose.shot("06_spiele") {
         GamesScreen(
             GamesUiState(
                 loading = false,
@@ -248,12 +222,12 @@ class ScreenshotTest {
     }
 
     @Test
-    fun gameIntro() = shot("07_spiel_intro") {
+    fun gameIntro() = compose.shot("07_spiel_intro") {
         GameHostScreen(MiniGames.byId("blocks"), null, GameHostState.Intro(focusIgnored = false, best = GameScore("blocks", 7, 10)), play, noop, {}, noop)
     }
 
     @Test
-    fun blitz() = shot("08_blitzrunde") {
+    fun blitz() = compose.shot("08_blitzrunde") {
         val state = BlitzState(SampleData.trueFalse, 60_000).apply {
             answer(false)
             tick(17_000)
@@ -262,7 +236,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun memory() = shot("09_memory") {
+    fun memory() = compose.shot("09_memory") {
         val board = MemoryBoard(SampleData.pairs, Random(4)).apply {
             fun idx(p: Int, term: Boolean) = cards.indexOfFirst { it.pairIndex == p && it.isTerm == term }
             tap(idx(0, true))
@@ -274,7 +248,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun sequence() = shot("10_reihenfolge") {
+    fun sequence() = compose.shot("10_reihenfolge") {
         val game = SequenceSession(listOf(SampleData.sequence), Random(5)).apply {
             current.tap(0)
             current.tap(2)
@@ -283,19 +257,19 @@ class ScreenshotTest {
     }
 
     @Test
-    fun scenario() = shot("11_hund_verstehen") {
+    fun scenario() = compose.shot("11_hund_verstehen") {
         val game = ScenarioSession(listOf(SampleData.scenario), Random(6), rounds = 1).apply { choose(correctDisplay) }
         ScenarioScreen(game, play) {}
     }
 
     @Test
-    fun conveyor() = shot("12_fliessband") {
+    fun conveyor() = compose.shot("12_fliessband") {
         val state = ConveyorState(SortDeck(SampleData.sortSet, Random(7))).apply { repeat(50) { tick(50) } }
         ConveyorScreen(state, play) {}
     }
 
     @Test
-    fun blocks() = shot("13_kloetzchen") {
+    fun blocks() = compose.shot("13_kloetzchen") {
         val state = BlocksState(SortDeck(SampleData.sortSet, Random(8)), Random(9)).apply {
             // Two wrong blocks pile up, the third one is falling.
             repeat(2) {
@@ -310,7 +284,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun baskets() = shot("14_sortierkoerbe") {
+    fun baskets() = compose.shot("14_sortierkoerbe") {
         val state = BasketsState(SortDeck(SampleData.sortSet, Random(10))).apply {
             choose(1 - deck.current!!.category)
         }
@@ -318,7 +292,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun snooker() = shot("19_snooker") {
+    fun snooker() = compose.shot("19_snooker") {
         val state = SnookerState(SampleData.trueFalse) {
             listOf(
                 Ball(BallKind.CUE, Vec(0.42f, 1.42f)),
@@ -330,7 +304,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun gameResult() = shot("15_spiel_ergebnis") {
+    fun gameResult() = compose.shot("15_spiel_ergebnis") {
         val outcome = GameOutcome(
             score = 8,
             maxScore = 10,
@@ -345,7 +319,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun progress() = shot("16_fortschritt") {
+    fun progress() = compose.shot("16_fortschritt") {
         val start = SampleData.weekStart
         val weeks = (7 downTo 0).map { back ->
             val s = start - 7 * back
@@ -366,7 +340,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun library() = shot("17_bibliothek") {
+    fun library() = compose.shot("17_bibliothek") {
         LibraryScreen(
             state = LibraryUiState(
                 loading = false,
@@ -391,23 +365,14 @@ class ScreenshotTest {
     }
 
     @Test
-    fun settings() = shot("18_einstellungen") {
+    fun settings() = compose.shot("18_einstellungen") {
         SettingsScreen(AppSettings(), resetDone = false, onChange = {}, onReset = noop, onBack = noop)
-    }
-
-    /** Most phones have speech recognition, so the search field shows its microphone. */
-    private fun withSpeechRecognition() {
-        val recognizer = ComponentName("com.example.speech", "com.example.speech.RecognizeActivity")
-        shadowOf(ApplicationProvider.getApplicationContext<Context>().packageManager).apply {
-            addActivityIfNotPresent(recognizer)
-            addIntentFilterForActivity(recognizer, IntentFilter(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply { addCategory(Intent.CATEGORY_DEFAULT) })
-        }
     }
 
     @Test
     fun knowledge() {
         withSpeechRecognition()
-        shot("20_wissen") {
+        compose.shot("20_wissen") {
             KnowledgeScreen(KnowledgeUiState(loading = false, chapters = SampleData.chapters), onOpen = { _, _ -> }, onSettings = noop, onQueryChange = {})
         }
     }
@@ -416,7 +381,7 @@ class ScreenshotTest {
     fun knowledgeSearch() {
         withSpeechRecognition()
         val query = "Leine ziehen"
-        shot("24_wissen_suche") {
+        compose.shot("24_wissen_suche") {
             KnowledgeScreen(
                 KnowledgeUiState(
                     loading = false,
@@ -450,13 +415,13 @@ class ScreenshotTest {
     }
 
     @Test
-    fun article() = shot("21_artikel") { ArticleShot(deeperOpen = false) }
+    fun article() = compose.shot("21_artikel") { ArticleShot(deeperOpen = false) }
 
     @Test
-    fun articleDeeper() = shot("22_artikel_mehr_tiefe") { ArticleShot(deeperOpen = true, firstItem = 4) }
+    fun articleDeeper() = compose.shot("22_artikel_mehr_tiefe") { ArticleShot(deeperOpen = true, firstItem = 4) }
 
     @Test
-    fun comments() = shot("23_kommentare") {
+    fun comments() = compose.shot("23_kommentare") {
         CommentsScreen(
             state = CommentsUiState(loading = false, comments = SampleData.comments, profile = FeedbackProfile("Alex", FeedbackLevel.PRO)),
             onBack = noop,
