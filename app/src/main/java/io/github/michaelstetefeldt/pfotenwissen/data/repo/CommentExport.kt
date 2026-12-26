@@ -101,6 +101,7 @@ object CommentExport {
         val label = when (c.target) {
             CommentTarget.QUESTION -> "Frage"
             CommentTarget.ARTICLE -> "Artikel"
+            CommentTarget.EXERCISE -> "Übung"
             CommentTarget.APP -> "Zur App"
         }
         // Question and answer texts come from packs - possibly third-party ones - and the user's own words may hold

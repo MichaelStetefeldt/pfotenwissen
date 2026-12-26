@@ -46,11 +46,17 @@ class Converters {
         ArticleQuestionEntity::class,
         ArticleReadEntity::class,
         CommentEntity::class,
+        ExerciseEntity::class,
+        ExerciseStepDoneEntity::class,
+        SynonymGroupEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    // Version 2 only adds tables and a column with a default: Room migrates automatically, keeping all data.
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    // Each version only adds tables and columns (with a default, or nullable): Room migrates automatically and keeps
+    // all data. Version 2: articles, read articles, comments, packs.articleCount. Version 3: exercises, ticked exercise
+    // steps (user data), synonym groups, packs.exerciseCount, questions.sourceLinks. Every schema file in app/schemas
+    // stays committed: the migration test and every later migration need them.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -61,6 +67,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun gameDao(): GameDao
     abstract fun articleDao(): ArticleDao
     abstract fun commentDao(): CommentDao
+    abstract fun exerciseDao(): ExerciseDao
+    abstract fun synonymDao(): SynonymDao
 
     companion object {
         const val NAME = "pfotenwissen.db"

@@ -54,7 +54,7 @@ interface ContentDao {
     @Query(
         "DELETE FROM categories WHERE topicId = :topicId AND id NOT IN " +
             "(SELECT categoryId FROM questions WHERE topicId = :topicId UNION SELECT categoryId FROM game_items WHERE topicId = :topicId " +
-            "UNION SELECT categoryId FROM articles WHERE topicId = :topicId)",
+            "UNION SELECT categoryId FROM articles WHERE topicId = :topicId UNION SELECT categoryId FROM exercises WHERE topicId = :topicId)",
     )
     suspend fun deleteUnusedCategories(topicId: String)
 
@@ -244,6 +244,68 @@ interface ArticleDao {
 
     @Query("DELETE FROM article_reads")
     suspend fun clearReads()
+
+    /** Id and title of those of [ids] that exist, in no particular order (at most [MAX_SQL_ARGS] ids). */
+    @Query("SELECT id, title FROM articles WHERE id IN (:ids)")
+    fun observeTitlesFor(ids: List<String>): Flow<List<ArticleTitle>>
+}
+
+@Dao
+interface ExerciseDao {
+    @Insert
+    suspend fun insertAll(exercises: List<ExerciseEntity>)
+
+    @Query("DELETE FROM exercises WHERE packId = :packId")
+    suspend fun deleteForPack(packId: String)
+
+    /** Exercise ids already used by other packs (at most [MAX_SQL_ARGS] ids per call, see the importer). */
+    @Query("SELECT id, packId FROM exercises WHERE id IN (:ids) AND packId != :packId")
+    suspend fun ownedByOtherPacks(ids: List<String>, packId: String): List<IdOwner>
+
+    /** The exercises of a topic without their text, in the authors' order. */
+    @Query("SELECT id, categoryId, title, goal, stepIds FROM exercises WHERE topicId = :topicId ORDER BY packId, sortOrder")
+    fun observeRowsForTopic(topicId: String): Flow<List<ExerciseRow>>
+
+    @Query("SELECT * FROM exercises WHERE id = :id")
+    fun observe(id: String): Flow<ExerciseEntity?>
+
+    /** Every ticked step, also of steps and exercises that are gone: callers keep those of today's steps. */
+    @Query("SELECT * FROM exercise_steps_done")
+    fun observeAllDone(): Flow<List<ExerciseStepDoneEntity>>
+
+    /** The ticked steps of one exercise, also of steps it no longer has. */
+    @Query("SELECT stepId FROM exercise_steps_done WHERE exerciseId = :exerciseId")
+    fun observeDone(exerciseId: String): Flow<List<String>>
+
+    /** Keeps the first time a step was ticked. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun markDone(done: ExerciseStepDoneEntity)
+
+    @Query("DELETE FROM exercise_steps_done WHERE exerciseId = :exerciseId AND stepId = :stepId")
+    suspend fun unmark(exerciseId: String, stepId: String)
+
+    /** "Übung zurücksetzen": every tick of the exercise, also of steps it no longer has. */
+    @Query("DELETE FROM exercise_steps_done WHERE exerciseId = :exerciseId")
+    suspend fun clearDone(exerciseId: String)
+
+    @Query("DELETE FROM exercise_steps_done")
+    suspend fun clearAllDone()
+}
+
+@Dao
+interface SynonymDao {
+    @Insert
+    suspend fun insertAll(groups: List<SynonymGroupEntity>)
+
+    @Query("DELETE FROM synonym_groups WHERE packId = :packId")
+    suspend fun deleteForPack(packId: String)
+
+    /**
+     * The synonym groups of all packs of a topic, by pack and then position. Their lists come as JSON on purpose: so a
+     * row that cannot be read only costs its own group instead of breaking the search (see ArticleRepository).
+     */
+    @Query("SELECT terms, targets FROM synonym_groups WHERE topicId = :topicId ORDER BY packId, position")
+    fun observeForTopic(topicId: String): Flow<List<SynonymRow>>
 }
 
 @Dao
@@ -272,10 +334,14 @@ interface CommentDao {
     @Query("UPDATE comments SET sentAt = NULL WHERE id = :id")
     suspend fun markUnsent(id: Long)
 
-    /** Packs ("id vN") that own the given questions or articles - only those go into a hand-over. */
+    /**
+     * Packs ("id vN") that own the given questions, articles or exercises - only those go into a hand-over. [ids] is
+     * bound only once, so a call takes as many ids as before there were exercises.
+     */
     @Query(
         "SELECT DISTINCT p.id || ' v' || p.version FROM packs p WHERE p.id IN " +
-            "(SELECT packId FROM questions WHERE id IN (:ids) UNION SELECT packId FROM articles WHERE id IN (:ids)) ORDER BY p.id",
+            "(SELECT o.packId FROM (SELECT id, packId FROM questions UNION ALL SELECT id, packId FROM articles " +
+            "UNION ALL SELECT id, packId FROM exercises) o WHERE o.id IN (:ids)) ORDER BY p.id",
     )
     suspend fun packLabelsFor(ids: List<String>): List<String>
 }

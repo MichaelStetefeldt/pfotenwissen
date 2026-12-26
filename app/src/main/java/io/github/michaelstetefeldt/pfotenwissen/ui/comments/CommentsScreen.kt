@@ -417,6 +417,7 @@ private fun CommentCard(comment: Comment, onEdit: () -> Unit, onDelete: () -> Un
 private fun contextLine(c: Comment): String = when (c.target) {
     CommentTarget.QUESTION -> "Frage ${c.targetId.orEmpty()}: ${c.context}"
     CommentTarget.ARTICLE -> "Artikel: ${c.context}"
+    CommentTarget.EXERCISE -> "Übung: ${c.context}"
     CommentTarget.APP -> "Zur App"
 }
 

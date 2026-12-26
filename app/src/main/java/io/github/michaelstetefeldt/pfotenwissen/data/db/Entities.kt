@@ -30,6 +30,8 @@ data class PackEntity(
     val gameItemCount: Int,
     /** Added in database version 2; packs installed before have 0 until their next update. */
     @ColumnInfo(defaultValue = "0") val articleCount: Int = 0,
+    /** Added in database version 3, like [articleCount]. */
+    @ColumnInfo(defaultValue = "0") val exerciseCount: Int = 0,
 )
 
 @Entity(tableName = "categories", primaryKeys = ["topicId", "id"])
@@ -64,6 +66,11 @@ data class QuestionEntity(
     val source: String?,
     val difficulty: Int,
     val tags: List<String>,
+    /**
+     * Links of [source] from the question's own pack, as JSON (see ContentJson.encodeSourceLinks); null if there are
+     * none. Added in database version 3: questions imported before have none until their next update.
+     */
+    val sourceLinks: String? = null,
 )
 
 @Entity(tableName = "question_tags", primaryKeys = ["questionId", "tagId"], indices = [Index("tagId")])
@@ -181,7 +188,7 @@ data class CommentEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     /** [CommentTarget.key] */
     val targetType: String,
-    /** Question or article id; null for comments about the app. */
+    /** Question, article or exercise id; null for comments about the app. */
     val targetId: String?,
     /** Original index of the answer the comment is about (questions only); null = the question in general. */
     val answerIndex: Int?,
@@ -198,6 +205,7 @@ data class CommentEntity(
 enum class CommentTarget(val key: String) {
     QUESTION("question"),
     ARTICLE("article"),
+    EXERCISE("exercise"),
     APP("app");
 
     companion object {
@@ -216,3 +224,65 @@ data class ArticleRow(
 )
 
 data class ArticleLink(val questionId: String, val articleId: String, val title: String)
+
+/** Id and title of an article, for links to it ("Passende Artikel" of an exercise). */
+data class ArticleTitle(val id: String, val title: String)
+
+/** A practical exercise ("Üben"); [body] is the rest of it as JSON (see ExerciseBody). Replaced with its pack. */
+@Entity(
+    tableName = "exercises",
+    indices = [Index("packId"), Index(value = ["topicId", "categoryId"])],
+)
+data class ExerciseEntity(
+    @PrimaryKey val id: String,
+    val packId: String,
+    val topicId: String,
+    val categoryId: String,
+    val title: String,
+    /** "Ziel", also the line in the list. */
+    val goal: String,
+    val body: String,
+    /** Ids of the steps in their order, so the list can count "2 von 4" without reading [body]. */
+    val stepIds: List<String>,
+    /** Ids of the linked articles ("Passende Artikel"); those that do not exist are not shown. */
+    val articleIds: List<String>,
+    val tags: List<String>,
+    /** Position within the pack, so the app lists exercises in the authors' order. */
+    val sortOrder: Int,
+)
+
+/**
+ * User data: a ticked step of an exercise. Keyed by exercise and step id alone (no pack), so no import or uninstall
+ * touches it, like [ArticleReadEntity]. Only ticks of steps the exercise has today count; the others wait unseen in
+ * case the step comes back.
+ */
+@Entity(tableName = "exercise_steps_done", primaryKeys = ["exerciseId", "stepId"])
+data class ExerciseStepDoneEntity(
+    val exerciseId: String,
+    val stepId: String,
+    val doneAt: Long,
+)
+
+/** An exercise as the list shows it: without its text, with its step ids for "2 von 4". */
+data class ExerciseRow(
+    val id: String,
+    val categoryId: String,
+    val title: String,
+    val goal: String,
+    val stepIds: List<String>,
+)
+
+/** One synonym group of a pack for the article search (see SynonymGroup); replaced with its pack. */
+@Entity(tableName = "synonym_groups", primaryKeys = ["packId", "position"], indices = [Index("topicId")])
+data class SynonymGroupEntity(
+    val packId: String,
+    /** Position within the pack. */
+    val position: Int,
+    val topicId: String,
+    val terms: List<String>,
+    /** SynonymGroup.to: empty if the terms lead to each other. */
+    val targets: List<String>,
+)
+
+/** A synonym group as stored, with its lists still as JSON (see SynonymDao.observeForTopic). */
+data class SynonymRow(val terms: String, val targets: String)
