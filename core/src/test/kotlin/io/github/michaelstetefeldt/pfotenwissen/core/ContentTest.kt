@@ -411,10 +411,26 @@ class ContentTest {
             "Synonymgruppe 2: braucht 2–12 Begriffe in 'terms' und 'to' (13)" to groups(fine[0], SynonymGroup(List(10) { "Wort$it" }, to = List(3) { "Ziel$it" })),
             "Synonymgruppe 1: 'term' ist leer" to groups(SynonymGroup(listOf("Rute", " "))),
             "Synonymgruppe 1: 'term' ist zu lang" to groups(SynonymGroup(listOf("Rute", "x".repeat(61)))),
-            "Synonymgruppe 1: Ein Begriff enthält Steuerzeichen" to groups(SynonymGroup(listOf("Rute", "Schwa\nnz"))),
+            "Synonymgruppe 1: Ein Begriff enthält Steuer- oder Formatzeichen" to groups(SynonymGroup(listOf("Rute", "Schwa\nnz"))),
             "Zu viele Synonymgruppen (2001)" to groups(*Array(2_001) { SynonymGroup(listOf("a$it", "b$it")) }),
         )
         for ((expected, errors) in cases) assertTrue(expected in errors, "expected „$expected“ in:\n$errors")
+
+        // The search shows terms as they are ("· auch gesucht: …"): a bidi control would turn the line around, and no
+        // invisible character belongs in a term. By code point, like a link's label; in terms and in targets.
+        val hidden = mapOf(
+            "RIGHT-TO-LEFT OVERRIDE" to "\u202E", "RIGHT-TO-LEFT ISOLATE" to "\u2067", "ARABIC LETTER MARK" to "\u061C",
+            "ZERO WIDTH SPACE" to "\u200B", "BYTE ORDER MARK" to "\uFEFF", "SOFT HYPHEN" to "\u00AD", "DELETE" to "\u007F",
+            "NEXT LINE" to "\u0085", "LINE SEPARATOR" to "\u2028", "LANGUAGE TAG (outside the first plane)" to "\uDB40\uDC01", "tab" to "\t",
+        )
+        for ((name, c) in hidden) {
+            for (group in listOf(SynonymGroup(listOf("Rute$c", "Schwanz")), SynonymGroup(listOf("pöbeln"), to = listOf("Leinen${c}reaktivität")))) {
+                val errors = groups(group)
+                assertTrue("Synonymgruppe 1: Ein Begriff enthält Steuer- oder Formatzeichen" in errors, "$name in $group:\n$errors")
+            }
+        }
+        val letters = PackValidator.validate(withNewContent(synonyms = listOf(SynonymGroup(listOf("Müller\u00A0Lyer", "Ζ Ш 東京 עברית")))))
+        assertTrue(letters.isValid, letters.errors.joinToString())
     }
 
     @Test
