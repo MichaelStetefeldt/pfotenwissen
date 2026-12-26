@@ -61,6 +61,15 @@ class ArticleReader(context: Context) {
     @Volatile private var ready = false
     @Volatile private var pending: List<String>? = null
 
+    /**
+     * The number of the reading going on; its utterance ids start with it. The engine still reports the end of a
+     * reading that was stopped or replaced by a new one (onStop, after the QUEUE_FLUSH of the next speak() or late
+     * after stop()). That must not end the current reading: it would give up its audio focus and stop listening for
+     * unplugged headphones while the engine goes on speaking. The callbacks come on a background thread, hence the lock.
+     */
+    private val lock = Any()
+    private var reading = 0 // guarded by lock
+
     init {
         connect()
     }
@@ -84,28 +93,40 @@ class ArticleReader(context: Context) {
         engine.setAudioAttributes(attributes)
         engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
-                _state.value = ReaderState.Speaking
+                ifCurrent(utteranceId) { _state.value = ReaderState.Speaking }
             }
 
             override fun onDone(utteranceId: String?) {
-                if (utteranceId == LAST) {
-                    finish()
-                    _finished.update { it + 1 }
+                if (utteranceId?.endsWith(":$LAST") == true) {
+                    ifCurrent(utteranceId) {
+                        finish()
+                        _finished.update { it + 1 }
+                    }
                 }
             }
 
             @Deprecated("Required override on older APIs")
             override fun onError(utteranceId: String?) {
-                finish()
+                ifCurrent(utteranceId) { finish() }
             }
 
             override fun onStop(utteranceId: String?, interrupted: Boolean) {
-                finish()
+                ifCurrent(utteranceId) { finish() }
             }
         })
         ready = true
-        if (_state.value is ReaderState.Unavailable) _state.value = ReaderState.Idle
+        // Ready now: a retry that found a voice has nothing to prepare any more, unless a tap is waiting for it.
+        if (_state.value is ReaderState.Unavailable || (_state.value is ReaderState.Preparing && pending == null)) {
+            _state.value = ReaderState.Idle
+        }
         pending?.let { pending = null; speak(it) }
+    }
+
+    /** Runs [action] only for a callback about the reading going on, not one that was stopped or replaced. */
+    private fun ifCurrent(utteranceId: String?, action: () -> Unit) {
+        synchronized(lock) {
+            if (utteranceId?.substringBefore(':') == reading.toString()) action()
+        }
     }
 
     /** After the user installed a voice: try again instead of staying blocked. */
@@ -126,36 +147,46 @@ class ArticleReader(context: Context) {
         }
         val clean = parts.map { it.trim() }.filter { it.isNotEmpty() }
         if (clean.isEmpty()) return
-        if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return // e.g. during a call
-        if (!noisyRegistered) {
-            ContextCompat.registerReceiver(appContext, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
-            noisyRegistered = true
+        val number = synchronized(lock) {
+            if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return // e.g. during a call
+            if (!noisyRegistered) {
+                ContextCompat.registerReceiver(appContext, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
+                noisyRegistered = true
+            }
+            _state.value = ReaderState.Preparing
+            ++reading
         }
-        _state.value = ReaderState.Preparing
         val max = TextToSpeech.getMaxSpeechInputLength()
         val queued = clean.withIndex().all { (i, text) ->
             val mode = if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-            engine.speak(text.take(max), mode, null, if (i == clean.lastIndex) LAST else "part-$i") == TextToSpeech.SUCCESS
+            val id = if (i == clean.lastIndex) "$number:$LAST" else "$number:$i"
+            engine.speak(text.take(max), mode, null, id) == TextToSpeech.SUCCESS
         }
         if (!queued) {
             // The engine went away (e.g. updated or killed): do not hang in "Preparing".
-            engine.stop()
-            finish()
+            stop()
         }
     }
 
     fun stop() {
         pending = null
+        endReading()
         if (ready) tts?.stop()
         finish()
     }
 
     fun shutdown() {
         pending = null
+        endReading()
         tts?.stop()
         tts?.shutdown()
         tts = null
         finish()
+    }
+
+    /** What the engine still reports about the reading going on changes nothing from now on, see [reading]. */
+    private fun endReading() {
+        synchronized(lock) { reading++ }
     }
 
     private fun finish() {
