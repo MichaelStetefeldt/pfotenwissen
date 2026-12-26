@@ -95,8 +95,9 @@ class ThesaurusFilesTest {
     private fun article(id: String, title: String, text: String) =
         PackArticle(id = id, category = "c", title = title, teaser = "", sections = listOf(ArticleSection("Worum es geht", text)))
 
+    /** A pack of format 1 like every official one: synonym groups are an optional field of it. */
     private fun pack(articles: List<PackArticle>, synonyms: List<SynonymGroup>) = ContentPack(
-        format = 2, id = "test", version = 1, title = "Test", description = "", language = "de", topic = PackTopic("t", "T"),
+        id = "test", version = 1, title = "Test", description = "", language = "de", topic = PackTopic("t", "T"),
         articles = articles, synonyms = synonyms,
     )
 }

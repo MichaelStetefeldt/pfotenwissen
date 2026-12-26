@@ -290,6 +290,57 @@ class ThesaurusSearchTest {
     }
 
     @Test
+    fun `a two-word term counts for other forms of its words too - frisst Kot is Kot fressen`() {
+        val articles = listOf(
+            article("copro", "Koprophagie verstehen", text = "Manche Hunde nehmen Ausscheidungen auf."),
+            article("hair", "Piloerektion", text = "Wenn sich das Fell im Nacken sträubt."),
+            article("ears", "Ohren", text = "Er kann die Ohren aufstellen."),
+            article("rest", "Ruhe", text = "Pause tut gut."),
+        )
+        val search = ArticleSearchIndex.build(articles, thesaurus(listOf("Koprophagie", "Kot fressen"), listOf("Piloerektion", "Haare aufstellen")))
+        assertEquals(2, hit("Kot fressen", "copro", search).matchedWords)
+        for (query in listOf("frisst Kot", "Kot frisst er")) {
+            val result = search.search(query)
+            assertEquals(listOf("copro"), result.hits.map { it.articleId }, query)
+            assertEquals(2, result.hits.single().matchedWords, "the term stands for both words: $query")
+            assertEquals(listOf("Koprophagie"), result.alsoSearched, query)
+        }
+        // A separable verb the articles know ("stellt … auf" → "aufstellen") is another form as well.
+        val hair = search.search("Mein Hund stellt die Haare auf")
+        assertEquals("hair", hair.hits.first().articleId, hair.hits.toString())
+        assertEquals(2, hair.hits.first().matchedWords)
+        assertEquals(listOf("Piloerektion"), hair.alsoSearched)
+    }
+
+    @Test
+    fun `a pair leaves out what another query word took - one word of an article counts once`() {
+        val articles = listOf(
+            article("loose", "Leinenführigkeit", teaser = "Locker gehen lernt er in kleinen Schritten."),
+            article("pull", "Ziehen lohnt sich", text = "Er zieht an der Leine, weil er so schneller ankommt."),
+            article("rest", "Ruhe", text = "Pause tut gut."),
+        )
+        val search = ArticleSearchIndex.build(
+            articles,
+            thesaurus(listOf("zieht an der Leine", "Leinenführigkeit"), listOf("trödelt", "Leinenführigkeit")),
+        )
+        // "trödelt" took "Leinenführigkeit", so it does not count for the pair "zieht … Leine" as well.
+        val result = search.search("zieht an der Leine und trödelt")
+        assertEquals(listOf("pull", "loose"), result.hits.map { it.articleId })
+        assertEquals(listOf(2, 2), result.hits.map { it.matchedWords })
+        // What its own words took, the pair still uses: it competes with them, so nothing counts twice.
+        val swap = ArticleSearchIndex.build(
+            listOf(
+                article("swap", "Hergeben lernen", text = "Tauschen klappt, wenn er etwas Besseres bekommt."),
+                article("ball", "Ballspiele", text = "Den Ball wirft er gern."),
+                article("rest", "Ruhe", text = "Pause tut gut."),
+            ),
+            thesaurus(listOf("loslassen", "hergeben"), listOf("lässt los", "hergeben")),
+        )
+        assertEquals(2, hit("lässt nicht los", "swap", swap).matchedWords, "„lässt“ took „hergeben“ through „loslässt“")
+        assertEquals(listOf("hergeben"), swap.search("lässt nicht los").alsoSearched)
+    }
+
+    @Test
     fun `words written apart come first, a pair of the thesaurus only takes free words`() {
         val articles = listOf(
             article("biology", "Rasse und Alter", text = "Gelerntes wie Leinenziehen bleibt bestehen."),
@@ -357,6 +408,27 @@ class ThesaurusSearchTest {
         assertEquals(listOf("fressen"), hit("frisst", "poo", search).titleMatches.map { it.of("Kotfressen") }, "the part of the compound")
         assertEquals(2, hit("frisst Kot", "poo", search).matchedWords, "„frisst“ through „fressen“, and „Kot“")
         assertEquals(emptyList(), search.search("frisst").alsoSearched, "no word of a thesaurus")
+    }
+
+    @Test
+    fun `other forms of a strong verb are no start of other words - lesen finds no ließen, messen no Misstrauen`() {
+        val search = ArticleSearchIndex.build(
+            listOf(
+                article("read", "Körpersprache lesen", text = "Wer seinen Hund gut liest, sieht mehr. Lies die Signale im Zusammenhang."),
+                article("study", "Wem Hunde folgen", text = "Die Forschenden ließen Hunde zwischen zwei Menschen wählen."),
+                article("trust", "Erziehung ohne Härte", text = "Härte kann Angst und Misstrauen erzeugen."),
+                article("sample", "Kleine Studien", text = "Eine kleine Stichprobe sagt wenig über die Vorlieben vieler Hunde."),
+                article("give", "Futter anbieten", text = "Halte die Hand ruhig."),
+                article("offer", "Nähe auf Wunsch", text = "Er kommt, wenn man ihm Ruhe anbietet."),
+            ),
+        )
+        // "liest" and "lies" count as "lesen" where they stand, but "lies" is no start of "ließen" (from "lassen").
+        assertEquals(listOf("read"), ids("lesen", search))
+        assertEquals(listOf("read"), ids("liest", search))
+        // Nor are "misst", "sticht" and "vorlies" the start of "Misstrauen", "Stichprobe" and "Vorlieben".
+        for (query in listOf("messen", "stechen", "vorlesen")) assertEquals(emptyList(), ids(query, search), query)
+        // A separable verb is no fixed form: it still finds the forms its stem starts, "biete … an" also "anbietet".
+        assertEquals(listOf("give", "offer"), ids("Ich biete es an", search))
     }
 
     @Test
