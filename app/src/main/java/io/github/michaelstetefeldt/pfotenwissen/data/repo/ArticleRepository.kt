@@ -2,12 +2,15 @@ package io.github.michaelstetefeldt.pfotenwissen.data.repo
 
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleBody
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
+import io.github.michaelstetefeldt.pfotenwissen.core.content.SynonymGroup
 import io.github.michaelstetefeldt.pfotenwissen.core.search.ArticleSearchIndex
 import io.github.michaelstetefeldt.pfotenwissen.core.search.SearchableArticle
+import io.github.michaelstetefeldt.pfotenwissen.core.search.Thesaurus
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import io.github.michaelstetefeldt.pfotenwissen.data.db.ArticleReadEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.ArticleRow
 import io.github.michaelstetefeldt.pfotenwissen.data.db.MAX_SQL_ARGS
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -43,7 +46,12 @@ data class Article(
 data class ArticleRef(val id: String, val title: String)
 
 /** Background articles ("Wissen") and whether they have been read. */
-class ArticleRepository(private val db: AppDatabase, private val clock: AppClock) {
+class ArticleRepository(
+    private val db: AppDatabase,
+    private val clock: AppClock,
+    /** Builds the search index (see [observeSearchIndex]); a test passes one that fails. */
+    private val buildIndex: (List<SearchableArticle>, Thesaurus) -> ArticleSearchIndex = { list, thesaurus -> ArticleSearchIndex.build(list, thesaurus) },
+) {
     private val articles = db.articleDao()
 
     fun observeChapters(topicId: String): Flow<List<ArticleChapter>> =
@@ -58,20 +66,40 @@ class ArticleRepository(private val db: AppDatabase, private val clock: AppClock
 
     /**
      * Search index over title and whole text of the topic's articles, in the order of [observeChapters] (chapter, then
-     * article), which also decides ties. Rebuilt off the main thread whenever the articles change (not when one is read);
-     * an article whose text cannot be read is left out instead of breaking the search.
+     * article), which also decides ties, with the synonym groups of all the topic's packs. Rebuilt off the main thread
+     * whenever the articles or the groups change (not when an article is read).
+     *
+     * What cannot be read is left out instead of breaking the search: an article whose text cannot be read, a group
+     * that cannot be read. Errors are caught for each value, so the index keeps following the database: if the thesaurus
+     * breaks the index, it is built without one; if even that fails, the search is empty until the next change.
      */
     fun observeSearchIndex(topicId: String): Flow<ArticleSearchIndex> =
-        combine(articles.observeWithBodyForTopic(topicId).distinctUntilChanged(), db.contentDao().observeCategories(topicId)) { rows, categories ->
+        combine(
+            articles.observeWithBodyForTopic(topicId).distinctUntilChanged(),
+            db.contentDao().observeCategories(topicId),
+            db.synonymDao().observeForTopic(topicId).distinctUntilChanged(),
+        ) { rows, categories, groupRows ->
             val chapterOrder = categories.withIndex().associate { (i, c) -> c.id to i }
             // Stable sort: within a chapter the authors' order stays; articles without a known chapter come last, as "Weitere".
             val ordered = rows.sortedBy { chapterOrder[it.categoryId] ?: Int.MAX_VALUE }
-            ArticleSearchIndex.build(
-                ordered.mapNotNull { e ->
-                    runCatching { SearchableArticle(e.id, e.title, e.teaser, ContentJson.decodeArticleBody(e.body)) }.getOrNull()
-                },
-            )
+            val searchable = ordered.mapNotNull { e ->
+                runCatching { SearchableArticle(e.id, e.title, e.teaser, ContentJson.decodeArticleBody(e.body)) }.getOrNull()
+            }
+            val groups = groupRows.mapNotNull { g ->
+                runCatching { SynonymGroup(ContentJson.decodeStrings(g.terms), ContentJson.decodeStrings(g.targets)) }.getOrNull()
+            }
+            val withThesaurus = if (groups.isEmpty()) null else orNull { buildIndex(searchable, Thesaurus.of(groups)) }
+            withThesaurus ?: orNull { buildIndex(searchable, Thesaurus.EMPTY) } ?: ArticleSearchIndex.EMPTY
         }.catch { emit(ArticleSearchIndex.EMPTY) }.flowOn(Dispatchers.Default)
+
+    /** The value of [block], or null if it fails; cancellation still cancels. */
+    private inline fun <T> orNull(block: () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
 
     /** A row that cannot be read (should be impossible after validation) shows as "not found" instead of crashing. */
     fun observeArticle(id: String): Flow<Article?> = articles.observe(id).catch { emit(null) }.map { e ->

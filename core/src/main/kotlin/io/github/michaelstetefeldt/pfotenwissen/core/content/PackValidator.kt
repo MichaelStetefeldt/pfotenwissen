@@ -17,15 +17,29 @@ object PackValidator {
     private val PACK_ID = Regex("^[a-z0-9][a-z0-9-]{1,63}$")
     private val ITEM_ID = Regex("^[A-Za-z0-9._-]{1,100}$")
 
+    /** Ids of exercise steps: ticks hang on them, so they never contain "#" or ":" (see content/retired.json). */
+    val STEP_ID = Regex("^[A-Za-z0-9._-]{1,32}$")
+
     const val MAX_QUESTIONS = 10_000
     const val MAX_GAME_ITEMS = 10_000
     const val MAX_ARTICLES = 2_000
+    const val MAX_EXERCISES = 2_000
+    const val MAX_SYNONYM_GROUPS = 2_000
+    const val MAX_SOURCE_LINK_ENTRIES = 5_000
     private const val MAX_SECTIONS = 12
     private const val MAX_POINTS = 12
     private const val MAX_SOURCES = 12
     private const val MAX_LINKS = 50
+    private const val MAX_STEPS = 12
+    /** Terms and targets of one synonym group together. */
+    private const val MAX_TERMS = 12
+    private const val MAX_TERM = 60
+    private const val MAX_LINKS_PER_SOURCE = 4
+    private const val MAX_LINK_LABEL = 60
     /** A whole article is one database row: even with 3-byte characters this stays far below 2 MB. */
     private const val MAX_ARTICLE_CHARS = 60_000
+    /** The same for an exercise. */
+    private const val MAX_EXERCISE_CHARS = 60_000
     private const val MAX_TEXT = 3_000
     private const val MAX_DESCRIPTION = 1_000
     private const val MAX_TITLE = 200
@@ -42,6 +56,11 @@ object PackValidator {
         if (pack.format > supportedFormat) {
             errors += "Das Paket braucht eine neuere App-Version (Format ${pack.format})."
             return Result(errors, warnings)
+        }
+        // Apps up to 0.11 would import such a pack and drop the new content without a word (see ContentPack).
+        if (pack.format < 2 && (pack.exercises.isNotEmpty() || pack.synonyms.isNotEmpty() || pack.sourceLinks.isNotEmpty())) {
+            warnings += "Das Paket hat Übungen, Synonyme oder Quellen-Links, aber Format ${pack.format}: " +
+                "Apps vor 0.12 würden sie still weglassen. Solche Pakete haben Format 2."
         }
         fun checkLength(owner: String, field: String, value: String, max: Int, required: Boolean = false) {
             if (required && value.isBlank()) errors += "$owner: '$field' ist leer."
@@ -182,6 +201,77 @@ object PackValidator {
                 .any { text -> text.any { it < ' ' && it != '\n' && it != '\t' } }
             if (control) errors += "${a.id}: enthält Steuerzeichen."
         }
+
+        if (pack.exercises.size > MAX_EXERCISES) errors += "Zu viele Übungen (${pack.exercises.size})."
+        for (e in pack.exercises) {
+            val id = e.id.take(100)
+            checkCommon(e.id, e.category, e.tags)
+            checkLength(id, "title", e.title, MAX_TITLE, required = true)
+            checkLength(id, "goal", e.goal, MAX_DESCRIPTION, required = true)
+            checkLength(id, "distinction", e.distinction, MAX_DESCRIPTION)
+            checkLength(id, "expectation", e.expectation, MAX_DESCRIPTION)
+            checkLength(id, "basis", e.basis, MAX_TITLE)
+            if (e.steps.size !in 1..MAX_STEPS) errors += "$id: braucht 1–$MAX_STEPS Schritte (${e.steps.size})."
+            val stepIds = mutableSetOf<String>()
+            for (s in e.steps) {
+                if (!STEP_ID.matches(s.id)) {
+                    errors += "$id: ungültige Schritt-ID '${s.id.take(40)}'."
+                } else if (!stepIds.add(s.id)) {
+                    errors += "$id: Schritt-ID '${s.id}' ist doppelt."
+                }
+                checkLength(id, "steps.title", s.title, MAX_TITLE, required = true)
+                checkText(id, "steps.text", s.text)
+                checkLength(id, "steps.criterion", s.criterion, MAX_TITLE)
+            }
+            for ((field, entries) in listOf("rules" to e.rules, "alternatives" to e.alternatives, "safety" to e.safety)) {
+                if (entries.size > MAX_POINTS) errors += "$id: zu viele Einträge in '$field' (${entries.size})."
+                entries.forEach { checkText(id, field, it) }
+            }
+            // Only the form: a link to an article the app does not have is hidden. ContentFilesTest checks the official packs.
+            if (e.articles.size > MAX_LINKS) errors += "$id: zu viele verknüpfte Artikel (${e.articles.size})."
+            if (e.articles.toSet().size != e.articles.size) errors += "$id: verknüpft einen Artikel doppelt."
+            e.articles.filterNot { ITEM_ID.matches(it) }.take(3).forEach { errors += "$id: ungültige Artikel-ID '${it.take(80)}'." }
+            if (e.sources.size > MAX_SOURCES) errors += "$id: zu viele Quellen (${e.sources.size})."
+            e.sources.forEach { checkLength(id, "source", it, MAX_TITLE, required = true) }
+            val texts = listOf(e.title, e.goal, e.distinction, e.expectation, e.basis) +
+                e.steps.flatMap { listOf(it.id, it.title, it.text, it.criterion) } + e.rules + e.alternatives + e.safety + e.articles + e.sources + e.tags
+            val chars = texts.sumOf { it.length }
+            if (chars > MAX_EXERCISE_CHARS) errors += "$id: Übung ist zu lang ($chars von höchstens $MAX_EXERCISE_CHARS Zeichen)."
+            if (texts.any { text -> text.any { it < ' ' && it != '\n' && it != '\t' } }) errors += "$id: enthält Steuerzeichen."
+        }
+
+        // Only the structure: which terms the search can use is up to the search (Thesaurus), which skips the rest.
+        if (pack.synonyms.size > MAX_SYNONYM_GROUPS) errors += "Zu viele Synonymgruppen (${pack.synonyms.size})."
+        pack.synonyms.forEachIndexed { i, group ->
+            val owner = "Synonymgruppe ${i + 1}"
+            if (group.terms.isEmpty()) errors += "$owner: 'terms' ist leer."
+            val count = group.terms.size + group.to.size
+            if (count !in 2..MAX_TERMS) errors += "$owner: braucht 2–$MAX_TERMS Begriffe in 'terms' und 'to' ($count)."
+            for (term in group.terms + group.to) {
+                checkLength(owner, "term", term, MAX_TERM, required = true)
+                if (term.any { it < ' ' }) errors += "$owner: Ein Begriff enthält Steuerzeichen."
+            }
+        }
+
+        if (pack.sourceLinks.size > MAX_SOURCE_LINK_ENTRIES) errors += "Zu viele Einträge in 'sourceLinks' (${pack.sourceLinks.size})."
+        val linked = mutableSetOf<String>()
+        for (entry in pack.sourceLinks) {
+            val owner = "Quelle '${entry.source.take(60)}'"
+            checkLength(owner, "source", entry.source, MAX_TITLE, required = true)
+            if (!linked.add(entry.source)) errors += "$owner: steht mehr als einmal in 'sourceLinks'."
+            if (entry.links.size !in 1..MAX_LINKS_PER_SOURCE) errors += "$owner: braucht 1–$MAX_LINKS_PER_SOURCE Links (${entry.links.size})."
+            entry.links.forEachIndexed { i, link ->
+                // The address itself stays out of the message: it may be anything.
+                if (!isSafeHttpsLink(link.url)) errors += "$owner: Link ${i + 1} ist keine sichere https-Adresse."
+                checkLength(owner, "label", link.label, MAX_LINK_LABEL)
+                if (link.label.any { it < ' ' }) errors += "$owner: Das Label von Link ${i + 1} enthält Steuerzeichen."
+            }
+            if (entry.links.size > 1 && entry.links.any { it.label.isBlank() }) warnings += "$owner: Bei mehreren Links braucht jeder ein Label."
+        }
+        // The importer looks links up by the source text as it stores it: trimmed for questions, exact for the others.
+        val usedSources = pack.questions.mapNotNull { it.source?.trim() }.toSet() + pack.articles.flatMap { it.sources } + pack.exercises.flatMap { it.sources }
+        linked.filterNot { it in usedSources }.forEach { warnings += "Quelle '${it.take(60)}': steht in 'sourceLinks', aber kein Element des Pakets nennt sie." }
+
         return Result(errors.distinct(), warnings.distinct())
     }
 }

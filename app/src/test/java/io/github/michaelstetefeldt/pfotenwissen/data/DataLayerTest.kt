@@ -3,28 +3,36 @@ package io.github.michaelstetefeldt.pfotenwissen.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
+import io.github.michaelstetefeldt.pfotenwissen.core.content.CONTENT_FORMAT
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CategorizeEntry
 import io.github.michaelstetefeldt.pfotenwissen.core.content.CategorizeSet
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentIndex
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
 import io.github.michaelstetefeldt.pfotenwissen.core.content.GameContentKind
+import io.github.michaelstetefeldt.pfotenwissen.core.content.INDEX_FORMAT
 import io.github.michaelstetefeldt.pfotenwissen.core.content.IndexEntry
+import io.github.michaelstetefeldt.pfotenwissen.core.content.PackArticle
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackCategory
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackGames
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackQuestion
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackStatus
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackTopic
+import io.github.michaelstetefeldt.pfotenwissen.core.content.SynonymGroup
 import io.github.michaelstetefeldt.pfotenwissen.core.content.TrueFalseItem
 import io.github.michaelstetefeldt.pfotenwissen.core.content.sha256Hex
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.Focus
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.SessionMode
+import io.github.michaelstetefeldt.pfotenwissen.core.search.ArticleSearchIndex
+import io.github.michaelstetefeldt.pfotenwissen.core.search.Thesaurus
 import io.github.michaelstetefeldt.pfotenwissen.data.content.BundledAssets
 import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetchException
 import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetcher
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackOrigin
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.AppClock
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentNews
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.GameRepository
@@ -32,8 +40,17 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.SettingsRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.UpdateState
 import io.github.michaelstetefeldt.pfotenwissen.games.GameContent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -478,5 +495,118 @@ class DataLayerTest {
     fun sizeLimitsAreReadable() {
         assertEquals("512 KB", io.github.michaelstetefeldt.pfotenwissen.data.content.formatBytes(512L * 1024))
         assertEquals("10 MB", io.github.michaelstetefeldt.pfotenwissen.data.content.formatBytes(10L * 1024 * 1024))
+    }
+
+    @Test
+    fun aSourceListOfANewerStructureIsRefusedAndSkipped() = runTest {
+        val content = repo()
+        content.ensureReady()
+        // A pack format this app reads is fine in the list; the list's own format is what counts.
+        publishTo(indexUrl, pack("mythen", category = "mythen").copy(format = CONTENT_FORMAT), entry = { it.copy(format = CONTENT_FORMAT) })
+        assertEquals(PackStatus.NEW, content.checkForUpdates().offers.single().status)
+
+        val futureUrl = "https://future.example.net/index.json"
+        publishTo(futureUrl, pack("zukunft", category = "zukunft"))
+        val future = ContentJson.encodeIndex(ContentJson.parseIndex(web.pages.getValue(futureUrl).decodeToString()).copy(format = INDEX_FORMAT + 1))
+        web.pages[futureUrl] = future.encodeToByteArray()
+        assertTrue(content.addSource(futureUrl).exceptionOrNull()!!.message!!.contains("neuere Version"))
+        assertNull(db.contentDao().source(futureUrl))
+
+        // Added while it was still of today's structure: the check skips it and says why.
+        web.pages[futureUrl] = ContentJson.encodeIndex(ContentJson.parseIndex(future).copy(format = INDEX_FORMAT)).encodeToByteArray()
+        assertTrue(content.addSource(futureUrl).isSuccess)
+        web.pages[futureUrl] = future.encodeToByteArray()
+        val done = content.checkForUpdates()
+        assertTrue(done.offers.none { it.entry.id == "zukunft" }, done.offers.toString())
+        assertTrue(done.errors.single().contains("neuere Version"), done.errors.toString())
+        assertNotNull(db.contentDao().source(futureUrl)?.lastError)
+    }
+
+    private fun withSynonyms(p: ContentPack, vararg groups: SynonymGroup) = p.copy(format = 2, synonyms = groups.toList())
+
+    private suspend fun storedGroups(topic: String = "hundeerziehung"): List<SynonymGroup> =
+        db.synonymDao().observeForTopic(topic).first().map { SynonymGroup(ContentJson.decodeStrings(it.terms), ContentJson.decodeStrings(it.targets)) }
+
+    private val rute = SynonymGroup(listOf("Rute", "Schwanz"))
+    private val wild = SynonymGroup(listOf("Reh", "Hase"), to = listOf("Wild"))
+    private val bellen = SynonymGroup(listOf("Bellen", "kläffen"))
+
+    @Test
+    fun synonymGroupsAreImportedReplacedAndRemoved() = runTest {
+        val content = repo(bundled = mapOf("basis.json" to bytes(withSynonyms(pack("basis"), rute, wild))))
+        content.ensureReady()
+        assertEquals(listOf(rute, wild), storedGroups(), "in the pack's order")
+
+        // The groups of every pack of the topic, pack by pack.
+        assertTrue(content.importFile(bytes(withSynonyms(pack("extra", category = "extra"), bellen))).isSuccess)
+        assertEquals(listOf(rute, wild, bellen), storedGroups())
+
+        // An update replaces the pack's groups; removing the pack removes them.
+        assertTrue(content.importFile(bytes(withSynonyms(pack("extra", version = 2, category = "extra")))).isSuccess)
+        assertEquals(listOf(rute, wild), storedGroups())
+        assertTrue(content.importFile(bytes(withSynonyms(pack("extra", version = 3, category = "extra"), wild))).isSuccess)
+        assertEquals(listOf(rute, wild, wild), storedGroups())
+        content.uninstall("extra")
+        assertEquals(listOf(rute, wild), storedGroups())
+        assertTrue(storedGroups("katzen").isEmpty())
+    }
+
+    private fun articlePack(articles: Int, version: Int = 1) = withSynonyms(pack("basis", version = version), rute).copy(
+        articles = List(articles) { i ->
+            PackArticle("basis-a$i", "grund", "Artikel $i", summary = listOf("Kurz."), sections = listOf(ArticleSection("Rute", "Die Rute zeigt viel, Artikel $i.")))
+        },
+    )
+
+    /** The index of the topic, collected like the "Wissen" page does, so a test sees every value it gets. */
+    private fun CoroutineScope.indexes(articles: ArticleRepository): Channel<ArticleSearchIndex> {
+        val channel = Channel<ArticleSearchIndex>(Channel.UNLIMITED)
+        launch(Dispatchers.Default) { articles.observeSearchIndex("hundeerziehung").collect { channel.send(it) } }
+        return channel
+    }
+
+    private suspend fun Channel<ArticleSearchIndex>.next(what: String, matches: (ArticleSearchIndex) -> Boolean): ArticleSearchIndex =
+        withTimeout(10_000) { receiveAsFlow().first(matches) }.also { assertTrue(matches(it), what) }
+
+    @Test
+    fun aSynonymGroupThatCannotBeReadDoesNotEmptyTheSearch() = runBlocking<Unit> {
+        val importer = io.github.michaelstetefeldt.pfotenwissen.data.content.ContentImporter(db)
+        importer.import(articlePack(2).copy(synonyms = listOf(rute, wild)), PackOrigin.BUNDLED, null, clock.now())
+        db.openHelper.writableDatabase.execSQL("UPDATE synonym_groups SET terms = '{kaputt' WHERE position = 0")
+        assertEquals(2, db.synonymDao().observeForTopic("hundeerziehung").first().size)
+
+        val index = withTimeout(10_000) { ArticleRepository(db, clock).observeSearchIndex("hundeerziehung").first() }
+        assertEquals(2, index.size, "the readable group and every article are there")
+        assertEquals(listOf("basis-a0", "basis-a1"), index.search("Rute").hits.map { it.articleId })
+    }
+
+    /** K20: an error builds the index without the thesaurus, or empty, for this value only; the next change comes through. */
+    @Test
+    fun theSearchIndexOutlivesAThesaurusThatBreaksIt() = runBlocking<Unit> {
+        val builds = mutableListOf<String>()
+        val articles = ArticleRepository(db, clock) { list, thesaurus ->
+            val withThesaurus = thesaurus !== Thesaurus.EMPTY
+            synchronized(builds) { builds += "${list.size}:$withThesaurus" }
+            when {
+                withThesaurus -> error("Thesaurus kaputt")
+                list.size == 2 -> error("Index kaputt")
+                else -> ArticleSearchIndex.build(list, thesaurus)
+            }
+        }
+        val importer = io.github.michaelstetefeldt.pfotenwissen.data.content.ContentImporter(db)
+        importer.import(articlePack(1), PackOrigin.BUNDLED, null, clock.now())
+        coroutineScope {
+            val indexes = indexes(articles)
+            assertEquals(1, indexes.next("built without the thesaurus") { it.size == 1 }.search("Rute").hits.size)
+
+            importer.import(articlePack(2, version = 2), PackOrigin.BUNDLED, null, clock.now())
+            indexes.next("both builds failed: empty for now") { it.size == 0 }
+
+            importer.import(articlePack(3, version = 3), PackOrigin.BUNDLED, null, clock.now())
+            assertEquals(3, indexes.next("the flow is still alive") { it.size == 3 }.search("Rute").hits.size)
+            coroutineContext.cancelChildren()
+        }
+        synchronized(builds) {
+            assertTrue("1:true" in builds && "1:false" in builds && "3:true" in builds && "3:false" in builds, builds.toString())
+        }
     }
 }
