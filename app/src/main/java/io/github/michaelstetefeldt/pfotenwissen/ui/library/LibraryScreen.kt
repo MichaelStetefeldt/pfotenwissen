@@ -233,7 +233,8 @@ private fun TopicCard(
                         Text(pack.title, style = MaterialTheme.typography.bodyLarge)
                         Text(
                             "Version ${pack.version} · ${pack.questionCount} Fragen · ${pack.gameItemCount} Spielinhalte" +
-                                (if (pack.articleCount > 0) " · ${pack.articleCount} Artikel" else "") + " · ${originLabel(pack.origin)}",
+                                (if (pack.articleCount > 0) " · ${pack.articleCount} Artikel" else "") + exerciseCountLabel(pack.exerciseCount) +
+                                " · ${originLabel(pack.origin)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -247,6 +248,13 @@ private fun TopicCard(
             }
         }
     }
+}
+
+/** " · 12 Übungen" for a pack with exercises, nothing for one without. */
+internal fun exerciseCountLabel(count: Int): String = when {
+    count <= 0 -> ""
+    count == 1 -> " · 1 Übung"
+    else -> " · $count Übungen"
 }
 
 private fun originLabel(origin: PackOrigin) = when (origin) {
@@ -306,6 +314,19 @@ private fun UpdateSection(state: LibraryUiState, onCheck: () -> Unit, onInstall:
     }
 }
 
+/** What an offer in the library brings: a pack that is not there yet, a newer version, or the rest of the same one. */
+internal enum class OfferKind { NEW, UPDATE, COMPLETION }
+
+/**
+ * [OfferKind.COMPLETION]: the installed version again, with what an older app left out of its copy (articles in the
+ * first beta; exercises, synonyms and source links before 0.12). There is no step from one version to another to show.
+ */
+internal fun offerKind(offer: PackOffer): OfferKind = when {
+    offer.status != PackStatus.UPDATE_AVAILABLE -> OfferKind.NEW
+    offer.installedVersion == offer.entry.version -> OfferKind.COMPLETION
+    else -> OfferKind.UPDATE
+}
+
 @Composable
 private fun OfferCard(offer: PackOffer, sourceName: String?, busy: Boolean, onInstall: () -> Unit) {
     val entry = offer.entry
@@ -314,13 +335,14 @@ private fun OfferCard(offer: PackOffer, sourceName: String?, busy: Boolean, onIn
             Text(entry.title, style = MaterialTheme.typography.titleMedium)
             if (entry.description.isNotBlank()) Text(entry.description, style = MaterialTheme.typography.bodyMedium)
             val size = entry.size?.let { " · ${(it + 1023) / 1024} KB" }.orEmpty()
-            val status = if (offer.status == PackStatus.UPDATE_AVAILABLE) {
-                "Update: Version ${offer.installedVersion} → ${entry.version}"
-            } else {
-                "Neu · Version ${entry.version}"
+            val kind = offerKind(offer)
+            val status = when (kind) {
+                OfferKind.NEW -> "Neu · Version ${entry.version}"
+                OfferKind.UPDATE -> "Update: Version ${offer.installedVersion} → ${entry.version}"
+                OfferKind.COMPLETION -> "Ergänzung zu Version ${entry.version}"
             }
             val articles = if (entry.articles > 0) " · ${entry.articles} Artikel" else ""
-            Text("$status · ${entry.questions} Fragen · ${entry.gameItems} Spielinhalte$articles$size", style = MaterialTheme.typography.bodySmall)
+            Text("$status · ${entry.questions} Fragen · ${entry.gameItems} Spielinhalte$articles${exerciseCountLabel(entry.exercises)}$size", style = MaterialTheme.typography.bodySmall)
             if (sourceName != null) Text("Aus der Quelle „$sourceName“", style = MaterialTheme.typography.bodySmall)
             Button(onClick = onInstall, enabled = !busy) {
                 if (busy) {
@@ -328,7 +350,13 @@ private fun OfferCard(offer: PackOffer, sourceName: String?, busy: Boolean, onIn
                     Spacer(Modifier.size(8.dp))
                     Text("Lädt …")
                 } else {
-                    Text(if (offer.status == PackStatus.UPDATE_AVAILABLE) "Aktualisieren" else "Laden")
+                    Text(
+                        when (kind) {
+                            OfferKind.NEW -> "Laden"
+                            OfferKind.UPDATE -> "Aktualisieren"
+                            OfferKind.COMPLETION -> "Ergänzen"
+                        },
+                    )
                 }
             }
         }
