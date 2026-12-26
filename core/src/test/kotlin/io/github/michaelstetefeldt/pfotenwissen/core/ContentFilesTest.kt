@@ -3,6 +3,7 @@ package io.github.michaelstetefeldt.pfotenwissen.core
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentIndex
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentPack
+import io.github.michaelstetefeldt.pfotenwissen.core.content.INDEX_FORMAT
 import io.github.michaelstetefeldt.pfotenwissen.core.content.IndexEntry
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackValidator
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLink
@@ -53,6 +54,9 @@ class ContentFilesTest {
     fun `index and packs are consistent and valid`() {
         val dir = contentDir ?: return
         val (index, packs) = official() ?: return
+        // Every app version reads this one list, and from 0.12 on an app skips a list above its INDEX_FORMAT completely.
+        // A new pack format goes into the entries, never into the format of the list.
+        assertEquals(INDEX_FORMAT, index.format, "index.json: Das Format der Liste bleibt $INDEX_FORMAT, das Paketformat steht je Eintrag")
         assertTrue(index.packs.isNotEmpty(), "index.json listet keine Pakete")
         assertEquals(index.packs.size, index.packs.map { it.id }.toSet().size, "doppelte Paket-IDs im Index")
         val allIds = mutableMapOf<String, String>()
