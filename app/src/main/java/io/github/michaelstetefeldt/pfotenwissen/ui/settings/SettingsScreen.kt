@@ -1,5 +1,6 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.settings
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,12 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.NavigateNext
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Remove
@@ -33,13 +34,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,6 +55,7 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackProfileDialo
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.ConfirmDialog
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.SectionTitle
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.rememberLinkOpener
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -81,13 +84,14 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     }
 }
 
+/** [onLibrary]: only if set, "Inhalte" has a row leading to the library. */
 @Composable
-fun SettingsRoute(onBack: () -> Unit, onComments: () -> Unit) {
+fun SettingsRoute(onBack: () -> Unit, onComments: () -> Unit, onLibrary: (() -> Unit)? = null) {
     val vm = appViewModel { SettingsViewModel(it) }
     val settings by vm.settings.collectAsStateWithLifecycle()
     val resetDone by vm.resetDone.collectAsStateWithLifecycle()
     val unsent by vm.unsentComments.collectAsStateWithLifecycle()
-    SettingsScreen(settings, resetDone, vm::update, vm::resetProgress, onBack, onComments, unsent)
+    SettingsScreen(settings, resetDone, vm::update, vm::resetProgress, onBack, onComments, unsent, onLibrary)
 }
 
 @Composable
@@ -99,13 +103,14 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onComments: () -> Unit = {},
     unsentComments: Int = 0,
+    onLibrary: (() -> Unit)? = null,
+    scrollState: ScrollState = rememberScrollState(),
 ) {
     var confirmReset by rememberSaveable { mutableStateOf(false) }
     var editingProfile by rememberSaveable { mutableStateOf(false) }
-    val uriHandler = LocalUriHandler.current
     Scaffold(topBar = { AppTopBar("Einstellungen", onBack = onBack) }) { padding ->
         Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.padding(padding).fillMaxSize().verticalScroll(scrollState).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             SectionTitle("Lernen")
@@ -190,11 +195,27 @@ fun SettingsScreen(
             )
 
             SectionTitle("Inhalte")
+            if (onLibrary != null) {
+                ClickRow(
+                    title = "Bibliothek: Inhalte und Quellen",
+                    subtitle = null,
+                    onClick = onLibrary,
+                    icon = Icons.AutoMirrored.Rounded.NavigateNext,
+                    clickLabel = "Öffnen",
+                )
+            }
             SwitchRow(
                 title = "Täglich nach neuen Inhalten suchen",
                 subtitle = "Lädt nur die kleine Paketliste und fragt bei GitHub nach einer neuen App-Version. Installiert wird nur, was du antippst.",
                 checked = settings.autoUpdateCheck,
                 onChange = { v -> onChange { it.copy(autoUpdateCheck = v) } },
+            )
+            SwitchRow(
+                title = "Quellen als Links",
+                subtitle = "Quellen unter Artikeln, Fragen und Übungen öffnen sich beim Antippen im Browser, meist bei doi.org oder auf " +
+                    "amtlichen Seiten. Ausgeschaltet geht die App dafür nie ins Internet.",
+                checked = settings.sourceLinks,
+                onChange = { v -> onChange { it.copy(sourceLinks = v) } },
             )
 
             SectionTitle("Kommentare und Rückmeldung")
@@ -223,35 +244,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            SectionTitle("Über")
-            Text("Pfotenwissen ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyLarge)
-            Text(
-                "Die Fragen folgen dem aktuellen Stand belohnungsbasierten, gewaltfreien Trainings. " +
-                    "Sie ersetzen keinen tierärztlichen Rat und keine Verhaltensberatung – bei Schmerzen, Angst oder Aggression bitte Fachleute fragen.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Text(
-                "Wie die Inhalte entstanden sind: KI-gestützt nach einer festen fachlichen Vorgabe geschrieben und in " +
-                    "mehreren unabhängigen Durchgängen geprüft – von einer Fachperson aber noch nicht. Fehler entdeckt? " +
-                    "Schreib einen Kommentar unter die Erklärung oder den Artikel und übertrage ihn unter „Meine Kommentare“.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Text(
-                "Lizenzen: Programmcode MIT, Fragen und Erklärungen CC BY-SA 4.0. " +
-                    "Verwendete Bibliotheken (AndroidX, Kotlin) stehen unter der Apache-Lizenz 2.0.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            var linkFailed by remember { mutableStateOf(false) }
-            TextButton(onClick = {
-                // No browser (e.g. a restricted profile) must not crash the app.
-                linkFailed = runCatching { uriHandler.openUri(BuildConfig.PROJECT_URL) }.isFailure
-            }) { Text("Projekt auf GitHub öffnen") }
-            if (linkFailed) {
-                SelectionContainer {
-                    Text("Kein Browser gefunden. Adresse: ${BuildConfig.PROJECT_URL}", style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            AboutSection()
         }
     }
     if (editingProfile) {
@@ -267,8 +260,8 @@ fun SettingsScreen(
     if (confirmReset) {
         ConfirmDialog(
             title = "Fortschritt zurücksetzen?",
-            text = "Gelöscht werden: Antworten, Fehlertraining, Wochenziel-Verlauf, Spiel-Bestwerte und die Gelesen-Häkchen der Artikel. " +
-                "Die Inhalte bleiben installiert, deine Kommentare bleiben erhalten.",
+            text = "Gelöscht werden: Antworten, Fehlertraining, Wochenziel-Verlauf, Spiel-Bestwerte, die Gelesen-Häkchen der Artikel " +
+                "und die abgehakten Übungsschritte. Die Inhalte bleiben installiert, deine Kommentare bleiben erhalten.",
             confirmLabel = "Zurücksetzen",
             onConfirm = {
                 onReset()
@@ -282,20 +275,53 @@ fun SettingsScreen(
 private const val MIN_GOAL = 1
 private const val MAX_GOAL = 7
 
+/**
+ * "Über", the last section: version, how the content treats training approaches and how it came about, the trainer's
+ * credit (see [SHOW_TRAINER_CREDIT]), licences and the project. [showTrainerCredit] is there for tests.
+ */
 @Composable
-private fun ClickRow(title: String, subtitle: String, onClick: () -> Unit) {
+internal fun AboutSection(showTrainerCredit: Boolean = SHOW_TRAINER_CREDIT) {
+    val links = rememberLinkOpener()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionTitle("Über")
+        Text("Pfotenwissen ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyLarge)
+        Text(ABOUT_APPROACHES, style = MaterialTheme.typography.bodySmall)
+        Text(ABOUT_ORIGIN, style = MaterialTheme.typography.bodySmall)
+        if (showTrainerCredit) {
+            Text(TRAINER_CREDIT, style = MaterialTheme.typography.bodyMedium)
+            Text(TRAINER_NOTE, style = MaterialTheme.typography.bodySmall)
+            TextButton(
+                onClick = { links.open(TRAINER_URL) },
+                modifier = Modifier.semantics { contentDescription = TRAINER_WEBSITE_DESCRIPTION },
+            ) { Text(TRAINER_WEBSITE) }
+        }
+        Text(ABOUT_LICENSES, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = { links.open(BuildConfig.PROJECT_URL) }) { Text("Projekt auf GitHub öffnen") }
+    }
+}
+
+@Composable
+private fun ClickRow(
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+    icon: ImageVector = Icons.Rounded.Edit,
+    clickLabel: String = "Ändern",
+) {
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(onClickLabel = "Ändern", role = Role.Button, onClick = onClick),
+            .clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
-        Icon(Icons.Rounded.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
