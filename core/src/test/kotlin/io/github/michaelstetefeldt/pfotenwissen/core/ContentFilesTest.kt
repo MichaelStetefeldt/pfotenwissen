@@ -69,13 +69,17 @@ class ContentFilesTest {
             assertEquals(entry.topic, pack.topic.id)
             assertEquals(entry.questions, pack.questions.size, "Fragenanzahl im Index veraltet")
             assertEquals(entry.gameItems, pack.games.size, "Spielinhalte im Index veraltet")
+            // The counts are the update rule: an app with the same version and fewer of them fetches the pack again.
+            // Too high a count would offer the same update again and again, too low one would never complete a copy
+            // that an app before 0.12 imported without exercises, synonym groups and source links.
             assertEquals(entry.articles, pack.articles.size, "Artikelanzahl im Index veraltet")
             assertEquals(entry.exercises, pack.exercises.size, "Übungsanzahl im Index veraltet")
-            // Apps decide by the index entry whether they can load a pack at all (format 2 is "braucht eine neuere App-Version" for 0.11).
-            assertEquals(entry.format, pack.format, "Format im Index passt nicht zu ${entry.file}")
-            if (pack.exercises.isNotEmpty() || pack.synonyms.isNotEmpty() || pack.sourceLinks.isNotEmpty()) {
-                assertTrue(pack.format >= 2, "${entry.file}: Übungen, Synonyme oder Quellen-Links brauchen Format 2")
-            }
+            assertEquals(entry.synonyms, pack.synonyms.size, "Zahl der Synonymgruppen im Index veraltet")
+            assertEquals(entry.sourceLinks, pack.sourceLinks.size, "Zahl der Einträge in sourceLinks im Index veraltet")
+            // Variant A (K7): apps 0.9 to 0.11 read format 1 only, and they keep getting every content update. The new
+            // content is optional fields of format 1; a format above it would cut those apps off.
+            assertEquals(LEGACY_FORMAT, entry.format, "${entry.file}: Index-Einträge bleiben Format $LEGACY_FORMAT")
+            assertEquals(LEGACY_FORMAT, pack.format, "${entry.file}: Pakete bleiben Format $LEGACY_FORMAT")
             val result = PackValidator.validate(pack)
             if (!result.isValid) fail("${entry.file}:\n" + result.errors.joinToString("\n"))
             assertTrue(result.warnings.isEmpty(), "${entry.file}: " + result.warnings.joinToString())
@@ -170,6 +174,9 @@ class ContentFilesTest {
     }
 
     private companion object {
+        /** The only pack format apps 0.9 to 0.11 read. */
+        const val LEGACY_FORMAT = 1
+
         /** Same rule as the app (PackValidator). */
         val ITEM_ID = Regex("^[A-Za-z0-9._-]{1,100}$")
         val RETIRED_LISTS = listOf("questions", "games", "articles", "exercises", "steps")

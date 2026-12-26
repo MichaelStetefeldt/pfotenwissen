@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
 """Updates content/index.json from the pack files in content/packs/.
 
-For every pack the script fills in id, topic, title, description, version, sha256, size and the
-number of questions and game items. Settings that only live in the index (e.g. "bundled") are kept.
+For every pack the script fills in id, topic, title, description, version, sha256, size, format and
+the lengths of its lists (questions, game items, articles, exercises, synonym groups, source links).
+Settings that only live in the index (e.g. "bundled") are kept.
 
     python3 tools/build_index.py          # update content/index.json
     python3 tools/build_index.py --check  # only check (exit code 1 if the index is outdated), used in CI
 
 The app checks sha256 and size on download, so the index must be rebuilt after every pack change.
 A pack whose content changed needs a higher "version" - otherwise installed apps never get the change.
+
+The counts are part of the update rule: apps before 0.12 import a pack without its exercises, synonym
+groups and source links. An app that has the same version with fewer of them fetches it again, so the
+counts must be exactly the lengths in the pack.
+
+Every app reads this one list: its own "format" stays 1 (from 0.12 on, an app skips a list of a higher
+format completely). A new pack format goes into the entries, never into the format of the list.
 """
 from __future__ import annotations
 
@@ -25,6 +33,9 @@ CONTENT = ROOT / "content"
 INDEX = CONTENT / "index.json"
 PACKS = CONTENT / "packs"
 GAME_KINDS = ("truefalse", "pairs", "categorize", "sequences", "scenarios")
+# Lists the index counts by name: apps before 0.12 drop the last three (see the update rule above).
+COUNTED_LISTS = ("articles", "exercises", "synonyms", "sourceLinks")
+INDEX_FORMAT = 1  # same as the app (Models.kt)
 PACK_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")  # same rule as the app (PackValidator)
 
 
@@ -53,7 +64,7 @@ def entry_for(path: pathlib.Path, previous: dict | None) -> dict:
         "size": len(raw),
         "questions": len(pack.get("questions", [])),
         "gameItems": sum(len(games.get(k, [])) for k in GAME_KINDS),
-        "articles": len(pack.get("articles", [])),
+        **{name: len(pack.get(name, [])) for name in COUNTED_LISTS},
         "format": pack.get("format", 1),
         "bundled": bool(previous.get("bundled", False)) if previous else False,
     }
@@ -83,8 +94,13 @@ def build(index: dict) -> dict:
     entries.sort(key=lambda e: order.get(e["id"], len(order)))
     for gone in sorted(set(previous) - seen):
         print(f"Hinweis: Paket '{gone}' hat keine Datei mehr und wird aus dem Index entfernt.", file=sys.stderr)
+    if index.get("format", INDEX_FORMAT) != INDEX_FORMAT:
+        raise SystemExit(
+            f"content/index.json hat format {index.get('format')!r}, muss aber {INDEX_FORMAT} bleiben: Apps ab 0.12 "
+            "überspringen eine Liste mit höherem Format ganz. Ein neues Paketformat gehört in die Einträge."
+        )
     result = {
-        "format": index.get("format", 1),
+        "format": INDEX_FORMAT,
         "name": index.get("name", "Pfotenwissen"),
         "updated": index.get("updated"),
         "packs": entries,
@@ -102,7 +118,7 @@ def main() -> int:
     index = load_json(INDEX) if INDEX.exists() else {"format": 1, "name": "Pfotenwissen", "packs": []}
     result = build(index)
     if args.check:
-        if result["packs"] != index.get("packs"):
+        if result["packs"] != index.get("packs") or "format" not in index:
             print("content/index.json ist veraltet. Bitte 'python3 tools/build_index.py' ausführen.", file=sys.stderr)
             return 1
         print(f"Index aktuell: {len(result['packs'])} Pakete.")
@@ -110,7 +126,11 @@ def main() -> int:
     INDEX.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for e in result["packs"]:
         flag = "mitgeliefert" if e["bundled"] else "online"
-        print(f"{e['id']} v{e['version']}: {e['questions']} Fragen, {e['gameItems']} Spielinhalte, {e['size']} Bytes ({flag})")
+        print(
+            f"{e['id']} v{e['version']}: {e['questions']} Fragen, {e['gameItems']} Spielinhalte, {e['articles']} Artikel, "
+            f"{e['exercises']} Übungen, {e['synonyms']} Synonymgruppen, {e['sourceLinks']} Quellen mit Links, "
+            f"{e['size']} Bytes ({flag})"
+        )
     return 0
 
 

@@ -12,31 +12,57 @@ data class PackOffer(
     val installedVersion: Int?,
 )
 
+/**
+ * The optional content of a pack, counted as the lengths of its lists: in the index entry ([IndexEntry.contentCounts])
+ * and for an installed pack, by the importer, the lengths of the pack it imported - never what it kept of them.
+ *
+ * An app that cannot store a kind imports a pack without it and without a word: the first beta dropped [articles], apps
+ * before 0.12 drop [exercises], [synonyms] and [sourceLinks]. Its copy then counts less than the same version offers.
+ */
+data class ContentCounts(
+    val articles: Int = 0,
+    val exercises: Int = 0,
+    val synonyms: Int = 0,
+    val sourceLinks: Int = 0,
+) {
+    /** True if [offered] has more of any kind than this installed copy. */
+    fun lacksAnyOf(offered: ContentCounts): Boolean =
+        offered.articles > articles || offered.exercises > exercises || offered.synonyms > synonyms || offered.sourceLinks > sourceLinks
+}
+
+/** What the pack behind this entry has, as `tools/build_index.py` counts it. */
+val IndexEntry.contentCounts: ContentCounts get() = ContentCounts(articles, exercises, synonyms, sourceLinks)
+
+/** What this pack has; the importer stores the same lengths. */
+val ContentPack.contentCounts: ContentCounts get() = ContentCounts(articles.size, exercises.size, synonyms.size, sourceLinks.size)
+
 /** Compares an online index with the installed packs and works out what can be installed or updated. */
 object UpdatePlanner {
 
-    /**
-     * [installedArticles]: articles per installed pack. An app version without article support (the first
-     * beta) installs a pack and silently drops its articles; at the same version the pack then counts as
-     * outdated, so the articles are fetched once the app can show them.
-     */
+    /** [installedCounts]: the [ContentCounts] of each installed pack, see [statusFor]. */
     fun plan(
         indexUrl: String,
         index: ContentIndex,
         installed: Map<String, Int>,
         supportedFormat: Int = CONTENT_FORMAT,
-        installedArticles: Map<String, Int> = emptyMap(),
+        installedCounts: Map<String, ContentCounts> = emptyMap(),
     ): List<PackOffer> = index.packs.map { entry ->
         val installedVersion = installed[entry.id]
-        val status = statusFor(entry, installedVersion, installedArticles[entry.id], supportedFormat)
+        val status = statusFor(entry, installedVersion, installedCounts[entry.id], supportedFormat)
         PackOffer(entry, indexUrl, resolve(indexUrl, entry.file), status, installedVersion)
     }
 
-    fun statusFor(entry: IndexEntry, installedVersion: Int?, installedArticles: Int?, supportedFormat: Int = CONTENT_FORMAT): PackStatus = when {
+    /**
+     * An installed pack of the same version counts as outdated if its [installedCounts] lack content the entry offers:
+     * an older app imported it and dropped what it could not store. So that content is fetched once the app can show
+     * it; afterwards the counts are the same and nothing is offered again. Without counts (null) only the version
+     * counts.
+     */
+    fun statusFor(entry: IndexEntry, installedVersion: Int?, installedCounts: ContentCounts?, supportedFormat: Int = CONTENT_FORMAT): PackStatus = when {
         entry.format > supportedFormat -> PackStatus.INCOMPATIBLE
         installedVersion == null -> PackStatus.NEW
         entry.version > installedVersion -> PackStatus.UPDATE_AVAILABLE
-        entry.version == installedVersion && installedArticles != null && entry.articles > installedArticles -> PackStatus.UPDATE_AVAILABLE
+        entry.version == installedVersion && installedCounts != null && installedCounts.lacksAnyOf(entry.contentCounts) -> PackStatus.UPDATE_AVAILABLE
         else -> PackStatus.INSTALLED
     }
 

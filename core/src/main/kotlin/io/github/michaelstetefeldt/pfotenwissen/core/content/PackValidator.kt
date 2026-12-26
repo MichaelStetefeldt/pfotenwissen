@@ -57,11 +57,6 @@ object PackValidator {
             errors += "Das Paket braucht eine neuere App-Version (Format ${pack.format})."
             return Result(errors, warnings)
         }
-        // Apps up to 0.11 would import such a pack and drop the new content without a word (see ContentPack).
-        if (pack.format < 2 && (pack.exercises.isNotEmpty() || pack.synonyms.isNotEmpty() || pack.sourceLinks.isNotEmpty())) {
-            warnings += "Das Paket hat Übungen, Synonyme oder Quellen-Links, aber Format ${pack.format}: " +
-                "Apps vor 0.12 würden sie still weglassen. Solche Pakete haben Format 2."
-        }
         fun checkLength(owner: String, field: String, value: String, max: Int, required: Boolean = false) {
             if (required && value.isBlank()) errors += "$owner: '$field' ist leer."
             if (value.length > max) errors += "$owner: '$field' ist zu lang (${value.length} von höchstens $max Zeichen)."

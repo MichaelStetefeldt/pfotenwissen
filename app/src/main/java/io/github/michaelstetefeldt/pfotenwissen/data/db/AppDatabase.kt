@@ -54,8 +54,9 @@ class Converters {
     exportSchema = true,
     // Each version only adds tables and columns (with a default, or nullable): Room migrates automatically and keeps
     // all data. Version 2: articles, read articles, comments, packs.articleCount. Version 3: exercises, ticked exercise
-    // steps (user data), synonym groups, packs.exerciseCount, questions.sourceLinks. Every schema file in app/schemas
-    // stays committed: the migration test and every later migration need them.
+    // steps (user data), synonym groups, packs.exerciseCount, packs.synonymCount, packs.sourceLinkCount,
+    // questions.sourceLinks. Every schema file in app/schemas stays committed: the migration test and every later
+    // migration need them.
     autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @TypeConverters(Converters::class)

@@ -74,7 +74,6 @@ class SourceLinksImportTest {
         exerciseSources: List<String> = listOf(twoWorks, study),
         links: List<SourceLinkEntry> = listOf(SourceLinkEntry(study, studyLink), SourceLinkEntry(twoWorks, twoLinks)),
     ) = ContentPack(
-        format = 2,
         id = id,
         version = version,
         title = "Paket $id",

@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentCounts
 
 @Entity(tableName = "topics")
 data class TopicEntity(
@@ -30,9 +31,21 @@ data class PackEntity(
     val gameItemCount: Int,
     /** Added in database version 2; packs installed before have 0 until their next update. */
     @ColumnInfo(defaultValue = "0") val articleCount: Int = 0,
-    /** Added in database version 3, like [articleCount]. */
+    /**
+     * Added in database version 3, like [articleCount]. Like all counts here: the length of the imported pack's list,
+     * never what was kept of it, so the index of the same version shows the same count and nothing is offered again.
+     * A pack an app before 0.12 imported has 0 here: it dropped these lists, and the same version is fetched again
+     * (see [contentCounts]).
+     */
     @ColumnInfo(defaultValue = "0") val exerciseCount: Int = 0,
+    /** Added in database version 3, see [exerciseCount]. */
+    @ColumnInfo(defaultValue = "0") val synonymCount: Int = 0,
+    /** Added in database version 3, see [exerciseCount]: the entries of the pack's `sourceLinks`. */
+    @ColumnInfo(defaultValue = "0") val sourceLinkCount: Int = 0,
 )
+
+/** What the installed pack brought, for the update rule (`UpdatePlanner.statusFor`). */
+val PackEntity.contentCounts: ContentCounts get() = ContentCounts(articleCount, exerciseCount, synonymCount, sourceLinkCount)
 
 @Entity(tableName = "categories", primaryKeys = ["topicId", "id"])
 data class CategoryEntity(

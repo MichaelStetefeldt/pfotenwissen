@@ -7,6 +7,7 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.PackOffer
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackStatus
 import io.github.michaelstetefeldt.pfotenwissen.core.content.PackValidator
 import io.github.michaelstetefeldt.pfotenwissen.core.content.UpdatePlanner
+import io.github.michaelstetefeldt.pfotenwissen.core.content.contentCounts
 import io.github.michaelstetefeldt.pfotenwissen.core.content.sha256Hex
 import io.github.michaelstetefeldt.pfotenwissen.data.content.BundledAssets
 import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetcher
@@ -17,6 +18,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.db.PackEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.PackOrigin
 import io.github.michaelstetefeldt.pfotenwissen.data.db.SourceEntity
 import io.github.michaelstetefeldt.pfotenwissen.data.db.TopicEntity
+import io.github.michaelstetefeldt.pfotenwissen.data.db.contentCounts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -118,10 +120,11 @@ class ContentRepository(
             if (!PackValidator.validate(pack).isValid) continue
             val installed = content.pack(pack.id)
             // Same version again only if it came from the APK (content may have changed in a local build) or if
-            // its articles are missing: the first beta could not store articles and dropped them on download.
+            // content of it is missing that an older app dropped on download: the first beta stored no articles, apps
+            // before 0.12 no exercises, synonym groups and source links (the rule of UpdatePlanner.statusFor).
             // A newer version downloaded from the library is never replaced by an older bundled one.
             val wanted = installed == null || installed.version < pack.version ||
-                (installed.version == pack.version && (installed.origin == PackOrigin.BUNDLED || installed.articleCount < pack.articles.size))
+                (installed.version == pack.version && (installed.origin == PackOrigin.BUNDLED || installed.contentCounts.lacksAnyOf(pack.contentCounts)))
             if (!wanted) continue
             try {
                 importer.import(pack, PackOrigin.BUNDLED, sourceUrl = null, now = clock.now())
@@ -171,7 +174,7 @@ class ContentRepository(
         val now = clock.now()
         val installedPacks = content.packs().associateBy { it.id }
         val installed = installedPacks.mapValues { it.value.version }
-        val installedArticles = installedPacks.mapValues { it.value.articleCount }
+        val installedCounts = installedPacks.mapValues { it.value.contentCounts }
         val offers = mutableListOf<PackOffer>()
         val errors = mutableListOf<String>()
         val sources = content.sources().filter { it.enabled }.sortedByDescending { it.builtIn } // official first
@@ -183,7 +186,7 @@ class ContentRepository(
                 val index = ContentJson.parseIndex(bytes.decodeToString())
                 // A list of another structure might read as something it does not say: nothing of it is offered.
                 if (index.format > INDEX_FORMAT) throw IllegalStateException(NEWER_INDEX)
-                offers += UpdatePlanner.plan(source.url, index, installed, installedArticles = installedArticles).filter { offer ->
+                offers += UpdatePlanner.plan(source.url, index, installed, installedCounts = installedCounts).filter { offer ->
                     installedPacks[offer.entry.id]?.let { mayUpdate(it, source.url) } ?: true
                 }
                 content.updateSourceCheck(source.url, index.name.ifBlank { source.name }, now, null)
@@ -305,7 +308,10 @@ class ContentRepository(
         return pack
     }
 
-    /** After an install the cached offer list must reflect the new versions. */
+    /**
+     * After an install the cached offer list must reflect the new versions - and the new counts: a pack fetched again
+     * at the same version is up to date now, one that still lacks content stays an update.
+     */
     private suspend fun refreshOffers() {
         val state = _updateState.value as? UpdateState.Done ?: return
         val installed = content.packs().associateBy { it.id }
@@ -314,7 +320,7 @@ class ContentRepository(
             val status = if (offer.status == PackStatus.INCOMPATIBLE) {
                 PackStatus.INCOMPATIBLE
             } else {
-                UpdatePlanner.statusFor(offer.entry, pack?.version, pack?.articleCount)
+                UpdatePlanner.statusFor(offer.entry, pack?.version, pack?.contentCounts)
             }
             offer.copy(status = status, installedVersion = pack?.version)
         }
