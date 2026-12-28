@@ -220,7 +220,8 @@ object SampleData {
         id = "hundeerziehung-grundwissen",
         topicId = "hundeerziehung",
         title = "Hundeerziehung – Grundwissen",
-        description = "",
+        description = "Lernen, Belohnung, Signale, Leine, Welpen, Körpersprache, Stress, Alltag, Problemverhalten und Trainingsansätze. " +
+            "Dazu Übungen zum Mitmachen (ab App-Version 0.12).",
         version = 1,
         origin = PackOrigin.BUNDLED,
         sourceUrl = null,
@@ -235,7 +236,7 @@ object SampleData {
             id = "hundeerziehung-mythen",
             topic = "hundeerziehung",
             title = "Mythen & Faktencheck",
-            description = "Verbreitete Irrtümer über Hunde – und was die Forschung dazu sagt.",
+            description = "Verbreitete Annahmen über Hunde und was Studien dazu zeigen.",
             version = 1,
             file = "packs/hundeerziehung-mythen.json",
             size = 61_000,
