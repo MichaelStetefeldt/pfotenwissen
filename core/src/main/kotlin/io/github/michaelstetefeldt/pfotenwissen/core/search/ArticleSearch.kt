@@ -48,7 +48,8 @@ data class SearchResult(val words: List<String>, val hits: List<SearchHit>, val 
  *   of the same verb ("frisst" and "fressen", see [SearchText.wordForms]; "springt … an" and "anspringen", see
  *   [SearchText.separableVerbs]),
  * - its stem starts the word ("beiß" → "Beißhemmung", "welpe" → "Welpengruppe"); a stem of only 4 letters is no
- *   reliable start, then the word itself has to be one ("recht" does not find "rechnen"),
+ *   reliable start, then the word itself has to be one ("recht" does not find "rechnen"). The other forms of a strong
+ *   verb are no start of words either, those would be words of other verbs ("lesen" finds "liest", but no "ließen"),
  * - it is part of a compound word ("Angst" → "Geräuschangst", "Leine" → "Hundeleine"). Where the front is no word of
  *   the articles ("Tisch" in "praktisch", "Spiel" in "Beispiel"), those letters are never counted as found, and they
  *   only weakly match (and are shown in bold) if the word occurs nowhere else,
@@ -66,13 +67,15 @@ data class SearchResult(val words: List<String>, val hits: List<SearchHit>, val 
  *
  * Two neighbouring query words that the articles write as one ("Maul Korb" → "Maulkorb") are searched for both ways:
  * an article counts by the reading that fits it better, the two words or that one word, which stands for both. The same
- * goes for two query words that a two-word term of the thesaurus has ("zieht an der Leine" → "Leinenführigkeit").
+ * goes for two query words that a two-word term of the thesaurus has ("zieht an der Leine" → "Leinenführigkeit"), also
+ * in other forms ("frisst Kot" for "Kot fressen").
  *
  * An article scores the sum over the query words of rarity (words in nearly every article, such as "Hund",
  * weigh almost nothing) × quality of the best match × weight of the field it stands in. Articles that contain
  * more meaningful query words come first; equal scores keep the order of [build] (chapter, then article).
  *
- * Searching is safe from several threads at once.
+ * Searching is safe from several threads at once. The thesaurus comes from the packs: should it ever break a search,
+ * the query is searched for without it.
  */
 class ArticleSearchIndex private constructor(
     private val articles: List<IndexedArticle>,
@@ -94,13 +97,38 @@ class ArticleSearchIndex private constructor(
     val size: Int get() = articles.size
 
     /**
-     * What a word other than the one typed matches, at full strength: a synonym, another form of a verb, a separable verb.
-     * Matching a word goes once over the whole vocabulary, so each is matched once per index and kept, for searches on
-     * any thread. Only words of the thesaurus, of the fixed list of verb forms and words the articles know get here.
+     * What a word other than the one typed matches, at full strength: a synonym, another form of a verb, a separable verb
+     * (the forms of strong verbs that are no infinitive are in [formTerms]). Matching a word goes once over the whole
+     * vocabulary, so each is matched once per index and kept, for searches on any thread. Only words of the thesaurus,
+     * of the fixed list of verb forms and words the articles know get here.
      */
     private val alternativeTerms = ConcurrentHashMap<String, Term>()
 
-    fun search(query: String): SearchResult {
+    /** The same for forms of strong verbs that are no infinitive ("liest", "lies"): they start no words ([formTerm]). */
+    private val formTerms = ConcurrentHashMap<String, Term>()
+
+    /** This index without the thesaurus, should the thesaurus break a search ([search]); everything else is shared. */
+    private val withoutThesaurus: ArticleSearchIndex by lazy {
+        ArticleSearchIndex(articles, words, wordIds, stemIds, sorted, stopword, postArticles, postWeights, Thesaurus.EMPTY)
+    }
+
+    /**
+     * The articles that match [query], best first. The thesaurus comes from the packs and is only read here: should it
+     * ever break a search, the query is searched for again without it. That search loses the synonyms of every group,
+     * not only those of a broken one, but still finds what its own words find.
+     */
+    fun search(query: String): SearchResult = try {
+        find(query)
+    } catch (e: RuntimeException) {
+        if (thesaurus.isEmpty) throw e
+        withoutThesaurus.find(query)
+    }
+
+    /**
+     * [search] without the second try: what [query] finds with the thesaurus as it is, or the error that breaks the
+     * search. For tests, as [search] would hide that error.
+     */
+    internal fun find(query: String): SearchResult {
         val distance = PrefixDistance()
         val queryTerms = SearchText.queryTerms(query)
         val joined = writtenApart(queryTerms)
@@ -111,18 +139,19 @@ class ArticleSearchIndex private constructor(
         val seenStems = queryTerms.mapTo(HashSet()) { it.stem }
         // Words of the thesaurus that were searched for as well, by stem, as the pack writes them.
         val also = LinkedHashMap<String, String>()
-        // Stems of the alternatives a query word took: one word of an article never counts for two query words.
-        val claimed = HashSet<String>()
+        // Stems of the alternatives a query word took, and which one (its index): one word of an article never counts for
+        // two query words.
+        val claimed = HashMap<String, Int>()
         val verbs = separableVerbs(query, queryTerms)
         // Per query word everything it matches; a compound that occurs nowhere can become several terms.
         val wordTerms = queryTerms.mapIndexed { k, q ->
-            ArrayList<Term>().also { collect(q.word, q.stem, factor = 1f, depth = 0, it, seenStems, distance, also, claimed, verbs[k].orEmpty()) }
+            ArrayList<Term>().also { collect(q.word, q.stem, factor = 1f, depth = 0, it, seenStems, distance, also, claimed, k, verbs[k].orEmpty()) }
         }
         // The readings of two words compete with the words on their own (see below), so they may use any alternative.
-        val joinedTerms = joined.mapValues { (_, j) ->
-            withAlternatives(match(j.word, j.stem, factor = 1f, maxTypos = 0, distance), alternatives(j.word, j.stem, 1f, seenStems, HashSet()), also)
+        val joinedTerms = joined.mapValues { (k, j) ->
+            withAlternatives(match(j.word, j.stem, factor = 1f, maxTypos = 0, distance), alternatives(j.word, j.stem, 1f, seenStems, HashMap(), k), also)
         }
-        val pairs = thesaurusPairs(queryTerms, joined, seenStems, also)
+        val pairs = thesaurusPairs(queryTerms, joined, verbs, seenStems, claimed, also)
         val terms = wordTerms.flatten() + joinedTerms.values + pairs.values.map { it.second }
 
         // Two query words that also make one reading: written apart ("Maul Korb"), or a two-word term of the thesaurus.
@@ -175,13 +204,18 @@ class ArticleSearchIndex private constructor(
     /**
      * Two query words that a two-word term of the thesaurus has, in either order, by the index of the first: the second
      * and what the term finds. Neighbours only, filler words between them do not count ("zieht an der Leine"); for a
-     * separable verb one other word may stand between them ("lässt den Ball nicht los"). Words written apart ([joined])
-     * come first: a pair only takes words that are still free.
+     * separable verb one other word may stand between them ("lässt den Ball nicht los"). As for a word alone, a term
+     * also counts for the other forms of its words ([sameWord]: "frisst Kot" for "Kot fressen"). Words written apart
+     * ([joined]) come first: a pair only takes words that are still free. Of what the term finds, a pair leaves out what
+     * another query word took ([claimed]), which counts for that word; what its own two words took it may use, as it
+     * competes with them (see [search]).
      */
     private fun thesaurusPairs(
         terms: List<QueryTerm>,
         joined: Map<Int, QueryTerm>,
+        verbs: Map<Int, List<String>>,
         seenStems: Set<String>,
+        claimed: MutableMap<String, Int>,
         also: MutableMap<String, String>,
     ): Map<Int, Pair<Int, Term>> {
         if (!thesaurus.hasPairs || terms.size < 2) return emptyMap()
@@ -190,21 +224,34 @@ class ArticleSearchIndex private constructor(
             taken[k] = true
             taken[k + 1] = true
         }
+        // The stems a query word is looked up by: its own, then those of its other forms.
+        val keys = terms.mapIndexed { k, q -> (listOf(q.stem) + sameWord(q.word, verbs[k].orEmpty()).map(SearchText::stem)).distinct() }
         val out = HashMap<Int, Pair<Int, Term>>()
         for (i in terms.indices) {
             if (taken[i]) continue
             for (j in i + 1..minOf(i + MAX_SEPARABLE_GAP, terms.lastIndex)) {
                 if (taken[j]) continue
-                val pair = thesaurus.pair(terms[i].stem, terms[j].stem) ?: continue
                 val gap = terms[j].position - terms[i].position
-                if (gap > (if (pair.separable) MAX_SEPARABLE_GAP else 1)) continue
+                val synonyms = LinkedHashMap<String, Synonym>()
+                for (a in keys[i]) {
+                    for (b in keys[j]) {
+                        val pair = thesaurus.pair(a, b) ?: continue
+                        if (gap > (if (pair.separable) MAX_SEPARABLE_GAP else 1)) continue
+                        for (synonym in pair.synonyms) synonyms.putIfAbsent(synonym.stem, synonym)
+                    }
+                }
                 val used = ArrayList<Alternative>()
-                for (synonym in pair.synonyms) {
+                for (synonym in synonyms.values) {
+                    val by = claimed[synonym.stem]
+                    if (synonym.stem in seenStems || (by != null && by != i && by != j)) continue
                     val term = alternativeTerm(synonym.word)
-                    if (term.solid && synonym.stem !in seenStems && mixable(term)) used += Alternative(term, SYNONYM, synonym.stem, synonym)
+                    if (term.solid && mixable(term)) used += Alternative(term, SYNONYM, synonym.stem, synonym)
                 }
                 if (used.isEmpty()) continue
-                for (alternative in used) alternative.synonym?.let { also.putIfAbsent(it.stem, it.label) }
+                for (alternative in used) {
+                    claimed.putIfAbsent(alternative.stem, i)
+                    alternative.synonym?.let { also.putIfAbsent(it.stem, it.label) }
+                }
                 out[i] = j to merge(used, atLeastMeaningful = false)
                 taken[i] = true
                 taken[j] = true
@@ -238,29 +285,25 @@ class ArticleSearchIndex private constructor(
     }
 
     /**
-     * What a query word also finds, besides itself: the same word in another form at full strength (other forms of a
-     * strong verb, the separable verbs in [verbs] and their forms), then the words the thesaurus has for any of them,
-     * at [SYNONYM]. Left out: words that find nothing or only letters inside other words ("Hase" in "Lernphase", a guess
-     * like a spelling error), words another query word stands for ("Rute Schwanz" counts once), words another query word
-     * took already ([claimed], which gets the stems of those used here), and words in nearly every article, which would
-     * make the query word worthless ("Hund" for "Leine").
+     * What a query word also finds, besides itself: the same word in another form at full strength ([sameWord]; the forms
+     * of a strong verb only as words, see [formTerm]), then the words the thesaurus has for any of them, at [SYNONYM].
+     * Left out: words that find nothing or only letters inside other words ("Hase" in "Lernphase", a guess like a
+     * spelling error), words another query word stands for ("Rute Schwanz" counts once), words a query word took already
+     * ([claimed], which gets the stems of those used here, as taken by the query word [owner]), and words in nearly every
+     * article, which would make the query word worthless ("Hund" for "Leine").
      */
     private fun alternatives(
         word: String,
         stem: String,
         factor: Float,
         seenStems: Set<String>,
-        claimed: MutableSet<String>,
+        claimed: MutableMap<String, Int>,
+        owner: Int,
         verbs: List<String> = emptyList(),
     ): Alternatives {
-        val forms = SearchText.wordForms(word)
-        if (forms.isEmpty() && verbs.isEmpty() && thesaurus.isEmpty) return Alternatives.NONE
         // The same word in another form; then the synonyms of the word and of those forms, unless already there.
-        val same = LinkedHashSet<String>(forms)
-        for (verb in verbs) {
-            same += verb
-            same += SearchText.wordForms(verb)
-        }
+        val same = sameWord(word, verbs)
+        if (same.isEmpty() && thesaurus.isEmpty) return Alternatives.NONE
         val synonyms = LinkedHashMap<String, Synonym>()
         if (!thesaurus.isEmpty) {
             for (key in listOf(stem) + same.map(SearchText::stem)) {
@@ -273,14 +316,29 @@ class ArticleSearchIndex private constructor(
             val synonym = synonyms[w]
             val s = synonym?.stem ?: SearchText.stem(w)
             if (s == stem) continue
-            val term = alternativeTerm(w)
+            // A separable verb still finds the words its stem starts, forms the light stem does not join ("biete … an" →
+            // "anbiete" → "anbietet", "kündigt … an" → "Ankündigung").
+            val term = if (synonym == null && w !in verbs) formTerm(w) else alternativeTerm(w)
             if (!term.solid) continue
             known = true
             if (s in seenStems || s in claimed || !mixable(term)) continue
             used += Alternative(term, factor * (if (synonym == null) SAME_WORD else SYNONYM), s, synonym)
         }
-        for (alternative in used) claimed += alternative.stem
+        for (alternative in used) claimed.putIfAbsent(alternative.stem, owner)
         return if (used.isEmpty() && !known) Alternatives.NONE else Alternatives(used, known)
+    }
+
+    /**
+     * [word] in its other forms: those of a strong verb ([SearchText.wordForms]), and the separable verbs [verbs] it may
+     * be part of, with theirs ("springt … an" → "anspringt").
+     */
+    private fun sameWord(word: String, verbs: List<String>): Set<String> {
+        val same = LinkedHashSet<String>(SearchText.wordForms(word))
+        for (verb in verbs) {
+            same += verb
+            same += SearchText.wordForms(verb)
+        }
+        return same
     }
 
     /** [own] with the [alternatives] that were found mixed in; the synonyms among them are noted in [also]. */
@@ -323,6 +381,18 @@ class ArticleSearchIndex private constructor(
     /** What [word] matches, at factor 1 and without spelling errors, matched once per index. */
     private fun alternativeTerm(word: String): Term =
         alternativeTerms.computeIfAbsent(word) { match(it, SearchText.stem(it), factor = 1f, maxTypos = 0, PrefixDistance()) }
+
+    /**
+     * What another form of a strong verb matches ([SearchText.wordForms]): the infinitive like [alternativeTerm]. Any
+     * other form ("liest", "lies", "misst", "sticht") only as the word itself, with another ending or as part of a
+     * compound, never as the start of a longer word: that would be a word of another verb, or of none ("ließen",
+     * "Misstrauen", "Stichprobe"). The fixed list has all the forms that count.
+     */
+    private fun formTerm(word: String): Term = if (word.endsWith('n')) {
+        alternativeTerm(word)
+    } else {
+        formTerms.computeIfAbsent(word) { match(it, SearchText.stem(it), factor = 1f, maxTypos = 0, PrefixDistance(), starts = false) }
+    }
 
     /** An alternative found in nearly every article is not mixed in: it would make its query word count for nothing. */
     private fun mixable(term: Term): Boolean = term.df <= MEANINGFUL_SHARE * articles.size
@@ -377,7 +447,7 @@ class ArticleSearchIndex private constructor(
      * A word that occurs nowhere, and that the thesaurus does not know either, is, in this order: split into known words if
      * all parts occur ("Silvesterangst"), taken as misspelled ("Gewiter"), or split as far as the parts are known
      * ("Leinenfürigkeit" → "Leinen"). The parts of a split word get their alternatives as well, a little weaker
-     * ([DERIVED]): "Schwanzwedeln" → "Schwanz" → "Rute".
+     * ([DERIVED]): "Schwanzwedeln" → "Schwanz" → "Rute". What they take counts as taken by the query word [owner].
      */
     private fun collect(
         word: String,
@@ -388,11 +458,12 @@ class ArticleSearchIndex private constructor(
         seenStems: MutableSet<String>,
         distance: PrefixDistance,
         also: MutableMap<String, String>,
-        claimed: MutableSet<String>,
+        claimed: MutableMap<String, Int>,
+        owner: Int,
         verbs: List<String> = emptyList(),
     ) {
         val direct = match(word, stem, factor, maxTypos = 0, distance)
-        val alternatives = alternatives(word, stem, factor, seenStems, claimed, verbs)
+        val alternatives = alternatives(word, stem, factor, seenStems, claimed, owner, verbs)
         // The thesaurus before guesses: a word it knows is neither misspelled nor a compound ("Schwanz" is no "schwankt").
         if (direct.df > 0 || alternatives.known) {
             out += withAlternatives(direct, alternatives, also)
@@ -402,7 +473,7 @@ class ArticleSearchIndex private constructor(
         fun addParts(parts: List<String>) {
             for (part in parts) {
                 val partStem = SearchText.stem(part)
-                if (seenStems.add(partStem)) collect(part, partStem, DERIVED, depth + 1, out, seenStems, distance, also, claimed)
+                if (seenStems.add(partStem)) collect(part, partStem, DERIVED, depth + 1, out, seenStems, distance, also, claimed, owner)
             }
         }
         if (parts != null && parts.all(::knownPart)) return addParts(parts)
@@ -471,7 +542,19 @@ class ArticleSearchIndex private constructor(
         return found
     }
 
-    private fun match(q: String, qs: String, factor: Float, maxTypos: Int, distance: PrefixDistance, slipsOnly: Boolean = false): Term {
+    /**
+     * What [q] (with its stem [qs]) matches in the vocabulary, see [ArticleSearchIndex]; with [starts] also the words it
+     * starts ([wordStart]).
+     */
+    private fun match(
+        q: String,
+        qs: String,
+        factor: Float,
+        maxTypos: Int,
+        distance: PrefixDistance,
+        slipsOnly: Boolean = false,
+        starts: Boolean = true,
+    ): Term {
         val quality = LinkedHashMap<Int, Float>()
         val partAt = HashMap<Int, Int>()
         val loose = HashSet<Int>()
@@ -479,7 +562,7 @@ class ArticleSearchIndex private constructor(
         wordIds[q]?.let { if (!stopword[it]) quality[it] = EXACT }
         stemIds[qs]?.forEach { if (!stopword[it]) quality[it] = EXACT }
         SearchText.zuInfinitive(q)?.let { other -> wordIds[other]?.let { if (!stopword[it]) quality[it] = EXACT } }
-        forEachWithPrefix(wordStart(q, qs)) { id -> if (!stopword[id]) quality.putIfAbsent(id, PREFIX) }
+        if (starts) forEachWithPrefix(wordStart(q, qs)) { id -> if (!stopword[id]) quality.putIfAbsent(id, PREFIX) }
         val direct = quality.isNotEmpty()
 
         if (qs.length >= MIN_PART) {
@@ -925,8 +1008,9 @@ class ArticleSearchIndex private constructor(
 
         /**
          * Builds the index; [articles] in display order (chapter, then article), which also breaks ties. [thesaurus]: the
-         * synonym groups of the topic, what a query word also finds. It changes nothing about the index itself: its words
-         * are matched against the vocabulary when a search first needs them.
+         * synonym groups of the topic, what a query word also finds. It changes nothing about the index itself, so it
+         * cannot make building fail: its words are matched against the vocabulary when a search first needs them, and a
+         * search it breaks goes on without it ([search]).
          */
         fun build(articles: List<SearchableArticle>, thesaurus: Thesaurus = Thesaurus.EMPTY): ArticleSearchIndex {
             val vocabulary = Vocabulary()

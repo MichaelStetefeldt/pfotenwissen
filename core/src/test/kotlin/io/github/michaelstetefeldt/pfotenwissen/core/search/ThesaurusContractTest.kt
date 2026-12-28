@@ -9,7 +9,8 @@ import kotlin.test.assertTrue
 
 /**
  * What the data layer relies on, however the thesaurus works inside: making one never throws, whatever the packs
- * bring, and without one the search stays exactly as it was.
+ * bring, nor does a search with it; without one the search stays exactly as it was, and should one ever break a search
+ * all the same, that search goes on without it.
  */
 class ThesaurusContractTest {
 
@@ -39,11 +40,14 @@ class ThesaurusContractTest {
             SynonymGroup(listOf("1", "2", "-", "–", "…")),
         )
         val many = List(5_000) { SynonymGroup(listOf("wort$it", "begriff$it")) }
+        val queries = listOf(
+            "Rute", "Schwanz", "zieht an der Leine", "", "der die das", "x".repeat(300), "wort17 begriff4999", "Schwanzwedeln",
+            "Hunde Baby", "Er lässt die Rute nicht los",
+        )
         for (groups in listOf(emptyList(), broken, many, broken + many)) {
             val index = ArticleSearchIndex.build(articles, Thesaurus.of(groups))
-            for (query in listOf("Rute", "Schwanz", "zieht an der Leine", "", "der die das", "x".repeat(300))) {
-                assertTrue(index.search(query).hits.size <= articles.size, query)
-            }
+            // Not through search(), which would go on without the thesaurus (see below) and so hide that it broke.
+            for (query in queries) assertTrue(index.find(query).hits.size <= articles.size, query)
         }
     }
 
@@ -58,5 +62,32 @@ class ThesaurusContractTest {
             assertEquals(expected, none.search(query), query)
             assertEquals(emptyList(), expected.alsoSearched, query)
         }
+    }
+
+    /**
+     * K20 where the thesaurus is read: building the index only keeps it, the search asks it for words. If that fails, the
+     * query is searched for without the thesaurus, instead of the error reaching the screen.
+     */
+    @Test
+    fun `a thesaurus that breaks the search costs only its synonyms`() {
+        val plain = ArticleSearchIndex.build(articles)
+        val broken = ArticleSearchIndex.build(articles, breaking())
+        for (query in listOf("Rute", "Schwanz", "zieht an der Leine", "Welpe Schlafplatz", "Hund", "")) {
+            assertEquals(plain.search(query), broken.search(query), query)
+        }
+    }
+
+    /**
+     * A thesaurus that throws as soon as a search asks it for a word. [Thesaurus.of] never makes one, so this one is made
+     * past it, for the test only.
+     */
+    private fun breaking(): Thesaurus {
+        val words = object : AbstractMap<String, List<Synonym>>() {
+            override val entries: Set<Map.Entry<String, List<Synonym>>> get() = error("Thesaurus kaputt")
+            override fun isEmpty() = false
+            override fun get(key: String): List<Synonym> = error("Thesaurus kaputt")
+        }
+        val make = Thesaurus::class.java.getDeclaredConstructor(Map::class.java, Map::class.java).apply { isAccessible = true }
+        return make.newInstance(words, emptyMap<String, SynonymPair>())
     }
 }
