@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLink
 import io.github.michaelstetefeldt.pfotenwissen.core.content.linkHost
 import io.github.michaelstetefeldt.pfotenwissen.ui.LocalAppContainer
+import java.text.Normalizer
 
 /*
  * Sources, with the setting "Quellen als Links" (off by default). Off, or for a source without links, a source is plain
@@ -85,7 +86,9 @@ internal class ShownLink(val url: String, val text: String, val description: Str
  * The links of [source] that may be opened ([linkHost] refuses all others), each with its host on screen and, if it
  * has one, its label first ("Wells 2001 · doi.org"). A label alone could pass any host off as another one, so it must
  * not change how the host looks either: it is cleaned ([plainLabel]) and set apart as a bidi isolate, whatever its
- * writing direction. The host then always stands last and as it is.
+ * writing direction. The host then always stands last and as it is. Nor may a label look like a host or like the end
+ * of a row itself ("Muster 2020 · doi.org" before the real host): only the plain name of a work is shown ([isWorkName]),
+ * any other label is left out as if there were none.
  *
  * TalkBack hears which work a link belongs to, then the host: "Ziv 2017, doi.org", and from the click label "im Browser
  * öffnen". Several "doi.org" in a row would say nothing on their own. A label names the work of its link ("Wells
@@ -97,7 +100,7 @@ internal fun shownLinks(source: String, links: List<SourceLink>?): List<ShownLin
     val works = worksOf(source)
     return links.mapIndexedNotNull { i, link ->
         val host = linkHost(link.url) ?: return@mapIndexedNotNull null
-        val label = plainLabel(link.label).takeUnless { it.equals(host, ignoreCase = true) }.orEmpty()
+        val label = plainLabel(link.label).takeIf { isWorkName(it) && !it.equals(host, ignoreCase = true) }.orEmpty()
         val work = when {
             label.isEmpty() && works.size == links.size -> works[i]
             label.isEmpty() && works.isNotEmpty() -> works.joinToString(" und ")
@@ -111,9 +114,10 @@ internal fun shownLinks(source: String, links: List<SourceLink>?): List<ShownLin
 }
 
 /**
- * [label] as it may stand before a host: on one line and without control and format characters. Packs can come from
- * foreign sources: a bidi override (U+202E) in a label would turn the host after it around on screen, and
- * "gro.elpmaxe.www" would show as "www.example.org". `isSafeHttpsLink` keeps these characters out of the address.
+ * [label] as it may stand before a host: on one line, without control and format characters and composed (NFC, "ó"
+ * as one letter). Packs can come from foreign sources: a bidi override (U+202E) in a label would turn the host after it
+ * around on screen, and "gro.elpmaxe.www" would show as "www.example.org". `isSafeHttpsLink` keeps these characters out
+ * of the address.
  */
 internal fun plainLabel(label: String): String = buildString {
     label.codePoints().forEach { c ->
@@ -124,7 +128,31 @@ internal fun plainLabel(label: String): String = buildString {
             else -> appendCodePoint(c)
         }
     }
-}.trimEnd()
+}.trimEnd().let { Normalizer.normalize(it, Normalizer.Form.NFC) }
+
+/**
+ * True if [label] (cleaned by [plainLabel]) is the plain name of a work, as the labels of the official packs are
+ * ("Feuerbacher & Wynne 2014", "Faragó 2010", "Ziv (2017)", "Volltext"): Latin letters, the digits 0 to 9, spaces and
+ * & , ' ’ ( ) - – only, and the full stop of "et al." before a space, a comma or the end ("Hiby et al. 2004"). Anything
+ * else could make a label look like a host or like the separator before one: any other full stop, a middle dot or a
+ * bullet, ONE DOT LEADER (U+2024), but also letters and digits of other scripts that look like a dot (Lisu U+A4F8,
+ * Canadian syllabics U+1427, the Arabic-Indic zero U+0660). Only upper and lower case letters count, which leaves out
+ * the Latin modifier letters and LATIN LETTER SINOLOGICAL DOT (U+A78F), a middle dot.
+ *
+ * Neither the validator nor the tools of the content know this rule, so OfficialLinkLabelsTest holds the official packs
+ * to it: a label left out takes the work away from its row ("doi.org" alone, and TalkBack names every work of the text).
+ */
+internal fun isWorkName(label: String): Boolean = label.isNotEmpty() && label.replace(ET_AL, " et al").codePoints().allMatch { c ->
+    c in '0'.code..'9'.code || c in WORK_NAME_MARKS ||
+        Character.UnicodeScript.of(c) == Character.UnicodeScript.LATIN && Character.getType(c) in CASED_LETTERS
+}
+
+/** "et al." of a work by several authors, before a space, a comma or nothing: no host can be made of that full stop. */
+private val ET_AL = Regex(""" et al\.(?=[ ,]|$)""")
+
+private val WORK_NAME_MARKS = " &,'’()-–".map { it.code }.toSet()
+
+private val CASED_LETTERS = setOf(Character.UPPERCASE_LETTER, Character.LOWERCASE_LETTER, Character.TITLECASE_LETTER).map { it.toInt() }.toSet()
 
 /** True if [label] names [work] in another spelling ("Ziv (2017)" for "Ziv 2017"): the same letters and digits. */
 private fun sameWork(work: String, label: String): Boolean = workKey(work) == workKey(label)

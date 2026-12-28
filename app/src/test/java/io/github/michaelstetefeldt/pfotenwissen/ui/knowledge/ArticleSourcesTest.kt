@@ -44,6 +44,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
 import io.github.michaelstetefeldt.pfotenwissen.ui.LocalAppContainer
 import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackPrompt
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.SourceList
+import io.github.michaelstetefeldt.pfotenwissen.ui.components.isWorkName
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.plainLabel
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.shownLinks
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.worksOf
@@ -290,11 +291,91 @@ class ArticleSourcesTest {
         val hosts = listOf("gro.elpmaxe.www", "1.example.org", "10.0.0.1.example.org")
         for (label in labels) for (host in hosts) {
             val shown = shownLinks("Ziv (2017): Titel", listOf(SourceLink("https://$host/a", label))).single()
-            assertTrue(onScreen(shown.text).endsWith(" · $host"), "label ${label.map { "%04X".format(it.code) }}, host $host: ${onScreen(shown.text)}")
+            // A label that is no plain name of a work is left out, and the host stands alone.
+            val screen = onScreen(shown.text)
+            assertTrue(screen == host || screen.endsWith(" · $host"), "label ${label.map { "%04X".format(it.code) }}, host $host: $screen")
             assertTrue(shown.description.endsWith(", $host"), shown.description)
         }
         assertEquals("Ziv 2017", plainLabel(" Ziv\u2029 \u202E2017\n"))
         assertEquals("", plainLabel("\u202E\u2066 \u200B"))
+    }
+
+    /**
+     * A pack from elsewhere gives its link a label that looks like the row of an official link ("Muster 2020 · doi.org"
+     * before its real host) or like an address. Such a label is left out: the row shows the real host alone, and TalkBack
+     * names the work from the source text.
+     */
+    @Test
+    fun aLabelCannotPoseAsAHost() {
+        val fakes = listOf(
+            "Muster 2020 · doi.org",
+            "https://doi.org/10.1000/182",
+            "doi:10.1000/182",
+            "doi.org",
+            "Muster 2020 • doi",
+            "doi\u2024org", // ONE DOT LEADER
+            "doi\uA4F8org", // LISU LETTER TONE MYA TI, a dot
+            "Muster 2020 \u1427 doi", // CANADIAN SYLLABICS FINAL MIDDLE DOT
+            "doi\u0660org", // ARABIC-INDIC DIGIT ZERO, a dot as well
+            "doi\uA78Forg", // LATIN LETTER SINOLOGICAL DOT, a middle dot
+            "doi\u2092org", // LATIN SUBSCRIPT SMALL LETTER O
+            "Muster 2020 | doi",
+            "\u05D0 doi \u05D1",
+            "doi. org", // a full stop other than the one of "et al."
+            "Muster et al.org",
+            "Muster et al. doi.org",
+            "Muster 2020 – doi.org",
+        )
+        for (label in fakes) {
+            val shown = shownLinks(ONE, listOf(SourceLink(URL_FAKE, label))).single()
+            assertEquals("evil.example", shown.text, label)
+            assertEquals("Muster 2020, evil.example", shown.description, label)
+        }
+
+        show { SourceList(listOf(ONE), mapOf(ONE to listOf(SourceLink(URL_FAKE, fakes.first()))), enabled = true) }
+        compose.onNodeWithText("evil.example").assertIsDisplayed().assert(hasContentDescription("Muster 2020, evil.example"))
+        compose.onAllNodes(hasText("doi.org", substring = true)).assertCountEquals(0)
+        compose.onNodeWithText("evil.example").performClick()
+        assertEquals(listOf(URL_FAKE), opened)
+    }
+
+    /** Plain names of works stay, as the official packs have them (all labels of sources/links.json, December 2026). */
+    @Test
+    fun plainNamesOfWorksStayBeforeTheHost() {
+        val official = listOf(
+            "Bekoff 1995", "Bradshaw 2009", "Byosiere 2016", "Cools 2008", "Faragó 2010", "Farhoody 2018", "Feuerbacher & Wynne 2014",
+            "Feuerbacher & Wynne 2015", "Feuerbacher 2022", "McGreevy 2018", "Pedretti 2023", "Riemer 2018", "Schilder 2014", "TVT 2026",
+            "Wells 2001",
+        )
+        val others = listOf("Ziv (2017)", "Volltext", "O’Hara 2019", "O'Hara 2019", "Smith-Jones, Ładoń 2020", "Gácsi & Topál 2005", "Straße 2000")
+        // As works are cited: "et al." and a range of years.
+        val cited = listOf("Hiby et al. 2004", "Hiby et al., 2004", "Riemer et al.", "Feuerbacher & Wynne 2014–2015")
+        for (name in official + others + cited) assertTrue(isWorkName(name), name)
+        for (name in official + others + cited) {
+            assertEquals(labeled(name, "doi.org"), shownLinks(ONE, listOf(SourceLink(URL_ONE, name))).single().text, name)
+        }
+        // A letter written as a base letter and an accent counts as that letter.
+        assertEquals(labeled("Faragó 2010", "doi.org"), shownLinks(ONE, listOf(SourceLink(URL_ONE, "Farago\u0301 2010"))).single().text)
+    }
+
+    /**
+     * A text that names more works than it has links (a book without a DOI, W-6): each link carries its work as the
+     * label, and the label stays, with "et al." too. Left out, the row would say "doi.org" alone, and TalkBack would name
+     * every work of the text for it.
+     */
+    @Test
+    fun fewerLinksThanWorksKeepTheirLabels() {
+        val four = "Muster, Probe & Vorlage (2004): Erster Titel – Journal A; Beispiel & Probe (2014): Zweiter Titel – Journal B; " +
+            "Beispiel & Probe (2015): Dritter Titel – Journal B; Vorlage (2018): Ein Buch ohne DOI – Beispielverlag"
+        assertEquals(4, worksOf(four).size)
+        val shown = shownLinks(four, listOf(SourceLink(URL_ONE, "Muster et al. 2004"), SourceLink(URL_TWO_A, "Beispiel & Probe 2014–2015")))
+        assertEquals(
+            listOf(
+                labeled("Muster et al. 2004", "doi.org") to "Muster et al. 2004, doi.org",
+                labeled("Beispiel & Probe 2014–2015", "doi.org") to "Beispiel & Probe 2014–2015, doi.org",
+            ),
+            shown.map { it.text to it.description },
+        )
     }
 
     /** Who and when, for TalkBack: every branch of shownLinks and worksOf. */
@@ -404,5 +485,8 @@ class ArticleSourcesTest {
         const val URL_ONE = "https://doi.org/10.1000/beispiel-1"
         const val URL_TWO_A = "https://doi.org/10.1000/beispiel-2"
         const val URL_TWO_B = "https://www.example.org/merkblatt"
+
+        /** A link of a pack from elsewhere: where it really leads (example domain, nothing is opened). */
+        const val URL_FAKE = "https://evil.example/x"
     }
 }

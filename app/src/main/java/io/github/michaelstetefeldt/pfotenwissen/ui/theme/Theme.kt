@@ -2,6 +2,7 @@ package io.github.michaelstetefeldt.pfotenwissen.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -12,6 +13,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.sp
 
 private val LightColors = lightColorScheme(
@@ -116,14 +120,31 @@ val LocalReduceMotion = staticCompositionLocalOf { false }
 
 private val BaseTypography = Typography()
 
+/**
+ * Running text: German, so hyphenated by German rules, whatever language the phone is set to. Without it, a word too
+ * long for its line (a narrow phone, a large font) is cut anywhere and without a hyphen ("zusammengestell" / "t").
+ * Lines are broken for the whole paragraph, which also evens out their ends. Headings, labels, buttons and the tab bar
+ * keep their words whole: only the body styles get this.
+ */
+private fun TextStyle.runningText() = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph, localeList = LocaleList("de"))
+
+/**
+ * Material passes bodyLarge on to all text without a style of its own (LocalTextStyle), and buttons, dialog titles and
+ * text fields merge theirs into it. They are no running text and keep simple line breaks without hyphens; while typing,
+ * the lines of a text field must not jump either. The text of a dialog is running text: there Material passes on
+ * bodyMedium, so a text field in it needs a style of its own.
+ */
+private val PlainText = TextStyle(hyphens = Hyphens.None, lineBreak = LineBreak.Simple)
+
 private val AppTypography = Typography(
     displaySmall = BaseTypography.displaySmall.copy(fontWeight = FontWeight.Bold),
     headlineMedium = BaseTypography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
     headlineSmall = BaseTypography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
     titleLarge = BaseTypography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
     titleMedium = BaseTypography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 17.sp, lineHeight = 25.sp),
-    bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 22.sp),
+    bodyLarge = TextStyle(fontSize = 17.sp, lineHeight = 25.sp).runningText(),
+    bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 22.sp).runningText(),
+    bodySmall = BaseTypography.bodySmall.runningText(),
     labelLarge = BaseTypography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
 )
 
@@ -140,7 +161,8 @@ fun PfotenwissenTheme(
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             typography = AppTypography,
-            content = content,
-        )
+        ) {
+            ProvideTextStyle(PlainText, content)
+        }
     }
 }

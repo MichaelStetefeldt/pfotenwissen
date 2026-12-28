@@ -85,4 +85,17 @@ class LibraryOfferCardTest {
         assertEquals(OfferKind.UPDATE, offerKind(offer("a", version = 4, PackStatus.UPDATE_AVAILABLE, installedVersion = 3)))
         assertEquals(OfferKind.COMPLETION, offerKind(offer("a", version = 3, PackStatus.UPDATE_AVAILABLE, installedVersion = 3)))
     }
+
+    /** The card calls an offer a completion exactly when the start page does (PackOffer.completesInstalled). */
+    @Test
+    fun aCompletionIsWhatTheStartPageCallsOne() {
+        for (status in PackStatus.entries) for (installedVersion in listOf(null, 2, 3, 4)) {
+            val offer = offer("a", version = 3, status, installedVersion)
+            assertEquals(offer.completesInstalled, offerKind(offer) == OfferKind.COMPLETION, "$status, installed $installedVersion")
+            if (!offer.completesInstalled) {
+                val expected = if (status == PackStatus.UPDATE_AVAILABLE) OfferKind.UPDATE else OfferKind.NEW
+                assertEquals(expected, offerKind(offer), "$status, installed $installedVersion")
+            }
+        }
+    }
 }
