@@ -1,8 +1,10 @@
 # Inhalts-Vorgabe für Pfotenwissen
 
-Diese Vorgabe gilt für alle Fragen und Spielinhalte in `content/packs/`, egal ob ein Mensch sie schreibt oder eine KI.
-Die mitgelieferten Inhalte wurden KI-gestützt nach genau diesen Regeln erstellt und danach mehrfach gegengeprüft
-(siehe „So wurden die mitgelieferten Inhalte geprüft“ am Ende). Das Dateiformat steht in [`README.md`](README.md).
+Diese Vorgabe gilt für alle Inhalte in `content/packs/`: Fragen, Spielinhalte, Artikel, Übungen, Synonymgruppen und
+Quellen-Links, egal ob ein Mensch sie schreibt oder eine KI. Die mitgelieferten Inhalte sind KI-gestützt nach diesen
+Regeln entstanden und danach mehrfach gegengeprüft (siehe „So wurden die mitgelieferten Inhalte geprüft“ am Ende).
+Version 3 der Inhalte hat sie auf die Grundsätze aus Abschnitt 1.2 umgestellt. Das Dateiformat steht in
+[`README.md`](README.md).
 
 Zielgruppe: Hundehalterinnen und -halter vom Einstieg bis zu Fortgeschrittenen, ausdrücklich auch Menschen mit ADHS.
 Darum: kurze, klare Texte, eine Sache pro Frage, Erklärungen, die das *Warum* liefern.
@@ -10,11 +12,37 @@ Darum: kurze, klare Texte, eine Sache pro Frage, Erklärungen, die das *Warum* l
 ## 1. Fachliche Leitlinien
 
 1. **Stand der Wissenschaft:** Lerntheorie, Ethologie, Verhaltensmedizin. Orientierung an Positionen von
-   Fachgesellschaften (z. B. AVSAB, ESVCE, TVT) und an Übersichtsarbeiten. Bevorzugt werden belohnungsbasierte,
-   möglichst wenig aversive Methoden (LIMA-Prinzip: „least intrusive, minimally aversive“).
-2. **Keine Dominanz- oder Rangordnungsratschläge** und keine Empfehlung aversiver Hilfsmittel (Stachel-, Würge-,
-   Stromhalsband, Leinenruck, Wasserspritze, Schreckreize) – außer als Thema, das kritisch erklärt wird.
-3. **Keine Rechtsangaben** (Gesetze, Verordnungen, Bundesländer). Sie ändern sich und unterscheiden sich je nach Ort.
+   Fachgesellschaften (z. B. AVSAB, ESVCE, TVT) und an Übersichtsarbeiten.
+2. **Sichtweisen statt Belehrung** (seit Version 3 der Inhalte): Verschiedene Trainingsansätze stehen **gleichwertig
+   nebeneinander**: was einen Ansatz ausmacht, die Argumente seiner Befürworterinnen und Befürworter und sachlich die
+   genannten Nachteile und Risiken. Dazu kommt, was Studien zeigen, mit ehrlicher Belegstärke. Strittiges wird
+   **zugeordnet statt bewertet** („Laut AVSAB …“, „In Studien mit Familienhunden …“, „Manche Trainerinnen und
+   Trainer …“). Keine Urteile wie „falsch“, „Mythos“, „Irrglaube“ oder „überholt“ und keine Befehle wie „Bestrafe
+   nie …“. Stattdessen Folge und Begründung: „Wird Knurren bestraft, kann die Warnung beim nächsten Mal ausbleiben.
+   Fachgesellschaften raten deshalb davon ab.“
+   - Was bleibt: Hinweise, wann fachliche Hilfe nötig ist, und Sicherheit.
+   - Die Inhalte **leiten nicht an** zu schmerzhaften oder einschüchternden Methoden und Hilfsmitteln (Stachel-,
+     Würge-, Strom- und Sprühhalsband, Leinenruck, Schreckreize, Alpharolle). Sie beschreiben sie aber fair:
+     Wirkweise und Argumente ja, Gebrauchsanleitung nein.
+   - Eigene Praxistipps und Übungen der App sind belohnungsbasiert und möglichst wenig aversiv (LIMA-Prinzip: „least
+     intrusive, minimally aversive“). Gibt es andere anerkannte Wege, etwa Einfangen statt Locken, Management oder
+     Klären unter Aufsicht, stehen sie mit ihren Vor- und Nachteilen dabei.
+   - Dominanz- oder Rangkonzepte erscheinen als Sichtweise, zusammen mit dem, was die Forschung dazu zeigt.
+
+   **Derzeitiger Fachstandard:** Wo Richtungen nebeneinander stehen, sagt der Text auch, was derzeit als fachlich
+   üblicher Stand gilt, **wer** das so sieht und mit welchem Stand. Das ist eine zugeordnete Tatsache, kein Urteil über
+   andere Wege; die anderen Wege bleiben mit ihren Argumenten daneben. Formel:
+   `Derzeitiger Fachstandard (Stand: <Monat> <Jahr>): <wer> empfiehlt <was>.`, etwa „Derzeitiger Fachstandard (Stand:
+   Dezember 2026): …“. Nur mit geprüfter Quelle, etwa dem Positionspapier einer tierärztlichen Fachgesellschaft, eines
+   großen Trainerverbands oder einer Übersichtsarbeit. Gibt es keinen anerkannten Standard, steht genau das da: „Einen
+   allgemein anerkannten Fachstandard gibt es dazu bisher nicht.“ In Artikeln steht er als eigener Abschnitt
+   „Derzeitiger Fachstandard“ in der Kurzfassung, in strittigen Fragen und Spielinhalten (1.8) als kurzer Satz in der
+   Erklärung, wenn er hilft.
+3. **Rechtshinweise nur kurz, mit Land und Stand**, mit der Formel
+   `Rechtlicher Hinweis (Stand: <Monat> <Jahr>): In Deutschland … In Österreich … In der Schweiz …`, etwa „Rechtlicher
+   Hinweis (Stand: Dezember 2026): …“. Nur, was an einem Gesetzestext oder einer amtlichen Quelle geprüft ist;
+   Unsicheres weglassen oder als unsicher kennzeichnen. Keine Rechtsberatung, keine Bundesland-Details außer als
+   Beispiel. Inhalte mit Rechtshinweis bekommen das Tag `recht`.
 4. **Keine Diagnosen, keine Medikamente oder Dosierungen.** Bei Schmerzen, plötzlichen Verhaltensänderungen, starker
    Angst oder Beißvorfällen gehört ein Hinweis auf Tierarztpraxis bzw. qualifizierte Fachleute in die Erklärung.
 5. **Keine Rasse-Klischees.**
@@ -22,9 +50,25 @@ Darum: kurze, klare Texte, eine Sache pro Frage, Erklärungen, die das *Warum* l
    („Fachlich diskutiert: …“). Zahlen (Wochen, Stunden, Prozent) nur als Richtwerte mit „etwa“, „ca.“ oder „oft“ und
    nur, wenn sie gut belegt sind.
 7. **Quellen (`source`):** Nur Quellen, deren Existenz und Aussage sicher sind, zum Beispiel
-   „Ziv (2017): The effects of using aversive training methods in dogs – J. Vet. Behav.“ oder
-   „AVSAB (2021): Position Statement on Humane Dog Training“. Format: `Autor(en) (Jahr): Kurztitel – Zeitschrift/Herausgeber`.
-   Keine URLs. Lieber keine Quelle als eine unsichere.
+   „Ziv (2017): The effects of using aversive training methods in dogs – Journal of Veterinary Behavior“ oder
+   „AVSAB (2021): Position Statement on Humane Dog Training – American Veterinary Society of Animal Behavior“. Format:
+   `Autor(en) (Jahr): Kurztitel – Zeitschrift/Herausgeber`. Keine URLs; Links stehen getrennt im Paket (Abschnitt
+   „Quellen-Links“). Lieber keine Quelle als eine unsichere. Höchstens etwa 40 % der Fragen mit Quelle.
+8. **Strittige Fragen und Spielinhalte – der gemeinsame Nenner.** Fünf Regeln:
+   1. Gefragt wird nach dem **gemeinsamen Nenner** aller anerkannten Wege, etwa Warnsignale nicht bestrafen,
+      beobachten, vor einer Eskalation eingreifen, nach einem Biss Hilfe holen.
+   2. Falsche Antworten kommen nur aus Vorgehen, die **alle Seiten ablehnen**.
+   3. Strittige Aussagen werden **zugeordnet statt bewertet**. So sind sie wahr, egal welche Haltung die Lesenden
+      haben.
+   4. Die Erklärung zeigt **beide Wege mit je einem genannten Nachteil** und schließt mit dem gemeinsamen
+      Sicherheitshinweis.
+   5. Für echte Streitfragen passen Spielformen ohne Sieger: Argumente sortieren (Körbe „spricht für A“ und „spricht
+      für B“) oder Paare („Wer vertritt welche Position?“).
+
+   Solche Inhalte bekommen das Tag `sichtweisen`. Fragen zum Recht nennen Land und Stand im Text. Beispiel: Die
+   Situation „Knurren am Napf“ (`hund-alltag-si-003`) fragt, wie man mit dem Knurren umgeht. Richtig ist, es nicht zu
+   bestrafen. Ob danach getrennt gefüttert wird oder die Hunde das unter Aufsicht klären, zeigt die Erklärung als zwei
+   Wege mit ihren Nachteilen.
 
 ## 2. Sprache und Stil
 
@@ -47,9 +91,14 @@ Richtwert je Kapitel: etwa 40 % Stufe 1, 40 % Stufe 2, 20 % Stufe 3.
 
 ## 4. Themen-Tags
 
-Jede Frage und jedes Spielelement hat 1–4 Tags. Tags sind die Themen, nach denen man in der App den Lernfokus wählt
-(z. B. `rueckruf`, `leine`). Das passendste Tag steht vorn. `mythen` für Inhalte, die einen Irrtum aufgreifen,
-`wissenschaft` für Inhalte über eine konkrete Studie. Die Beschriftungen stehen im Paket unter `tags`.
+Jede Frage, jedes Spielelement, jeder Artikel und jede Übung hat 1–4 Tags. Tags sind die Themen, nach denen man in
+der App den Lernfokus wählt (z. B. `rueckruf`, `leine`). Das passendste Tag steht vorn. Die Beschriftungen stehen im
+Paket unter `tags`. Feste Bedeutung haben:
+
+- `mythen` für Inhalte zu verbreiteten Annahmen,
+- `wissenschaft` für Inhalte über eine konkrete Studie,
+- `recht` für Inhalte mit Rechtshinweis (1.3),
+- `sichtweisen` für Inhalte, die mehrere Sichtweisen nebeneinanderstellen (1.8).
 
 ## 5. Längen und Mengen
 
@@ -76,13 +125,20 @@ Leerzeichen:
 | | `explanation` | 60–600, mit Hinweis auf Kontext und Gesamtbild |
 
 Bei Situationen beschreibt `situation` nur Beobachtbares (Körpersprache, Kontext), keine Deutung – die Deutung ist die Aufgabe.
+Die Vorgaben für Artikel und Übungen stehen in ihren eigenen Abschnitten.
 
 ## 6. IDs
 
-IDs sind dauerhaft, denn der Lernfortschritt hängt an ihnen. Muster: `<präfix>-<kapitel>-<art>-<nummer>`, z. B.
-`hund-leine-mc-007`. Arten: `mc` (Frage), `tf` (Wahr/Falsch), `pa` (Memory-Paar), `ka` (Sortier-Set),
-`re` (Reihenfolge), `si` (Situation). **Eigene Pakete brauchen ein eigenes Präfix:** Die App lehnt ein Paket ab,
-das IDs eines anderen installierten Pakets verwendet.
+IDs sind dauerhaft, denn an ihnen hängen Lernfortschritt, Gelesen-Häkchen, abgehakte Schritte und Kommentare. Muster:
+`<präfix>-<kapitel>-<art>-<nummer>`, z. B. `hund-leine-mc-007`. Arten: `mc` (Frage), `tf` (Wahr/Falsch),
+`pa` (Memory-Paar), `ka` (Sortier-Set), `re` (Reihenfolge), `si` (Situation), `ar` (Artikel), `ue` (Übung). Die
+Schritte einer Übung haben eigene IDs (Abschnitt „Übungen“). **Eigene Pakete brauchen ein eigenes Präfix:** Die App
+lehnt ein Paket ab, das IDs eines anderen installierten Pakets verwendet.
+
+- Eine überarbeitete Frage behält ihre ID. Ändert sich ihre Lösung, bekommt sie eine neue: Der Lernfortschritt der
+  alten ID gehört zur alten Lösung.
+- Fällt ein Inhalt weg, kommt seine ID in `content/retired.json`. Sie wird nie wieder vergeben, auch nicht als andere
+  Art.
 
 ## Hintergrund-Artikel („Wissen“)
 
@@ -94,7 +150,8 @@ Kurzfassung; „Mehr Tiefe“ klappt man bei Interesse auf. Die App kann Artikel
 1. `title` (10–70 Zeichen): sachlich und neugierig machend, keine reißerischen Fragen.
 2. `teaser` (30–140): ein Satz – worum es geht und was man davon hat.
 3. `summary` – „Das Wichtigste in Kürze“: genau 3 vollständige Sätze. Wer nur diese liest, kennt die Kernaussage.
-4. `sections` – die Kurzfassung: 2–4 Abschnitte mit Zwischenüberschrift, optional 2–6 Stichpunkte (`points`).
+4. `sections` – die Kurzfassung: 2–4 Abschnitte mit Zwischenüberschrift, optional 2–6 Stichpunkte (`points`). Stehen
+   Richtungen nebeneinander, ist einer davon „Derzeitiger Fachstandard“ (1.2).
 5. `tip` – „Praxistipp“: ein konkreter, sofort umsetzbarer Tipp.
 6. `deeper` – „Mehr Tiefe“: Studienlage, Mechanismen, Grenzen des Wissens, verbreitete Missverständnisse.
 7. `sources`: nur sichere Quellen (Regeln wie Abschnitt 1.7). Wird im Text eine Studie erwähnt, steht sie hier.
@@ -102,7 +159,7 @@ Kurzfassung; „Mehr Tiefe“ klappt man bei Interesse auf. Die App kann Artikel
    höchstens mit einem Artikel.
 
 **Länge:** Kurzfassung (`summary` + `sections` + `tip`) 200–350 Wörter, also ein bis zwei Minuten Lesezeit;
-„Mehr Tiefe“ 200–400 Wörter. Je Kapitel 5–6 Artikel zu verschiedenen Kernthemen.
+„Mehr Tiefe“ 200–400 Wörter. Je Kapitel 5–9 Artikel zu verschiedenen Kernthemen.
 
 **Sprache:** Alles aus Abschnitt 2, dazu: kurze Sätze (höchstens etwa 20 Wörter), ein Gedanke pro Absatz, Fachbegriffe
 beim ersten Auftreten erklären, reiner Text ohne Markdown. Gut vorlesbar: Abkürzungen ausschreiben („zum Beispiel“
@@ -111,15 +168,133 @@ statt „z. B.“, „etwa“ statt „ca.“), keine Schrägstrich-Formen. Kein
 **Fachlich:** Abschnitt 1 gilt vollständig. Artikel dürfen den Fragen, Erklärungen und Spielinhalten **nicht
 widersprechen**. In der Kurzfassung vorsichtig formulieren („oft“, „kann“), Details und Studienlage in „Mehr Tiefe“.
 
+**Kapitel „Trainingsansätze“** (seit Version 3): Jeder Artikel beantwortet dieselben sechs Fragen, verteilt auf
+Kurzfassung und „Mehr Tiefe“: Was ist das? Was sagen die Befürworterinnen und Befürworter? Welche Nachteile und
+Gegenargumente werden genannt? Was zeigen Studien, und wie stark sind die Belege (in Worten: „mehrere kontrollierte
+Studien“, „wenige kleine Studien“, „vor allem Praxiswissen“)? Was gilt rechtlich (Land und Stand, nur wenn geprüft)?
+Wann ist fachliche Hilfe nötig? Die Richtungen stehen gleichwertig nebeneinander (1.2), und die Kurzfassung hat immer
+den Abschnitt „Derzeitiger Fachstandard“. Schmerzhafte Methoden werden beschrieben, nicht angeleitet. Der Praxistipp
+ist für alle Richtungen vertretbar, etwa „Frag eine Hundeschule, wie sie mit unerwünschtem Verhalten umgeht“.
+
+## Übungen („Üben“)
+
+Übungspläne zum Mitmachen, Schritt für Schritt, ab App-Version 0.12. Die App zeigt sie im Reiter „Üben“, nach
+Kapiteln geordnet. Jeder Schritt lässt sich abhaken, und die App liest die ganze Übung oder einen einzelnen Schritt
+vor. Version 3 bringt 13 Übungen: 10 im Kapitel „Signale & Grundgehorsam“ und 3 im Kapitel „Alltag & Zusammenleben“.
+
+**Aufbau** (Format: [`README.md`](README.md)):
+
+| Feld | Pflicht | Vorgabe | Bedeutung |
+|---|---|---|---|
+| `title` | ja | 5–60 Zeichen | |
+| `goal` | ja | 20–200 | „Ziel“, ein Satz; zugleich die Zeile in der Liste |
+| `distinction` | nein | 20–300 | „Abgrenzung“, etwa „Platz“ gegenüber „Decke“ |
+| `steps` | ja | 2–8 Schritte | je `id`, `title` (3–60), `text` (40–400) und `criterion` (10–120) |
+| `rules` | ja | 1–6 Einträge zu 10–200 | „Regeln“, als Folge mit Begründung |
+| `alternatives` | nein | 0–3 Einträge zu 20–300 | „Andere Wege“, je mit Vor- und Nachteil |
+| `expectation` | ja | 30–300 | „Realistische Erwartung“ |
+| `safety` | nein | 0–4 Einträge zu 10–200, ein Rechtshinweis bis 500 | Sicherheitshinweise und Rechtshinweis |
+| `basis` | nein | eines von drei festen Wörtern | Belegstärke, in der App „Grundlage: …“ |
+| `articles` | ja | 1–5 | passende Artikel desselben Pakets, auch aus anderen Kapiteln |
+| `sources` | nein | 0–5 Einträge zu 10–200 | Quellen wie bei Artikeln (1.7) |
+| `tags` | ja | 1–4 | |
+
+- **Schritte:** Jeder Schritt außer dem letzten endet mit einem Kriterium („Weiter, wenn …“), wann es weitergeht. Es
+  hat einen messbaren Teil: eine Zahl, „von“, „Sekunden“, „Mal“ oder „Tage“, etwa „Weiter, wenn er sich in 8 von 10
+  Versuchen hinlegt.“
+- **Schritt-IDs** sind `s1` bis `s99`, je Übung eindeutig. An Übungs-ID und Schritt-ID hängen die Häkchen in der App.
+  Ein Schritt behält seine ID, wenn er umformuliert oder verschoben wird. Ändert sich seine Bedeutung, bekommt er eine
+  neue Nummer. Ein eingefügter Schritt bekommt die nächste freie Nummer; die Anzeige folgt der Reihenfolge der Liste.
+  Eine entfernte Nummer wird nie wieder vergeben.
+- **Ausgemustert:** Fällt eine Übung oder ein Schritt weg, kommt die ID in `content/retired.json`, ein Schritt als
+  `übungs-id#schritt-id`. Ausgemustertes kommt nie wieder, wie bei Fragen, Spielinhalten und Artikeln.
+- **Texte:** reiner Text wie bei Artikeln: kein Markdown, keine URLs, Abkürzungen ausschreiben, kurze Sätze, denn die
+  App liest Übungen vor. Anrede „du“, „dein Hund“.
+- **Belegstärke (`basis`):** nur „mehrere kontrollierte Studien“, „wenige kleine Studien“ oder „vor allem
+  Praxiswissen“. Zuschreibungen ohne Träger wie „Trainerpraxis“ gibt es nicht. Wer etwas vertritt, steht im Text
+  („Laut AVSAB …“), die Quelle unter `sources`.
+- **Eigene Schritte, andere Wege (1.2):** Die eigenen Schritte sind belohnungsbasiert. Gibt es andere anerkannte Wege
+  zum selben Ziel, etwa Einfangen statt Locken, Formen in kleinen Schritten oder Management, stehen sie in
+  `alternatives`: je Eintrag ein Weg mit seinem Vor- und seinem Nachteil. Schmerzhafte oder einschüchternde Methoden
+  und Hilfsmittel werden nicht angeleitet.
+- **Regeln als Folge mit Begründung, nicht als Befehl:** nicht „Nie hinunterdrücken.“, sondern etwa „Beim Locken
+  bewegt er sich selbst ins Liegen. Drückst du ihn hinunter, kann das Signal für ihn unangenehm werden.“ Kein Satz in
+  `rules` beginnt mit „Nie“, „Niemals“, „Immer“ oder „Bestrafe“.
+- **Hilfe und Sicherheit:** Wann fachliche Hilfe nötig ist (Angst, Schmerz, Aggression), sagt die Übung, am besten in
+  `safety`. Ein Rechtshinweis (1.3) steht als **eigener Eintrag in `safety`** und beginnt mit der Formel aus 1.3,
+  etwa „Rechtlicher Hinweis (Stand: Dezember 2026): In Deutschland … In Österreich … In der Schweiz …“. Dieser Eintrag
+  darf bis 500 Zeichen lang sein; in anderen Feldern steht kein Rechtshinweis. Eine Übung mit Rechtshinweis bekommt das
+  Tag `recht`.
+- **Kapitel:** Eine Übung steht in dem Kapitel, das ihre Gruppe im Reiter ist.
+
+## Synonymgruppen für die Suche
+
+Ab App-Version 0.12 findet die Suche im Wissen einen Artikel auch dann, wenn jemand ein anderes Wort benutzt als der
+Text, etwa „Schwanz“ statt „Rute“. Die Gruppen stehen im Feld `synonyms` eines Pakets. Das Paket Grundwissen hat in
+Version 3 genau 133 davon.
+
+- Ohne `to` gelten alle `terms` in beide Richtungen. Mit `to` geht es nur von `terms` nach `to` (Einbahn-Verweis),
+  gedacht für Oberbegriffe und für Alltagswörter, die auf den Begriff der App verweisen.
+- 1–12 Begriffe in `terms`, mit `to` zusammen 2–12. Je Begriff 2–40 Zeichen, kein Markdown, keine URL. Kein Begriff
+  steht doppelt in einer Gruppe; verglichen wird ohne Groß- und Kleinschreibung, mit ä = ae, ö = oe, ü = ue und
+  ß = ss.
+- Für die Suche zählen nur ein oder zwei Inhaltswörter je Begriff; Füllwörter wie „an“ oder „der“ zählen nicht. Ein
+  Begriff aus zwei Wörtern wie „frei laufen“ wirkt nur als Suchanfrage. Gefunden werden Artikel über die Begriffe der
+  Gruppe aus einem Wort.
+- Jede Gruppe braucht einen Begriff aus einem Wort, der in einem Artikel ihres Pakets vorkommt; bei einer
+  Einbahn-Gruppe muss er in `to` stehen. Sonst wirkt sie nicht. Ein Begriff in `to` besteht deshalb aus einem Wort.
+
+**Neutral bleiben:**
+- Zusammen kommen nur **gleichbedeutende** Wörter.
+- Wertende Schulbegriffe werden **nie gleichgesetzt**, etwa Strafe und Korrektur, Kommando und Signal oder Begriffe
+  rund um Dominanz. Je nach Schule meinen sie Verschiedenes; die Inhalte ordnen Sichtweisen zu, statt sie zu
+  verschmelzen (1.2).
+- Erlaubt ist höchstens ein **Einbahn-Verweis** von einem Alltagswort auf den Begriff, unter dem die App das Thema
+  behandelt, nie zurück. Beispiel aus dem Paket: `{ "terms": ["Kommando", "Befehl"], "to": ["Signal"] }`. Wer
+  „Kommando“ sucht, findet die Artikel zu Signalen; wer „Signal“ sucht, bekommt nichts zu „Kommando“ dazu.
+
+## Quellen-Links
+
+Ab App-Version 0.12 öffnet sich eine Quelle beim Antippen im Browser, wenn in der App der Schalter „Quellen als Links“
+an ist (anfangs ist er aus). Die Texte in `source` und `sources` bleiben unverändert: keine URLs in Inhalten (1.7). Die
+Links stehen getrennt im Feld `sourceLinks` des Pakets, geschlüsselt über den exakten Quelltext (Format:
+[`README.md`](README.md)).
+
+**Was als geprüft gilt.** Ein Link kommt nur ins Paket, wenn er geprüft ist:
+1. eine DOI, immer als `https://doi.org/10.…`, deren Angaben zu Erstautor, Jahr und Titel des Quelltexts passen, oder
+2. eine Seite einer Behörde oder Fachgesellschaft, die abgerufen wurde und deren Titel passt. Freigegeben sind, je mit
+   oder ohne „www.“:
+   - amtlich: gesetze-im-internet.de, ris.bka.gv.at, fedlex.admin.ch, eur-lex.europa.eu, blv.admin.ch,
+     bundestieraerztekammer.de
+   - Fachgesellschaften: avsab.org, esvce.org, bsava.com, aaha.org, fecava.org, tierschutz-tvt.de
+
+Bücher ohne DOI bekommen keinen Link. Normen aus Rechtshinweisen kommen nicht als Quellen dazu. Ein Quelltext darf
+ohne Link bleiben, wenn sich keiner prüfen lässt: Links sind kein Grund, ein Inhalts-Update zurückzuhalten, und
+fehlende kommen später mit einem Update. In Version 3 haben 276 der 295 verschiedenen Quelltexte einen Link.
+
+**Regeln:**
+- Genau ein Eintrag je Quelltext und keiner für einen Text, den kein Inhalt des Pakets nennt.
+- Nur `https://` mit Host-Namen: keine IP-Adresse, kein `localhost`, keine Benutzerangabe, kein Leerraum, keine
+  Steuer- oder unsichtbaren Zeichen, nur ASCII (Sonderzeichen prozentkodiert), höchstens 300 Zeichen, ohne
+  `utm_`-Parameter und ohne Kurzlinks.
+- So viele Links wie Werke im Text (getrennt an „; “ vor „Autor (Jahr)“). Fehlt ein Werk mit Absicht, etwa ein Buch
+  ohne DOI, hat der Text weniger Links als Werke.
+- Bei mehr als einem Link braucht jeder ein `label`. Ein Label ist nur der schlichte Werkname „Autor Jahr“, etwa
+  „Wells 2001“ oder „Feuerbacher & Wynne 2014“: lateinische Buchstaben, Ziffern, Leerzeichen und & , ' ’ ( ) - –, ein
+  Punkt nur in „et al.“, höchstens 60 Zeichen, keine Adresse und kein Host. Die App zeigt neben jedem Link seinen
+  Host; ein Label, das diese Regel bricht, lässt sie weg.
+- Derselbe Quelltext hat in allen Paketen dieselben Links. Steht dasselbe Werk in mehreren Schreibweisen da, wird es
+  erst angeglichen und dann verlinkt.
+
 ## 7. So wurden die mitgelieferten Inhalte geprüft
 
-Die Inhalte von Version 1 (beide Pakete) hat eine KI nach dieser Vorgabe geschrieben. Danach haben sie mehrere
-Prüfdurchgänge durchlaufen. Jeder Durchgang war eine eigene KI-Instanz mit dem Auftrag, Fehler zu finden – nicht, die
-Vorlage zu bestätigen –, meist mit Websuche für Zahlen, Studien und strittige Aussagen.
+Die Inhalte von Version 1 (beide Pakete) hat eine KI nach der damaligen Fassung dieser Vorgabe geschrieben. Danach
+haben sie mehrere Prüfdurchgänge durchlaufen. Jeder Durchgang war eine eigene KI-Instanz mit dem Auftrag, Fehler zu
+finden – nicht, die Vorlage zu bestätigen –, meist mit Websuche für Zahlen, Studien und strittige Aussagen.
 
 | Schritt | Was geprüft wurde | Ergebnis |
 |---|---|---|
-| 1. Erstellen | 10 Kapitel nach dieser Vorgabe | 284 Fragen, 268 Spielinhalte |
+| 1. Erstellen | 10 Kapitel nach der damaligen Vorgabe | 284 Fragen, 268 Spielinhalte |
 | 2. Prüfung | jeder Inhalt: Fakten, Eindeutigkeit, Erklärung, Quelle, Stil | 214 korrigiert (134 Fragen, 80 Spielinhalte) |
 | 3. Zweitmeinung | jede Korrektur aus Schritt 2 und eine Stichprobe von 100 unveränderten Inhalten (5 je Datei) | 44 Korrekturen nachgebessert; von den 100 unveränderten 11 überarbeitet – keiner davon sachlich falsch, meist zu lange Erklärungen |
 | 4. Querprüfung | Dopplungen und Widersprüche zwischen den Kapiteln | 20 Dopplungen gestrichen, 5 Widersprüche behoben (6 Inhalte) |
@@ -190,6 +365,14 @@ allem in Studienbeschreibungen, ist weiter zu rechnen. Die Kurzfassungen sind be
 Studien in „Mehr Tiefe“ sind klein, und das steht dann dabei. Die Grenzen oben gelten genauso: Alle Prüfungen waren
 KI-Durchgänge, und die Quellenprüfung stützte sich auf Abstracts und Kataloge.
 
-Fehler gefunden? Bitte ein Issue mit der Frage-ID anlegen. Die App zeigt sie unter jeder Erklärung an
-(z. B. `hund-leine-mc-007`), bei Artikeln steht die Artikel-ID am Ende. Noch einfacher: In der App „Kommentar oder
+### Version 3
+
+Version 3 stellt die Inhalte auf die Grundsätze aus Abschnitt 1.2 um. Neu sind das Kapitel „Trainingsansätze“, 29
+weitere Artikel (zusammen 89 in elf Kapiteln), 96 weitere Fragen (zusammen 365), 13 Übungen, 133 Synonymgruppen und
+Links für 276 der 295 verschiedenen Quelltexte. Auch diese Inhalte haben mehrere unabhängige KI-Prüfdurchgänge
+durchlaufen. Die Zahlen in den Tabellen oben gelten für Version 1 und 2. Von einer Fachperson gegengelesen ist auch
+Version 3 noch nicht.
+
+Fehler gefunden? Bitte ein Issue mit der ID anlegen. Die App zeigt sie unter jeder Erklärung an
+(z. B. `hund-leine-mc-007`); bei Artikeln und Übungen steht die ID am Ende. Noch einfacher: In der App „Kommentar oder
 andere Meinung“ antippen und später gesammelt übertragen.

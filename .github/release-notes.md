@@ -1,40 +1,32 @@
-## Neu in 0.11.1
+## Neu in 0.12
 
-- **Lange Fragen:** Auch lange gesprochene Fragen werden jetzt ganz durchsucht, mit bis zu 40 statt 20 Suchwörtern. Bei
-  noch längeren Aufzählungen zählen Anfang und Ende. Wird eine Spracheingabe länger als 300 Zeichen, endet sie am
-  letzten ganzen Wort statt mitten in einem Wort.
-- **„Woran erkenne ich …“:** Wörter wie „woran“ oder „worauf“ zählen nicht mehr als Suchwort. So stehen passende
-  Artikel weiter vorn, etwa bei „Woran erkenne ich, dass mein Hund sich wohlfühlt?“.
-- **Inhalte:** unverändert, die Pakete bleiben bei Version 2.
+- **Üben:** Ein neuer Reiter mit 13 Übungsplänen zum Mitmachen, Schritt für Schritt: 10 zu Signalen, etwa Sitz, Platz
+  und Rückruf, und 3 für den Alltag: Alleinbleiben, Box und Autofahren. Jeden Schritt hakst du ab, wenn er klappt.
+  „Jetzt dran“ zeigt den ersten offenen Schritt. Die App liest die ganze Übung oder einen einzelnen Schritt vor, und
+  solange eine Übung offen ist, bleibt der Bildschirm an.
+- **Sechs Reiter:** Lernen · Wissen · Üben · Spiele · Fortschritt · Bibliothek.
+- **Inhalte Version 3:** Die Inhalte stellen verschiedene Trainingsansätze nebeneinander und sagen, was Studien dazu
+  zeigen. Wo es einen derzeitigen Fachstandard gibt, steht dabei, wer ihn so sieht und mit welchem Stand. Eigene
+  Übungen und Praxistipps sind belohnungsbasiert. Neu ist das Kapitel „Trainingsansätze“. Zusammen sind es jetzt 365
+  Fragen, 301 Spielinhalte und 89 Artikel in elf Kapiteln.
+- **Suche mit Alltagswörtern:** „Schwanz“ findet auch die Artikel, in denen „Rute“ steht. Unter dem Suchfeld steht
+  dann klein „auch gesucht: Rute“.
+- **Quellen als Links:** Ein neuer Schalter in den Einstellungen, anfangs aus. Ist er an, öffnen sich die Quellen unter
+  Artikeln, Fragen und Übungen beim Antippen im Browser, meist bei doi.org oder auf amtlichen Seiten. Ist er aus, geht
+  die App dafür nie ins Internet.
+- **Nennung:** Unter „Über“ in den Einstellungen nennt die App die Hundetrainerin, von der Anregungen kamen, mit dem
+  Knopf „Website öffnen“.
+- **Silbentrennung:** Lange Wörter im Fließtext werden nach deutschen Regeln getrennt, statt irgendwo ohne Bindestrich
+  umzubrechen.
+- **Lernfortschritt zurücksetzen** löscht jetzt auch die abgehakten Übungsschritte.
 
-**Update von 0.11.0:** Die neue APK über die alte installieren, alles bleibt erhalten. Die Startseite kündigt diese
-Version selbst an, solange „Täglich nach neuen Inhalten suchen“ eingeschaltet ist; sofort geht es über „Nach Updates
-suchen“ in der Bibliothek.
+**Neue Inhalte auch für ältere Apps:** Auch die App-Versionen 0.9 bis 0.11 können die Inhalte von Version 3 in der
+Bibliothek laden, nur ohne Übungen, Synonymgruppen und Quellen-Links. Die Übungen erscheinen erst ab 0.12.
 
-## Seit 0.10 neu (Version 0.11.0)
-
-- **Suche im Wissen:** Das Suchfeld oben auf der Wissen-Seite durchsucht Titel und ganzen Text aller Artikel. Es
-  verzeiht fehlende Umlaute, andere Wortendungen und kleine Tippfehler und versteht auch ganze Sätze wie „Mein Hund
-  zieht an der Leine, was kann ich tun?“. Treffer sind fett markiert. Steht ein Treffer in „Mehr Tiefe“, öffnet sich
-  der Artikel damit aufgeklappt.
-- **Spracheingabe:** Das Mikrofon im Suchfeld nutzt die Spracherkennung des Handys. Die App braucht dafür keine
-  Mikrofon-Berechtigung und bittet um Erkennung ohne Internet. Ob doch Ton ins Internet geht, entscheidet dieser Dienst.
-- **Name und Erfahrung für Rückmeldungen:** Vor dem ersten neuen Kommentar fragt die App einmal danach. Beides ist
-  freiwillig: Der Name darf leer bleiben, „Ohne Angaben weiter“ überspringt alles. Die Angaben stehen nur in
-  Kommentaren, die du überträgst – beim „Teilen“ oben im Text, im öffentlichen GitHub-Issue die Erfahrung, der Name
-  aber nur mit Häkchen. Ändern lässt sich alles in den Einstellungen.
-- **Hinweise auf der Startseite:** Unter „Lernrunde starten“ erscheint ein kurzer Hinweis, wenn Kommentare noch nicht
-  übertragen sind, eine neue App-Version bereitliegt (mit Link zum Herunterladen) oder neue Inhalte in der Bibliothek
-  warten. Installiert wird nur, was du antippst. „Später“ und „Ausblenden“ lassen die Hinweise verschwinden, bis es
-  wieder etwas Neues gibt.
-- **Immer die neueste Version:** Releases erscheinen ab jetzt als „neueste Version“, auch mit „Beta“ im Namen. Dieser
-  Link führt immer zur Seite der neuesten Version, die APK liegt dort unter **Assets**:
-  https://github.com/MichaelStetefeldt/pfotenwissen/releases/latest
-
-**Update von 0.10:** Einfach die neue APK über die alte installieren. Fortschritt, Wochenziel und Kommentare bleiben
-erhalten. Vor deinem nächsten neuen Kommentar fragt die App einmal nach Name und Erfahrung – „Ohne Angaben weiter“
-genügt. Neuere Versionen kündigt die Startseite dann selbst an, solange „Täglich nach neuen Inhalten suchen“
-eingeschaltet ist.
+**Update von 0.11 oder älter:** Die neue APK über die alte installieren, alles bleibt erhalten. Beim ersten Start lädt
+0.12 das mitgelieferte Grundwissen in Version 3 vollständig. Hast du „Mythen & Faktencheck“ geladen, zeigt die
+Bibliothek bei der nächsten Suche nach Updates eines an. Hat eine ältere App das Paket schon in Version 3 geladen,
+heißt das Angebot „Ergänzung“ und bringt die Quellen-Links dazu.
 
 ## Installieren
 
@@ -44,11 +36,12 @@ eingeschaltet ist.
 3. Für ein Update die neue APK genauso installieren. Der Lernfortschritt bleibt erhalten.
 
 Voraussetzung: Android 8.0 oder neuer. Kein Konto, keine Werbung, funktioniert offline. Internet braucht die App nur,
-um neue Fragenpakete zu laden und bei GitHub nach einer neuen App-Version zu fragen.
+um neue Inhalte zu laden und bei GitHub nach einer neuen App-Version zu fragen. Quellen-Links und Websites öffnet sie
+nur, wenn du sie antippst, im Browser.
 
-**Zu den Inhalten:** KI-gestützt erstellt und mehrfach gegengeprüft, aber noch nicht von einer zertifizierten
-Hundetrainerin oder einem Hundetrainer. Bei den Artikeln ist mit vereinzelten Ungenauigkeiten zu rechnen, vor allem in
-Studienbeschreibungen (Prüfbericht: `content/SPEC.md`, Abschnitt 7). Fehler bitte über „Kommentar oder andere Meinung“
-in der App oder als Issue mit der Frage- bzw. Artikel-ID melden.
+**Zu den Inhalten:** KI-gestützt nach einer festen fachlichen Vorgabe geschrieben und in mehreren unabhängigen
+Durchgängen geprüft – von einer Fachperson aber noch nicht, auch die Übungen nicht. Mit vereinzelten Ungenauigkeiten
+ist zu rechnen, vor allem in Studienbeschreibungen (Prüfbericht: `content/SPEC.md`, Abschnitt 7). Fehler bitte über
+„Kommentar oder andere Meinung“ in der App oder als Issue mit der Frage-, Artikel- oder Übungs-ID melden.
 
 **Signatur:** siehe README, Abschnitt „Signieren“. APKs nur von dieser Release-Seite installieren.
