@@ -43,7 +43,8 @@ import kotlin.test.assertTrue
 /**
  * An exercise of a pack that is not Pfotenwissen's own, here imported from a file into the official chapter "Signale":
  * the list shows it after Pfotenwissen's exercises, and list and page name its pack - under the intro that says
- * Pfotenwissen put the plans together.
+ * Pfotenwissen put the plans together. The line says only what the app knows: the way the pack came (not from the
+ * official library), not who made it.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = RobolectricDeviceQualifiers.Pixel7)
@@ -101,7 +102,7 @@ class ForeignExercisesTest {
         assertEquals(tops.sorted(), tops, order.toString())
         compose.onNode(hasText("Bleib aus der Hundeschule") and hasClickAction()).assert(hasText(note))
         for (own in listOf("Sitz", "Platz", "Autofahren")) {
-            compose.onNode(hasText(own) and hasClickAction()).assert(!hasText("nicht von Pfotenwissen", substring = true))
+            compose.onNode(hasText(own) and hasClickAction()).assert(!hasText("nicht aus der offiziellen Bibliothek", substring = true))
         }
     }
 
@@ -132,7 +133,7 @@ class ForeignExercisesTest {
         assertEquals(
             listOf(
                 "Bleib aus der Hundeschule",
-                "Aus dem Paket „Eigene Übungen“, nicht von Pfotenwissen.",
+                "Aus dem Paket „Eigene Übungen“ – nicht aus der offiziellen Bibliothek.",
                 "Ziel: Dein Hund bleibt liegen, bis du zurück bist.",
                 "Schritt 1: Kurz",
                 "Geh einen Schritt weg und gleich zurück.",
@@ -147,21 +148,21 @@ class ForeignExercisesTest {
         start()
         show { ExerciseRoute(exerciseId = SIT, onBack = {}, onOpenArticle = {}, onComments = {}) }
         waitFor("Sitz")
-        assertEquals(0, compose.onAllNodes(hasText("nicht von Pfotenwissen", substring = true)).fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodes(hasText("nicht aus der offiziellen Bibliothek", substring = true)).fetchSemanticsNodes().size)
     }
 
-    /** The title is the pack's: no character in it may turn "nicht von Pfotenwissen" around or hide it. */
+    /** The title is the pack's: no character in it may turn "nicht aus der offiziellen Bibliothek" around or hide it. */
     @Test
     fun nothingInThePackTitleChangesTheRestOfTheLine() {
-        assertEquals("Aus dem Paket „\u2068Eigene Übungen\u2069“, nicht von Pfotenwissen", note)
+        assertEquals("Aus dem Paket „\u2068Eigene Übungen\u2069“ – nicht aus der offiziellen Bibliothek", note)
         // Overrides, an early end of the isolate, line breaks and invisible characters go.
         assertEquals(foreignPackNote("Pfotenwissen Grundwissen"), foreignPackNote("Pfoten\u200Bwissen\u2069\u202E Grund\u00ADwissen\n"))
         // Read aloud, the line is the same, without the isolates.
         assertEquals(
-            "Aus dem Paket „Pfotenwissen Grundwissen“, nicht von Pfotenwissen.",
+            "Aus dem Paket „Pfotenwissen Grundwissen“ – nicht aus der offiziellen Bibliothek.",
             foreignPackSpoken("Pfoten\u200Bwissen\u2069\u202E Grund\u00ADwissen\n"),
         )
-        val tail = ", nicht von Pfotenwissen"
+        val tail = " – nicht aus der offiziellen Bibliothek"
         for (title in listOf("Ziv\u202E", "\u2067Hundeschule", "\u05D0\u05D1 Schule \u05D2", "\u0627\u0644\u0645\u0631\u062C\u0639", "X\u2069\u202EY")) {
             val shown = foreignPackNote(title)
             assertTrue(shown.endsWith(tail), shown)
