@@ -149,7 +149,7 @@ fun ExerciseRoute(exerciseId: String, onBack: () -> Unit, onOpenArticle: (articl
             state.exercise?.let { exercise ->
                 reader.speak(
                     when (what) {
-                        ReadAloud.Whole -> ExerciseSpeech.partsFor(exercise)
+                        ReadAloud.Whole -> wholeExerciseParts(exercise)
                         is ReadAloud.Step -> ExerciseSpeech.partsForStep(exercise, what.id)
                     },
                 )
@@ -167,6 +167,18 @@ fun ExerciseRoute(exerciseId: String, onBack: () -> Unit, onOpenArticle: (articl
         onOpenSpeechSettings = { openSpeechSettings(context) },
         sourceLinks = sourceLinksEnabled(),
     )
+}
+
+/**
+ * What the button in the top bar reads: the whole exercise ([ExerciseSpeech.partsFor]) and, as the page shows it right
+ * under the title, the pack of an exercise that is not Pfotenwissen's own. The reading says "Grundlage: …" as well; it
+ * must not leave out whose plan it is.
+ */
+internal fun wholeExerciseParts(exercise: Exercise): List<String> {
+    val parts = ExerciseSpeech.partsFor(exercise)
+    val pack = exercise.foreignPack ?: return parts
+    // partsFor starts with the title.
+    return parts.take(1) + foreignPackSpoken(pack) + parts.drop(1)
 }
 
 /** The window's screen stays on while this is in the composition. */
@@ -323,7 +335,12 @@ private fun ExerciseContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "title") {
-            Text(exercise.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(exercise.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+                exercise.foreignPack?.let { pack ->
+                    Text(foreignPackNote(pack), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
         if (exercise.goal.isNotBlank()) {
             item(key = "goal") {
@@ -381,9 +398,11 @@ private fun ExerciseContent(
         }
         item(key = "footer") {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                TextButton(onClick = onWrite) { Text("Kommentar oder andere Meinung zu dieser Übung") }
+                // Small corners, not the full rounding: with a large font the labels wrap to three lines, and the round
+                // ends would cut into their first letters (the shape clips the content).
+                TextButton(onClick = onWrite, shape = MaterialTheme.shapes.small) { Text("Kommentar oder andere Meinung zu dieser Übung") }
                 if (state.comments > 0) {
-                    TextButton(onClick = onComments) {
+                    TextButton(onClick = onComments, shape = MaterialTheme.shapes.small) {
                         Text(if (state.comments == 1) "Dein Kommentar hierzu: unter „Meine Kommentare“" else "Deine ${state.comments} Kommentare hierzu: unter „Meine Kommentare“")
                     }
                 }

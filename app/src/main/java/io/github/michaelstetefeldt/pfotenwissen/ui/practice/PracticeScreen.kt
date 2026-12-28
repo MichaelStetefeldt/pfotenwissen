@@ -123,6 +123,30 @@ fun PracticeScreen(
 internal const val PRACTICE_INTRO = "Übungspläne zum Mitmachen, Schritt für Schritt. Hak ab, was klappt. " +
     "Die Pläne hat Pfotenwissen selbst zusammengestellt und mit Fachliteratur abgeglichen. Fachlich gegengelesen sind sie noch nicht."
 
+/**
+ * The line under an exercise of a pack that is not Pfotenwissen's own, in the list and on its page: the intro says
+ * Pfotenwissen put the plans together, so such an exercise names its pack and says it is not Pfotenwissen's, whatever
+ * the pack calls itself. The title is the pack's: without control and format characters, and set apart as a bidi run
+ * of its own (U+2068 … U+2069), nothing in it can turn the rest of the line around.
+ */
+internal fun foreignPackNote(packTitle: String): String = "Aus dem Paket „\u2068${plainPackTitle(packTitle)}\u2069“, nicht von Pfotenwissen"
+
+/**
+ * The same line read aloud (see [wholeExerciseParts]), as a sentence of its own: the isolates around the title are for
+ * the screen only.
+ */
+internal fun foreignPackSpoken(packTitle: String): String = "Aus dem Paket „${plainPackTitle(packTitle)}“, nicht von Pfotenwissen."
+
+/** [packTitle] without control and format characters, line and paragraph separators and lone surrogates. */
+private fun plainPackTitle(packTitle: String): String = buildString {
+    packTitle.codePoints().forEach { c ->
+        when (Character.getType(c).toByte()) {
+            Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE -> Unit
+            else -> appendCodePoint(c)
+        }
+    }
+}.trim()
+
 @Composable
 private fun ExerciseCard(exercise: ExerciseListItem, onClick: () -> Unit) {
     val feedback = LocalFeedbackColors.current
@@ -133,6 +157,9 @@ private fun ExerciseCard(exercise: ExerciseListItem, onClick: () -> Unit) {
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(exercise.title, style = MaterialTheme.typography.titleMedium)
+                exercise.foreignPack?.let { pack ->
+                    Text(foreignPackNote(pack), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (exercise.goal.isNotBlank()) {
                     // The whole goal stands on the exercise page.
                     Text(

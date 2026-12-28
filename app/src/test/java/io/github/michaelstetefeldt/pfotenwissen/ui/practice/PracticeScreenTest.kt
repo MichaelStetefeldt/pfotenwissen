@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
@@ -143,6 +144,15 @@ class PracticeScreenTest {
 
     private fun scrollTo(text: String) = compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
 
+    /** The database has a tick first; the page shows it with the next value of its flow, a moment later. */
+    private fun waitUntilShownAsDone(title: String) {
+        scrollTo(title)
+        compose.waitUntil(timeoutMillis = 10_000) {
+            compose.onAllNodes(hasText(title) and SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     /** The line of a step: number, title and checkbox are one control. */
     private fun stepLine(title: String): SemanticsNodeInteraction {
         scrollTo(title)
@@ -238,6 +248,7 @@ class PracticeScreenTest {
 
         stepLine("Wort dazu").performClick()
         waitUntilDone(SIT, setOf("s3"))
+        waitUntilShownAsDone("Wort dazu")
         stepLine("Wort dazu").assertIsOn()
         stepLine("Locken").assert(hasText("Jetzt dran"))
 

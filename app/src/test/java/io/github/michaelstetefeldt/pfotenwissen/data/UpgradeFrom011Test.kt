@@ -197,7 +197,7 @@ class UpgradeFrom011Test {
         assertEquals(1, db.synonymDao().observeForTopic(topic).first().size, "the synonym groups are there")
         val round = QuizRepository(db, clock).buildRound(topic, SessionMode.LEARN, Focus(), "signale", size = 10, seed = 1)
         assertTrue(round.isNotEmpty() && round.all { it.sourceLinks == studyLinks }, round.toString())
-        val exercises = ExerciseRepository(db, clock)
+        val exercises = ExerciseRepository(db, clock, indexUrl)
         assertEquals(listOf("Platz"), exercises.observeGroups(topic).first().flatMap { it.exercises }.map { it.title })
         assertEquals(listOf("hund-signale-ar-001"), exercises.observeExercise(exerciseId).first()?.articles?.map { it.id })
 
@@ -230,7 +230,7 @@ class UpgradeFrom011Test {
         val stored = assertNotNull(db.contentDao().pack(grundwissen))
         assertEquals(3 to PackOrigin.DOWNLOAD, stored.version to stored.origin)
         assertEquals(ContentCounts(articles = 2), stored.contentCounts, "0.11 stored the articles, the rest stays at 0")
-        assertTrue(ExerciseRepository(db, clock).observeGroups(topic).first().isEmpty())
+        assertTrue(ExerciseRepository(db, clock, indexUrl).observeGroups(topic).first().isEmpty())
         assertTrue(linksOf("hund-signale-mc-1").isEmpty())
 
         clock.ms += 60_000
@@ -240,7 +240,7 @@ class UpgradeFrom011Test {
         assertEquals(3 to PackOrigin.BUNDLED, pack.version to pack.origin, "the same version once more, from the APK")
         assertEquals(clock.ms, pack.installedAt)
         assertEquals(grundwissenV3().contentCounts, pack.contentCounts, "the counts of the pack: nothing is fetched again")
-        assertEquals(listOf("Platz"), ExerciseRepository(db, clock).observeGroups(topic).first().flatMap { it.exercises }.map { it.title })
+        assertEquals(listOf("Platz"), ExerciseRepository(db, clock, indexUrl).observeGroups(topic).first().flatMap { it.exercises }.map { it.title })
         assertEquals(1, db.synonymDao().observeForTopic(topic).first().size)
         assertEquals(studyLinks, linksOf("hund-signale-mc-1"))
         assertEquals(mapOf(study to studyLinks), assertNotNull(ArticleRepository(db, clock).observeArticle("hund-leine-ar-001").first()).body.sourceLinks)
@@ -295,7 +295,7 @@ class UpgradeFrom011Test {
         assertEquals(grundwissenV4().contentCounts, db.contentDao().pack(grundwissen)?.contentCounts)
         assertEquals(mapOf(grundwissen to PackStatus.INSTALLED, mythen to PackStatus.UPDATE_AVAILABLE), app.statuses())
         assertEquals(listOf(mythen), app.news.first().map { it.packId })
-        val exercises = ExerciseRepository(db, clock)
+        val exercises = ExerciseRepository(db, clock, indexUrl)
         exercises.setStepDone(exerciseId, "s1", true)
 
         // "Aktualisieren" for Mythen: its synonym group and links come in, the tick in Grundwissen stays.
@@ -365,7 +365,7 @@ class UpgradeFrom011Test {
         app012(v3).ensureReady()
         assertEquals(2, db.contentDao().pack(grundwissen)?.version, "nothing of v3 was written")
         assertEquals(0, db.contentDao().pack(grundwissen)?.exerciseCount)
-        assertTrue(ExerciseRepository(db, clock).observeGroups(topic).first().isEmpty())
+        assertTrue(ExerciseRepository(db, clock, indexUrl).observeGroups(topic).first().isEmpty())
         assertEquals(mythen, db.questionDao().byIds(listOf(moved.id)).single().packId)
         assertEquals(mythenBefore, db.contentDao().pack(mythen))
         assertEquals(before, userData())

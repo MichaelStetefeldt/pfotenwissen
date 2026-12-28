@@ -62,7 +62,8 @@ object UpdatePlanner {
      * An installed pack of the same version counts as outdated if its [installedCounts] lack content the entry offers:
      * an older app imported it and dropped what it could not store. So that content is fetched once the app can show
      * it; afterwards the counts are the same and nothing is offered again. Without counts (null) only the version
-     * counts.
+     * counts. (An index that counts more than its pack holds keeps offering it; `ContentRepository.install` then
+     * refuses to import the same pack again.)
      */
     fun statusFor(entry: IndexEntry, installedVersion: Int?, installedCounts: ContentCounts?, supportedFormat: Int = CONTENT_FORMAT): PackStatus = when {
         entry.format > supportedFormat -> PackStatus.INCOMPATIBLE
@@ -72,13 +73,20 @@ object UpdatePlanner {
         else -> PackStatus.INSTALLED
     }
 
-    /** Keeps one offer per pack id: the highest version, preferring offers that can be installed. */
+    /**
+     * Keeps one offer per pack id: the highest version, preferring offers that can be installed. At the same version an
+     * update (one that completes the installed copy) goes before "installed", whatever the order of the sources: a
+     * source with an index of before 0.12 has no counts and must not hide the content another one offers. A source
+     * that counts more than its pack has cannot make the app import it again and again: `ContentRepository.install`
+     * refuses a completion that brings nothing.
+     */
     fun merge(offers: List<PackOffer>): List<PackOffer> = offers
         .groupBy { it.entry.id }
         .map { (_, group) ->
             group.sortedWith(
                 compareBy<PackOffer> { it.status == PackStatus.INCOMPATIBLE }
-                    .thenByDescending { it.entry.version },
+                    .thenByDescending { it.entry.version }
+                    .thenBy { it.status != PackStatus.UPDATE_AVAILABLE },
             ).first()
         }
         .sortedWith(compareBy<PackOffer> { it.status.ordinal }.thenBy { it.entry.title })

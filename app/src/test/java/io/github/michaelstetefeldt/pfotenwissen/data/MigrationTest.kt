@@ -171,6 +171,21 @@ class MigrationTest {
         openWithRoom { room -> assertEquals(3, room.progressDao().get("hund-leine-mc-001")?.box) }
     }
 
+    /**
+     * Schema 3 is frozen. The CI build for the device test (K3) puts it on a real phone, over 0.11.1 and with real
+     * progress; if an entity then changed at version 3, the released 0.12.0 would stop at every start on that phone
+     * ("Room cannot verify the data integrity"), and only clearing the app's data would help. So any change to an entity
+     * from now on means version 4 with AutoMigration(3, 4), and 3.json stays as it is: it is also where 3 → 4 starts.
+     * Checked is 3.json, read like the migrations above read it, not the compiled hash, which rightly changes with 4.
+     */
+    @Test
+    fun schema3StaysAsItIs() {
+        val schema = InstrumentationRegistry.getInstrumentation().context.assets
+            .open("${AppDatabase::class.java.canonicalName}/3.json").bufferedReader().use { it.readText() }
+        val hash = Regex("\"identityHash\"\\s*:\\s*\"([0-9a-f]+)\"").find(schema)?.groupValues?.get(1)
+        assertEquals("291284c40f37ca3442b385c164164663", hash, "schema 3 is frozen: a change to an entity needs version 4 with AutoMigration(3, 4)")
+    }
+
     private fun SupportSQLiteDatabase.assertEmpty(vararg tables: String) {
         for (table in tables) query("SELECT COUNT(*) FROM $table").use { c -> c.moveToFirst(); assertEquals(0, c.getInt(0), table) }
     }

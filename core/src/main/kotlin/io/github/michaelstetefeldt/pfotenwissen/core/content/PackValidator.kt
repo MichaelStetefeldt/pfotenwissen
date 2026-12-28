@@ -244,7 +244,8 @@ object PackValidator {
             if (count !in 2..MAX_TERMS) errors += "$owner: braucht 2–$MAX_TERMS Begriffe in 'terms' und 'to' ($count)."
             for (term in group.terms + group.to) {
                 checkLength(owner, "term", term, MAX_TERM, required = true)
-                if (term.any { it < ' ' }) errors += "$owner: Ein Begriff enthält Steuerzeichen."
+                // The search shows terms as they are ("· auch gesucht: …"): a bidi control would turn the line around.
+                if (hasHiddenCharacters(term)) errors += "$owner: Ein Begriff enthält Steuer- oder Formatzeichen."
             }
         }
 

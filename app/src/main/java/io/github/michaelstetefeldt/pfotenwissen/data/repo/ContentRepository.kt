@@ -252,7 +252,10 @@ class ContentRepository(
             }
             val pack = parseAndValidate(bytes)
             if (pack.id != offer.entry.id) throw IllegalStateException("Das Paket passt nicht zum Index (${pack.id}).")
-            mutex.withLock { importer.import(pack, PackOrigin.DOWNLOAD, offer.sourceUrl, clock.now()) }
+            mutex.withLock {
+                if (offer.completesInstalled && bringsNothingNew(pack)) throw IllegalStateException(NOTHING_TO_COMPLETE)
+                importer.import(pack, PackOrigin.DOWNLOAD, offer.sourceUrl, clock.now())
+            }
             refreshOffers()
             pack.title
         }
@@ -306,6 +309,17 @@ class ContentRepository(
         content.setSourceEnabled(source.url, enabled)
     }
 
+    /**
+     * True if [pack] is the installed version and has nothing its copy lacks. A completion offer goes by the counts in
+     * the index; one that counts more than the pack holds (a hand-written list of a foreign source, say) would bring
+     * the same pack again and again, and be offered again after each import. So it is not imported: the copy stays as
+     * it is (also its origin), and the user learns why.
+     */
+    private suspend fun bringsNothingNew(pack: ContentPack): Boolean {
+        val copy = content.pack(pack.id) ?: return false
+        return copy.version == pack.version && !copy.contentCounts.lacksAnyOf(pack.contentCounts)
+    }
+
     private fun parseAndValidate(bytes: ByteArray): ContentPack {
         val pack = try {
             ContentJson.parsePack(bytes.decodeToString())
@@ -345,6 +359,7 @@ class ContentRepository(
         const val MAX_PACK_BYTES = 10 * 1024 * 1024
         private const val DAY_MS = 24L * 60 * 60 * 1000
         private const val NEWER_INDEX = "Diese Paketliste braucht eine neuere Version der App."
+        internal const val NOTHING_TO_COMPLETE = "Die Paketliste der Quelle nennt mehr Inhalte, als das Paket hat. Es gibt nichts zu ergänzen."
 
         /** Suffix of the [dismissKey] of a completion, e.g. "hundeerziehung-mythen#complete". */
         private const val COMPLETION_KEY = "#complete"

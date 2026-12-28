@@ -26,6 +26,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleRef
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ArticleRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentExport
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentRepository
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentSubject
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ExerciseListItem
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ExerciseRepository
@@ -99,7 +100,9 @@ class ExercisesTest {
 
     private suspend fun import(pack: ContentPack) = ContentImporter(db).import(pack, PackOrigin.BUNDLED, null, clock.now())
 
-    private val repo get() = ExerciseRepository(db, clock)
+    private val official = "https://example.org/content/index.json"
+
+    private val repo get() = ExerciseRepository(db, clock, officialIndexUrl = official)
 
     private suspend fun items(): Map<String, ExerciseListItem> = repo.observeGroups(topic).first().flatMap { it.exercises }.associateBy { it.id }
 
@@ -240,6 +243,70 @@ class ExercisesTest {
         assertTrue("Übung (ue1): Übung ue1\nGut erklärt." in text, text)
         val issue = java.net.URLDecoder.decode(CommentExport.githubIssue("https://github.com/x/y", all, "0.12.0", listOf("basis v1")).url, "UTF-8")
         assertTrue("**Übung** `ue1`" in issue, issue)
+    }
+
+    /**
+     * Ids are unique per kind only: a private pack may give an exercise the id of an official article or question. A
+     * comment names the pack of what it is about, and only that one - the private pack stays private.
+     */
+    @Test
+    fun aCommentNamesThePackOfItsOwnKindOnly() = runTest {
+        import(pack(exercises = listOf(exercise("ue1"))))
+        val private = pack(id = "hundeschule-intern", exercises = listOf(exercise("basis-a1"), exercise("basis-q-0")))
+        assertTrue(PackValidator.validate(private).isValid, PackValidator.validate(private).errors.toString())
+        ContentImporter(db).import(private, PackOrigin.FILE, null, clock.now())
+
+        val comments = CommentRepository(db, clock)
+        val subjects = listOf(
+            CommentSubject(CommentTarget.ARTICLE, "basis-a1", "Artikel basis-a1"),
+            CommentSubject(CommentTarget.QUESTION, "basis-q-0", "Frage 0?"),
+            CommentSubject(CommentTarget.EXERCISE, "ue1", "Übung ue1"),
+            CommentSubject(CommentTarget.EXERCISE, "basis-a1", "Übung basis-a1"),
+            CommentSubject.App,
+        )
+        subjects.forEach { comments.add(it, "Kommentar zu ${it.context}", answerIndex = null) }
+        val all = comments.observeAll().first()
+        suspend fun labelsFor(target: CommentTarget, id: String?) = comments.packLabelsFor(all.filter { it.target == target && it.targetId == id })
+
+        assertEquals(listOf("basis v1"), labelsFor(CommentTarget.ARTICLE, "basis-a1"), "the official article")
+        assertEquals(listOf("basis v1"), labelsFor(CommentTarget.QUESTION, "basis-q-0"), "the official question")
+        assertEquals(listOf("basis v1"), labelsFor(CommentTarget.EXERCISE, "ue1"))
+        assertEquals(listOf("hundeschule-intern v1"), labelsFor(CommentTarget.EXERCISE, "basis-a1"), "the private exercise")
+        assertTrue(labelsFor(CommentTarget.APP, null).isEmpty())
+        assertEquals(listOf("basis v1", "hundeschule-intern v1"), comments.packLabelsFor(all))
+    }
+
+    /**
+     * Any pack can put exercises into the chapters of the official ones, and the tab says Pfotenwissen put the plans
+     * together. Pfotenwissen's own come first (bundled, or loaded from the official source); the others follow and
+     * name their pack. That goes by where a pack came from, not by its id: a file with the official id counts as foreign.
+     */
+    @Test
+    fun exercisesOfOtherPacksComeAfterPfotenwissensOwnAndNameTheirPack() = runTest {
+        import(pack(id = "hundeerziehung-grundwissen", exercises = listOf(exercise("hund-ue1"), exercise("hund-ue2"))))
+        val importer = ContentImporter(db)
+        importer.import(pack(id = "mythen", exercises = listOf(exercise("mythen-ue1"))), PackOrigin.DOWNLOAD, official, clock.now())
+        // By pack id alone both would come first: "anderswo" and "eigene-…" sort before "hundeerziehung-…".
+        val elsewhere = pack(id = "anderswo", exercises = listOf(exercise("anderswo-ue1"))).copy(title = "Hundeschule Anderswo")
+        importer.import(elsewhere, PackOrigin.DOWNLOAD, "https://hundeschule.example.net/pakete/index.json", clock.now())
+        importer.import(pack(id = "eigene-uebungen", exercises = listOf(exercise("eigene-ue1"))).copy(title = "Eigene Übungen"), PackOrigin.FILE, null, clock.now())
+
+        val chapter = repo.observeGroups(topic).first().single()
+        assertEquals(listOf("hund-ue1", "hund-ue2", "mythen-ue1", "anderswo-ue1", "eigene-ue1"), chapter.exercises.map { it.id })
+        assertEquals(listOf(null, null, null, "Hundeschule Anderswo", "Eigene Übungen"), chapter.exercises.map { it.foreignPack })
+        suspend fun foreignPackOf(id: String) = assertNotNull(repo.observeExercise(id).first()).foreignPack
+        assertNull(foreignPackOf("hund-ue1"), "bundled")
+        assertNull(foreignPackOf("mythen-ue1"), "loaded from the official source")
+        assertEquals("Hundeschule Anderswo", foreignPackOf("anderswo-ue1"))
+        assertEquals("Eigene Übungen", foreignPackOf("eigene-ue1"))
+
+        // A file with the id of the official pack replaces it: its exercises are not Pfotenwissen's any more.
+        val edited = pack(id = "hundeerziehung-grundwissen", version = 2, exercises = listOf(exercise("hund-ue1"))).copy(title = "Grundwissen, bearbeitet")
+        importer.import(edited, PackOrigin.FILE, null, clock.now())
+        val after = repo.observeGroups(topic).first().single()
+        assertEquals(listOf("mythen-ue1", "anderswo-ue1", "eigene-ue1", "hund-ue1"), after.exercises.map { it.id })
+        assertEquals("Grundwissen, bearbeitet", after.exercises.last().foreignPack)
+        assertEquals("Grundwissen, bearbeitet", foreignPackOf("hund-ue1"))
     }
 
     @Test
