@@ -131,19 +131,26 @@ internal fun plainLabel(label: String): String = buildString {
 }.trimEnd().let { Normalizer.normalize(it, Normalizer.Form.NFC) }
 
 /**
- * True if [label] is the plain name of a work, as the cleaned labels ([plainLabel]) of the official packs are
+ * True if [label] (cleaned by [plainLabel]) is the plain name of a work, as the labels of the official packs are
  * ("Feuerbacher & Wynne 2014", "Faragó 2010", "Ziv (2017)", "Volltext"): Latin letters, the digits 0 to 9, spaces and
- * & , ' ’ ( ) - only. Anything else could make a label look like a host or like the separator before one: a full stop,
- * a middle dot or a bullet, ONE DOT LEADER (U+2024), but also letters and digits of other scripts that look like a dot
- * (Lisu U+A4F8, Canadian syllabics U+1427, the Arabic-Indic zero U+0660). Only upper and lower case letters count,
- * which leaves out the Latin modifier letters and LATIN LETTER SINOLOGICAL DOT (U+A78F), a middle dot.
+ * & , ' ’ ( ) - – only, and the full stop of "et al." before a space, a comma or the end ("Hiby et al. 2004"). Anything
+ * else could make a label look like a host or like the separator before one: any other full stop, a middle dot or a
+ * bullet, ONE DOT LEADER (U+2024), but also letters and digits of other scripts that look like a dot (Lisu U+A4F8,
+ * Canadian syllabics U+1427, the Arabic-Indic zero U+0660). Only upper and lower case letters count, which leaves out
+ * the Latin modifier letters and LATIN LETTER SINOLOGICAL DOT (U+A78F), a middle dot.
+ *
+ * Neither the validator nor the tools of the content know this rule, so OfficialLinkLabelsTest holds the official packs
+ * to it: a label left out takes the work away from its row ("doi.org" alone, and TalkBack names every work of the text).
  */
-internal fun isWorkName(label: String): Boolean = label.isNotEmpty() && label.codePoints().allMatch { c ->
+internal fun isWorkName(label: String): Boolean = label.isNotEmpty() && label.replace(ET_AL, " et al").codePoints().allMatch { c ->
     c in '0'.code..'9'.code || c in WORK_NAME_MARKS ||
         Character.UnicodeScript.of(c) == Character.UnicodeScript.LATIN && Character.getType(c) in CASED_LETTERS
 }
 
-private val WORK_NAME_MARKS = " &,'’()-".map { it.code }.toSet()
+/** "et al." of a work by several authors, before a space, a comma or nothing: no host can be made of that full stop. */
+private val ET_AL = Regex(""" et al\.(?=[ ,]|$)""")
+
+private val WORK_NAME_MARKS = " &,'’()-–".map { it.code }.toSet()
 
 private val CASED_LETTERS = setOf(Character.UPPERCASE_LETTER, Character.LOWERCASE_LETTER, Character.TITLECASE_LETTER).map { it.toInt() }.toSet()
 
