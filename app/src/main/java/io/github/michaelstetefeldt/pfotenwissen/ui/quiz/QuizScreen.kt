@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -402,7 +403,8 @@ private fun RoundSummary(
         verticalArrangement = Arrangement.spacedBy(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(emoji, style = MaterialTheme.typography.displaySmall)
+        // Decoration, as in EmptyState: TalkBack starts with "4 von 5 richtig", not with "Pokal".
+        Text(emoji, style = MaterialTheme.typography.displaySmall, modifier = Modifier.clearAndSetSemantics {})
         Text("$correct von $total richtig", style = MaterialTheme.typography.headlineMedium)
         Text(cheer, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         if (correct < total) {
@@ -461,7 +463,8 @@ private fun InterludeOffer(game: MiniGame, onPlay: () -> Unit, onDismiss: () -> 
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Kleine Pause gefällig?", style = MaterialTheme.typography.titleMedium)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(game.emoji, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(end = 12.dp))
+                // Decoration, as on the cards of "Spiele" (ActionCard): the name of the game comes first.
+                Text(game.emoji, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(end = 12.dp).clearAndSetSemantics {})
                 Column(Modifier.weight(1f)) {
                     Text(game.title, style = MaterialTheme.typography.titleMedium)
                     Text(game.tagline, style = MaterialTheme.typography.bodyMedium)
