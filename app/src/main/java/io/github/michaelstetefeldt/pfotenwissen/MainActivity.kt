@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.michaelstetefeldt.pfotenwissen.ui.LocalAppContainer
@@ -74,17 +75,20 @@ private fun ReadyGate(container: AppContainer, content: @Composable () -> Unit) 
         ready = true
         container.launchStartupUpdateCheck()
     }
-    if (ready) {
-        content()
-    } else {
-        Column(
-            Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text("🐾", style = MaterialTheme.typography.displaySmall)
-            Text("Pfotenwissen wird vorbereitet …", style = MaterialTheme.typography.titleMedium)
-            CircularProgressIndicator()
-        }
+    if (ready) content() else PreparingScreen()
+}
+
+/** Shown by [ReadyGate] while the bundled packs are imported. */
+@Composable
+internal fun PreparingScreen() {
+    Column(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // Decoration, as in InfoNote: TalkBack starts with "Pfotenwissen wird vorbereitet", not with "Pfotenabdrücke".
+        Text("🐾", style = MaterialTheme.typography.displaySmall, modifier = Modifier.clearAndSetSemantics {})
+        Text("Pfotenwissen wird vorbereitet …", style = MaterialTheme.typography.titleMedium)
+        CircularProgressIndicator()
     }
 }

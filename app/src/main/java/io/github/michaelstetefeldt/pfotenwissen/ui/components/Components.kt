@@ -115,7 +115,8 @@ fun ActionCard(
             Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(emoji, style = MaterialTheme.typography.headlineMedium)
+            // Decoration, as in InfoNote: TalkBack hears the title and the line below, not "Volltreffer" first.
+            Text(emoji, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.clearAndSetSemantics {})
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 if (subtitle != null) {
