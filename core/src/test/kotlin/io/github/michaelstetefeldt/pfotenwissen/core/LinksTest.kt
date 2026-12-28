@@ -2,7 +2,9 @@ package io.github.michaelstetefeldt.pfotenwissen.core
 
 import io.github.michaelstetefeldt.pfotenwissen.core.content.MAX_LINK_LENGTH
 import io.github.michaelstetefeldt.pfotenwissen.core.content.isSafeHttpsLink
+import io.github.michaelstetefeldt.pfotenwissen.core.content.isWorkName
 import io.github.michaelstetefeldt.pfotenwissen.core.content.linkHost
+import io.github.michaelstetefeldt.pfotenwissen.core.content.plainLabel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -200,5 +202,28 @@ class LinksTest {
         assertEquals("www.example.org", linkHost("https://WWW.Example.org/Pfad"))
         assertNull(linkHost("http://doi.org/10.1000/182"))
         assertNull(linkHost("https://doi.org@example.com/"))
+    }
+
+    /**
+     * The rule for labels, shared by the app (which shows only such labels before a host) and the validator (which warns
+     * about any other one): the plain name of a work, after cleaning. The cases of the app are in ArticleSourcesTest.
+     */
+    @Test
+    fun `a label is the plain name of a work`() {
+        listOf(
+            "Wells 2001", "Feuerbacher & Wynne 2014", "Faragó 2010", "Ziv (2017)", "Volltext", "O’Hara 2019", "O'Hara 2019",
+            "Smith-Jones, Ładoń 2020", "Straße 2000", "Hiby et al. 2004", "Hiby et al., 2004", "Riemer et al.", "Feuerbacher & Wynne 2014–2015",
+        ).forEach { assertTrue(isWorkName(it), it) }
+        listOf(
+            "", "doi.org", "Muster 2020 · doi.org", "Probe 2021: Teil 2", "Merkblatt Nr. 199", "Muster et al.org", "Hiby et al.2004",
+            "https://doi.org/10.1000/182", "Muster 2020 | doi", "doi\u2024org", "doi\uA4F8org", "doi\u0660org", "doi\uA78Forg", "doi\u2092org",
+            "Ζ Ш 東京", "\u05D0 doi \u05D1", "Wells\u00A02001", "Farago\u0301 2010",
+        ).forEach { assertFalse(isWorkName(it), it) }
+        // Cleaned first: one line, without control and format characters, composed.
+        assertEquals("Ziv 2017", plainLabel(" Ziv\u2029 \u202E2017\n"))
+        assertEquals("", plainLabel("\u202E\u2066 \u200B"))
+        assertEquals("Wells 2001", plainLabel("Wells\u00A0 2001"))
+        assertEquals("Faragó 2010", plainLabel("Farago\u0301 2010"))
+        assertTrue(isWorkName(plainLabel("Farago\u0301\u00A02010")))
     }
 }

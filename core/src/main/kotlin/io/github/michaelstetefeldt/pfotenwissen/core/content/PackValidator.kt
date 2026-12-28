@@ -264,6 +264,11 @@ object PackValidator {
                 if (!isSafeHttpsLink(link.url)) errors += "$owner: Link ${i + 1} ist keine sichere https-Adresse."
                 checkLength(owner, "label", link.label, MAX_LINK_LABEL)
                 if (hasHiddenCharacters(link.label)) errors += "$owner: Das Label von Link ${i + 1} enthält Steuer- oder Formatzeichen."
+                // The app shows a label before its host only if it is the plain name of a work, by the same rule
+                // (isWorkName): any other label it leaves out, and the row of the link names the host alone.
+                if (link.label.isNotBlank() && !isWorkName(plainLabel(link.label))) {
+                    warnings += "$owner: Das Label von Link ${i + 1} ist kein schlichter Werkname (etwa „Wells 2001“), die App zeigt es nicht."
+                }
             }
             if (entry.links.size > 1 && entry.links.any { it.label.isBlank() }) warnings += "$owner: Bei mehreren Links braucht jeder ein Label."
         }
