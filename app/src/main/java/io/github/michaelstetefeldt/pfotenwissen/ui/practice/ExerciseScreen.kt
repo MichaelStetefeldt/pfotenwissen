@@ -512,10 +512,12 @@ private fun StepCard(
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(step.text, style = MaterialTheme.typography.bodyLarge)
                 if (step.criterion.isNotBlank()) {
+                    // The packs write "Weiter, wenn …" themselves: then only that beginning is bold, nothing goes in front.
+                    val (lead, rest) = StepCriterion.parts(step.criterion)
                     Text(
                         buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("Weiter, wenn: ") }
-                            append(step.criterion)
+                            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(lead) }
+                            append(rest)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                     )

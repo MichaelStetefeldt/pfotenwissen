@@ -38,10 +38,10 @@ object ExerciseSpeech {
         return if (index < 0) emptyList() else stepParts(index + 1, exercise.steps[index])
     }
 
-    /** "Schritt 2: Handzeichen", the text, "Weiter, wenn: …". */
+    /** "Schritt 2: Handzeichen", the text, "Weiter, wenn …" once ([StepCriterion]). */
     private fun stepParts(number: Int, step: ExerciseStep): List<String> = buildList {
         add("Schritt $number: ${step.title}")
         add(step.text)
-        if (step.criterion.isNotBlank()) add("Weiter, wenn: ${step.criterion}")
+        if (step.criterion.isNotBlank()) add(StepCriterion.line(step.criterion))
     }
 }
