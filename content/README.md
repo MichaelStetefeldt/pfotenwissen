@@ -247,13 +247,13 @@ getrennt von den Texten, geschlüsselt über den exakten Quelltext. Beispiele au
   Der Host ist reines ASCII, internationale Domains stehen als `xn--…` da. Zeichen wie `<` oder `|` sind
   prozentkodiert. Ein Paket mit einer anderen Adresse lehnt die App ab, und vor dem Öffnen prüft sie jede Adresse noch
   einmal. Eine DOI steht als `https://doi.org/10.…` da.
-- **Labels sind schlichte Werknamen „Autor Jahr“:** ein Autor, zwei mit „&“ oder der erste mit „et al.“, dann das
-  Jahr, etwa „Wells 2001“, „Feuerbacher & Wynne 2014“ oder „Hiby et al. 2004“. Das Label nennt ein Werk aus dem
-  eigenen Quelltext, Namen und Jahr so geschrieben wie dort, und hat höchstens 60 Zeichen. Neben jedem Link zeigt die
-  App seinen Host („Wells 2001 · doi.org“). Ein Label mit anderen Zeichen als lateinischen Buchstaben, Ziffern,
-  Leerzeichen und `& , ' ’ ( ) - –` oder mit einem Punkt außer in „et al.“ lässt sie weg, also auch eines mit Adresse
-  oder Host. Für die offiziellen Pakete prüft `ContentFilesTest` die Form, `OfficialLinkLabelsTest` das Werk und dass
-  jeder Link eines Texts mit mehreren Werken ein Label hat.
+- **Labels sind schlichte Werknamen „Autor Jahr“.** Ein Label nennt ein Werk aus dem eigenen Quelltext: den ersten
+  Autor, auch mit „et al.“, oder bei zwei Autoren beide mit „&“, dann das Jahr. Namen und Jahr stehen so da wie im
+  Text, etwa „Wells 2001“, „Feuerbacher & Wynne 2014“ oder „Hiby et al. 2004“. Ein Label hat höchstens 60 Zeichen.
+  Neben jedem Link zeigt die App seinen Host („Wells 2001 · doi.org“). Ein Label mit anderen Zeichen als lateinischen
+  Buchstaben, Ziffern, Leerzeichen und `& , ' ’ ( ) - –` oder mit einem Punkt außer in „et al.“ lässt sie weg, also
+  auch eines mit Adresse oder Host. Für die offiziellen Pakete prüft `ContentFilesTest` die Form,
+  `OfficialLinkLabelsTest` das Werk und dass jeder Link eines Texts mit mehreren Werken ein Label hat.
 - Die App schlägt Links nur im **eigenen Paket** nach. Ein anderes Paket kann die Links der offiziellen Quellen also
   nicht ändern. Für die offiziellen Pakete prüft `ContentFilesTest` außerdem: Derselbe Text hat in jedem Paket
   dieselben Links.

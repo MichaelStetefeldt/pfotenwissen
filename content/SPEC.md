@@ -284,12 +284,14 @@ fehlende kommen später mit einem Update. In Version 3 haben 276 der 295 verschi
 - So viele Links wie Werke im Text (getrennt an „; “ vor „Autor (Jahr)“). Fehlt ein Werk mit Absicht, etwa ein Buch
   ohne DOI, hat der Text weniger Links als Werke.
 - Jeder Link braucht ein `label`, wenn sein Text mehr als einen Link hat oder mehr als ein Werk nennt, auch wenn ein
-  Werk keinen Link hat. Sonst stünde in der Zeile nur der Host, und TalkBack läse alle Werke des Texts vor.
-- Ein Label nennt ein Werk aus dem eigenen Quelltext als „Autor Jahr“: ein Autor, zwei mit „&“ oder der erste mit
-  „et al.“, dann das Jahr, Namen und Jahr so geschrieben wie im Text. Zu „Byosiere, Espinosa & Smuts (2016): …“
-  passen „Byosiere 2016“ und „Byosiere et al. 2016“, zu „Feuerbacher & Wynne (2014): …“ auch „Feuerbacher & Wynne
-  2014“. Sonst steht nichts darin: kein Komma, keine Klammer, kein Punkt außer in „et al.“, keine Adresse und kein
-  Host; höchstens 60 Zeichen. `ContentFilesTest` prüft die Form, `OfficialLinkLabelsTest` das Werk.
+  Werk keinen Link hat. Sonst stünde in der Zeile nur der Host. TalkBack nennt dann alle Werke des Texts oder, bei
+  gleich vielen Links wie Werken, nur das Werk an derselben Stelle.
+- Ein Label nennt ein Werk aus dem eigenen Quelltext als „Autor Jahr“: den ersten Autor, auch mit „et al.“, oder bei
+  zwei Autoren beide mit „&“, dann das Jahr. Namen und Jahr stehen so da wie im Text. Zu „Byosiere, Espinosa & Smuts
+  (2016): …“ passen nur „Byosiere 2016“ und „Byosiere et al. 2016“, zu „Feuerbacher & Wynne (2014): …“ auch
+  „Feuerbacher & Wynne 2014“. Sonst steht nichts darin: kein Komma, keine Klammer, kein Punkt außer in „et al.“,
+  keine Adresse und kein Host; höchstens 60 Zeichen. `ContentFilesTest` prüft die Form, `OfficialLinkLabelsTest`
+  das Werk.
 - Die App zeigt neben jedem Link seinen Host. Ein Label mit anderen Zeichen als lateinischen Buchstaben, Ziffern,
   Leerzeichen und & , ' ’ ( ) - – oder mit einem Punkt außer in „et al.“ lässt sie weg.
 - Derselbe Quelltext hat in allen Paketen dieselben Links. Steht dasselbe Werk in mehreren Schreibweisen da, wird es
