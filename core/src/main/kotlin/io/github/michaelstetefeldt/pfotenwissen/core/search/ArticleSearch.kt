@@ -411,7 +411,8 @@ class ArticleSearchIndex private constructor(
     /**
      * True if [word] in this index finds what a word of the thesaurus has to find to be of use: it occurs in an article, as
      * it is, with another ending, at the start of a word or as part of a compound. Letters inside another word ("Hase" in
-     * "Lernphase") are not enough, the search does not use them for a synonym. For checking the groups of a pack.
+     * "Lernphase") are not enough, the search does not use them for a synonym. For checking the groups of the packs of
+     * a topic.
      */
     internal fun finds(word: String): Boolean {
         val terms = SearchText.queryTerms(word)
