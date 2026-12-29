@@ -219,6 +219,9 @@ class LinksTest {
             "https://doi.org/10.1000/182", "Muster 2020 | doi", "doi\u2024org", "doi\uA4F8org", "doi\u0660org", "doi\uA78Forg", "doi\u2092org",
             "Ζ Ш 東京", "\u05D0 doi \u05D1", "Wells\u00A02001", "Farago\u0301 2010",
         ).forEach { assertFalse(isWorkName(it), it) }
+        // Latin by script, not by name: GLAGOLITIC CAPITAL and SMALL LETTER LATINATE MYSLITE are no Latin letters.
+        assertFalse(isWorkName("\u2C2E 2001"))
+        assertFalse(isWorkName("Wells 2001\u2C5E"))
         // Cleaned first: one line, without control and format characters, composed.
         assertEquals("Ziv 2017", plainLabel(" Ziv\u2029 \u202E2017\n"))
         assertEquals("", plainLabel("\u202E\u2066 \u200B"))
