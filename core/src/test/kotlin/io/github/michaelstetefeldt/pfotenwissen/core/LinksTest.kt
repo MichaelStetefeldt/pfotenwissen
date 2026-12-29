@@ -20,7 +20,7 @@ class LinksTest {
     fun `https links with a host are safe`() {
         listOf(
             "https://doi.org/10.1000/182",
-            "https://www.hundetraining-maria-wahrstaetter.at/",
+            "https://www.hundeschule-muster-beispiel.at/",
             "https://www.gesetze-im-internet.de/tierschg/__2.html",
             "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32026R1818",
             "https://example.org",
