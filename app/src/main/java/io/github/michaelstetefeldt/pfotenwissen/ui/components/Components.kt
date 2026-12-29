@@ -41,6 +41,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.michaelstetefeldt.pfotenwissen.core.learn.WeeklyGoal
@@ -52,16 +54,21 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 
+/**
+ * The bar at the top of a screen. [emoji] stands before the title ("🧱 Klötzchen-Regen") as decoration, as in
+ * ActionCard: TalkBack reads the title alone.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun AppTopBar(title: String, onBack: (() -> Unit)? = null, emoji: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
         // Long chapter names ("Stress, Angst & Wohlbefinden") would otherwise wrap and lose their second line without
         // any sign: first a smaller font, then an ellipsis.
         title = {
             val style = LocalTextStyle.current
             BasicText(
-                title,
+                if (emoji == null) title else "$emoji $title",
+                modifier = if (emoji == null) Modifier else Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
                 style = style.copy(color = LocalContentColor.current),
                 maxLines = 1,
                 softWrap = false,

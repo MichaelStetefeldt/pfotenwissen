@@ -43,8 +43,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -289,7 +292,15 @@ private fun ArticleContent(
             if (article.body.tip.isNotBlank()) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("💡 Praxistipp", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                        // The bulb is decoration: TalkBack says "Praxistipp", and the line stays a heading to jump to.
+                        Text(
+                            "💡 Praxistipp",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.clearAndSetSemantics {
+                                heading()
+                                text = AnnotatedString("Praxistipp")
+                            },
+                        )
                         Text(article.body.tip, style = MaterialTheme.typography.bodyLarge)
                     }
                 }

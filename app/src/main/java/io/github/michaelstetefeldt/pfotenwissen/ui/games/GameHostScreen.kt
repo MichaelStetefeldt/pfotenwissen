@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -145,7 +146,7 @@ fun GameHostScreen(
     onFinish: (GameOutcome) -> Unit,
     onClose: () -> Unit,
 ) {
-    Scaffold(topBar = { AppTopBar(game?.let { "${it.emoji} ${it.title}" } ?: "Spiel", onBack = onClose) }) { padding ->
+    Scaffold(topBar = { AppTopBar(game?.title ?: "Spiel", onBack = onClose, emoji = game?.emoji) }) { padding ->
         val modifier = Modifier.padding(padding)
         when (state) {
             GameHostState.Loading -> LoadingBox(modifier)
@@ -174,7 +175,8 @@ private fun GameIntro(game: MiniGame, state: GameHostState.Intro, onStart: () ->
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(game.emoji, style = MaterialTheme.typography.displaySmall)
+        // Decoration, as on the cards of "Spiele" (ActionCard): TalkBack starts with the name of the game.
+        Text(game.emoji, style = MaterialTheme.typography.displaySmall, modifier = Modifier.clearAndSetSemantics {})
         Text(game.title, style = MaterialTheme.typography.headlineMedium)
         Text(game.howTo, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         if (state.focusIgnored) {
@@ -194,7 +196,8 @@ private fun GameResult(state: GameHostState.Result, onAgain: () -> Unit, onClose
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(if (state.newBest) "🎉" else "✨", style = MaterialTheme.typography.displaySmall)
+        // Decoration, as in the summary of a quiz round: TalkBack starts with the headline ("8 von 10 richtig").
+        Text(if (state.newBest) "🎉" else "✨", style = MaterialTheme.typography.displaySmall, modifier = Modifier.clearAndSetSemantics {})
         Text(outcome.headline, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         // The headline already says how it went; below only the comparison with the best result.
         if (state.newBest) {
