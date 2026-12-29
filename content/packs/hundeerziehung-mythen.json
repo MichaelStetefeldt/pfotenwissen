@@ -1,14 +1,14 @@
 {
  "format": 1,
  "id": "hundeerziehung-mythen",
- "version": 2,
+ "version": 3,
  "title": "Mythen & Faktencheck",
- "description": "Verbreitete Irrtümer über Hunde – und was der aktuelle Wissensstand dazu sagt.",
+ "description": "Verbreitete Annahmen über Hunde und was Studien dazu zeigen.",
  "language": "de",
  "topic": {
   "id": "hundeerziehung",
   "title": "Hundeerziehung",
-  "description": "Fundiertes Wissen für den Alltag mit Hund – belohnungsbasiert, fair und alltagstauglich.",
+  "description": "Wissen für den Alltag mit Hund: verschiedene Trainingsansätze nebeneinander und was Studien dazu zeigen. Eigene Übungen und Praxistipps sind belohnungsbasiert.",
   "icon": "🐕"
  },
  "tags": {
@@ -20,6 +20,7 @@
   "belohnung": "Belohnung",
   "geraeusche": "Geräusche & Silvester",
   "impulskontrolle": "Impulskontrolle",
+  "junghund": "Junghund & Pubertät",
   "kinder": "Kinder & Hund",
   "koerpersprache": "Körpersprache",
   "leine": "Leine & Spaziergang",
@@ -28,9 +29,11 @@
   "methoden": "Trainingsmethoden",
   "mythen": "Mythen",
   "pflege": "Pflege & Tierarzt",
+  "recht": "Rechtliches",
   "ressourcen": "Ressourcen",
   "ruhe": "Ruhe & Schlaf",
   "senior": "Senioren",
+  "sichtweisen": "Sichtweisen",
   "spiel": "Spiel & Beschäftigung",
   "stress": "Stress",
   "welpe": "Welpen",
@@ -40,7 +43,7 @@
   {
    "id": "mythen",
    "title": "Mythen & Faktencheck",
-   "description": "Mythen im Faktencheck: Was an Dominanz, Rangordnung & Co. wirklich dran ist."
+   "description": "Verbreitete Annahmen über Hunde und was Studien dazu zeigen, etwa zu Dominanz, Rangordnung, Welpenschutz und Rasse."
   }
  ],
  "questions": [
@@ -78,7 +81,7 @@
    "correct": [
     2
    ],
-   "explanation": "Mech beschrieb 1999, dass ein typisches Wolfsrudel aus einem Elternpaar und seinem Nachwuchs besteht. Die Eltern leiten die Gruppe, wie Eltern ihre Kinder anleiten; die Jungen wandern meist im Alter von ein bis drei Jahren ab und versuchen, eigene Rudel zu gründen. Ständige Rangkämpfe gehören nicht dazu. Mech bat deshalb sogar darum, sein frühes Buch mit dem alten Alpha-Bild nicht mehr zu drucken.",
+   "explanation": "Mech beschrieb 1999, dass ein typisches Wolfsrudel aus einem Elternpaar und seinem Nachwuchs besteht. Die Eltern leiten die Gruppe, wie Eltern ihre Kinder anleiten. Die Jungen wandern meist im Alter von ein bis drei Jahren ab und versuchen, eigene Rudel zu gründen. Ständige Rangkämpfe gehören nicht dazu; den Begriff Alphatier nannte Mech deshalb irreführend.",
    "difficulty": 2,
    "tags": [
     "mythen",
@@ -101,77 +104,83 @@
     0,
     2
    ],
-   "explanation": "Fachleute verstehen unter Dominanz ein Muster in der Beziehung zweier Tiere, das sich etwa beim Vorrang an begehrten Dingen zeigt. Es ist kein Wesenszug, der einen Hund ständig nach „mehr Macht“ streben lässt – auch nicht gegenüber Menschen. Rituale wie die Reihenfolge an Türen sagen darüber nichts aus.",
+   "explanation": "In der Verhaltensforschung beschreibt Dominanz ein Muster in der Beziehung zweier Tiere, das sich etwa beim Vorrang an begehrten Dingen zeigt. Ein Wesenszug, der einen Hund nach „mehr Macht“ streben lässt, ist damit nicht gemeint, auch nicht gegenüber Menschen. Belege, dass die Reihenfolge an Türen den Rang zeigt, sind nicht bekannt. Derzeitiger Fachstandard (Stand: Dezember 2026): Auch die US-amerikanische tierärztliche Fachgesellschaft AVSAB beschreibt Dominanz als Beziehung, hält Rangstreben aber selten für die Ursache von Problemverhalten (2008).",
    "difficulty": 3,
    "tags": [
     "mythen",
     "wissenschaft",
-    "ressourcen"
+    "ressourcen",
+    "sichtweisen"
    ],
-   "nuance": "Fachlich diskutiert: Manche Forschende halten den Begriff bei Hunden für wenig hilfreich, andere nutzen ihn, um Beziehungen zwischen Hunden zu beschreiben. Einig ist man sich, dass er weder Härte noch Einschüchterung im Umgang mit Hunden rechtfertigt.",
-   "source": "Bradshaw, Blackwell & Casey (2009): Dominance in domestic dogs – useful construct or bad habit? – J. Vet. Behav."
+   "nuance": "Fachlich diskutiert: Britische Forschende halten den Begriff bei Hunden für wenig hilfreich und erklären Streit eher mit Lernerfahrungen. Niederländische Forschende halten dagegen, dass Hunde klare Statussignale zeigen. Sie nutzen den Begriff für Beziehungen zwischen Hunden und teils auch zum Menschen.",
+   "source": "Bradshaw, Blackwell & Casey (2009): Dominance in domestic dogs – J. Vet. Behav.; Schilder, Vinke & van der Borg (2014): Dominance in domestic dogs revisited – J. Vet. Behav."
   },
   {
    "id": "hund-mythen-mc-004",
    "category": "mythen",
-   "question": "Jemand rät dir: „Dein Hund darf erst fressen, wenn ihr gegessen habt – sonst hält er sich für den Chef.“ Was ist fachlich dran?",
+   "question": "Jemand rät dir: „Dein Hund darf erst fressen, wenn ihr gegessen habt – sonst hält er sich für den Chef.“ Was ist über diese Rangregel bekannt?",
    "answers": [
-    "Das stimmt: Für Hunde zeigt die Reihenfolge beim Fressen den Rang an",
-    "Das stimmt teilweise: So gewöhnt er sich das Betteln am Tisch ab",
-    "Nichts Belastbares: Wer zuerst isst, ist für eure Beziehung egal",
-    "Das stimmt, aber nur bei Rüden, die gerade in der Pubertät sind"
+    "Mehrere Studien bestätigen sie für Hunde, die in Familien mit Kindern leben",
+    "Belegt ist sie nur für junge Rüden, die gerade mitten in der Pubertät sind",
+    "Dass Hunde die Reihenfolge beim Essen als Rangzeichen deuten, ist nicht belegt",
+    "Studien zeigen: Hunde, die vor den Menschen fressen, werden öfter aggressiv"
    ],
    "correct": [
     2
    ],
-   "explanation": "Die Regel stammt aus dem überholten Bild vom „Alphawolf“ und ist nicht belegt. Für eure Beziehung zählt, ob dein Hund dich als verlässlich und berechenbar erlebt – nicht, wer zuerst isst. Ob er am Tisch bettelt, hängt davon ab, ob sich Betteln für ihn schon einmal gelohnt hat.",
+   "explanation": "Die Regel stammt aus Rangordnungsmodellen: Der Mensch isst zuerst, um ranghöher zu bleiben. Studien, die diese Deutung stützen, sind nicht bekannt; lerntheoretisch lernt der Hund so vor allem, was ihn beim Essen erwartet. Feste Abläufe beim Füttern können trotzdem Orientierung geben. Betteln am Tisch hängt vor allem davon ab, ob es sich gelohnt hat; damit es aufhört, müssen alle am Tisch konsequent bleiben.",
    "difficulty": 1,
    "tags": [
     "mythen",
-    "alltag"
+    "alltag",
+    "sichtweisen"
    ]
   },
   {
    "id": "hund-mythen-mc-005",
    "category": "mythen",
-   "question": "Du möchtest, dass dein Hund an der offenen Haustür wartet, bis du ihn mit einem Signal hinauslässt. Welche Begründung dafür ist fachlich stimmig?",
+   "question": "Du möchtest, dass dein Hund an der offenen Haustür wartet, bis du ihn mit einem Signal hinauslässt. Welche Begründung dafür gilt unabhängig davon, wie du über Rangordnung denkst?",
    "answers": [
-    "So lernt er, dass du in der Rangordnung klar über ihm stehst",
+    "Es ist eine Leinenübung, nach der lockeres Gehen von selbst klappt",
     "Es ist eine Sicherheitsübung, damit er nicht auf die Straße rennt",
-    "Wer zuerst durch die Tür geht, ist für Hunde der Rudelführer",
-    "Sonst übernimmt er im Haushalt Schritt für Schritt die Führung"
+    "Es ist eine Gehorsamsübung, nach der er überall sofort folgt",
+    "Es ist eine Gewöhnungsübung, die ihm die Angst vor Verkehr nimmt"
    ],
    "correct": [
     1
    ],
-   "explanation": "Warten an der Tür ist eine sinnvolle Übung für Geduld und Sicherheit, etwa an einer belebten Straße oder wenn Besuch kommt. Mit Rang hat sie nichts zu tun: Dass Hunde über die Reihenfolge an Türen ihre Stellung klären, ist nicht belegt. Baue das Warten in kleinen Schritten mit Belohnung und einem klaren Auflösesignal auf.",
+   "explanation": "Warten an der Tür schützt deinen Hund, etwa an einer belebten Straße oder wenn Besuch kommt; das gilt unabhängig vom Rang. Nach Rangordnungsmodellen soll der Mensch zudem als Erster hindurchgehen, Belege dafür fehlen aber. Lerntheoretisch lernt der Hund so vor allem, was ihn an der Tür erwartet. Das Warten mit Belohnung und Auflösesignal aufzubauen braucht Übung in kleinen Schritten; sichere deinen Hund dabei anfangs mit der Leine.",
    "difficulty": 1,
    "tags": [
     "impulskontrolle",
     "mythen",
-    "alltag"
+    "alltag",
+    "sichtweisen"
    ]
   },
   {
    "id": "hund-mythen-mc-007",
    "category": "mythen",
-   "question": "Was ist mit der sogenannten „Alpharolle“ gemeint, und wie bewerten Fachleute sie heute?",
+   "question": "Was ist mit der sogenannten „Alpharolle“ gemeint, und wie stehen Fachgesellschaften wie die US-amerikanische AVSAB heute dazu?",
    "answers": [
-    "Den Hund auf den Rücken drücken und festhalten – sie gilt als bewährte Erziehungshilfe",
+    "Den Hund auf den Rücken drücken und festhalten – sie empfehlen sie bei Aggression",
     "Ein freiwilliges Rollen auf den Rücken, mit dem ein Hund Vertrauen zeigt",
-    "Den Hund auf den Rücken drücken und festhalten – sie gilt als riskant und unbegründet",
-    "Ein Ritual, mit dem Wolfseltern ihre Welpen sanft zurechtweisen"
+    "Den Hund auf den Rücken drücken und festhalten – sie raten davon ab",
+    "Ein Trick, bei dem sich der Hund auf ein Signal hin auf den Rücken rollt"
    ],
    "correct": [
     2
    ],
-   "explanation": "Bei der Alpharolle wird ein Hund gewaltsam auf den Rücken gedrückt, um ihm angeblich seinen Platz zu zeigen. Das macht vielen Hunden große Angst, kann Abwehrbisse auslösen und das Vertrauen zu dir beschädigen. Auch das Wolfsbild dahinter stimmt nicht: Wölfe legen sich in der Regel selbst auf den Rücken, statt von anderen dazu gezwungen zu werden.",
+   "explanation": "Bei der Alpharolle wird ein Hund auf den Rücken gedrückt und festgehalten; wer sie nutzt, will ihm so zeigen, wer das Sagen hat. In einer Befragung reagierten viele Hunde, bei denen sie versucht wurde, aggressiv; Grenzen ohne Konfrontation wirken dagegen oft nicht sofort und brauchen Übung. Derzeitiger Fachstandard (Stand: Dezember 2026): Die US-amerikanische Fachgesellschaft AVSAB (2021) und der US-amerikanische Tierklinikverband AAHA (2015) raten von der Alpharolle ab. Hat dein Hund schon geschnappt oder gebissen, hol dir fachliche Hilfe.",
    "difficulty": 1,
    "tags": [
-    "mythen",
     "methoden",
-    "aggression"
-   ]
+    "aggression",
+    "mythen",
+    "sichtweisen"
+   ],
+   "nuance": "Fachlich diskutiert: Die Angaben stammen aus der Erinnerung von Halterinnen und Haltern, deren Hunde schon Verhaltensprobleme hatten. Wie andere Hunde reagieren, zeigt die Befragung nicht.",
+   "source": "Hammerle et al. (2015): 2015 AAHA Canine and Feline Behavior Management Guidelines – Journal of the American Animal Hospital Association"
   },
   {
    "id": "hund-mythen-mc-008",
@@ -186,7 +195,7 @@
    "correct": [
     1
    ],
-   "explanation": "Laut den Angaben der Halterinnen und Halter reagierte fast ein Drittel der Hunde, bei denen die Alpharolle versucht wurde, aggressiv – nicht die Mehrheit, aber ein erhebliches Risiko für Hund und Mensch. Auch andere konfrontative Methoden wie Anstarren, Schütteln oder Schlagen lösten jeweils bei mindestens einem Viertel der Hunde Aggression aus. Nicht-konfrontative Methoden, etwa mehr Bewegung oder Belohnungen, führten dagegen nur selten zu Aggression.",
+   "explanation": "Fast ein Drittel der Hunde, bei denen die Alpharolle versucht wurde, reagierte laut ihren Halterinnen und Haltern aggressiv. Das ist nicht die Mehrheit, aber ein erhebliches Risiko für Hund und Mensch. Auch andere konfrontative Methoden wie Anstarren, Schütteln oder Schlagen lösten jeweils bei mindestens einem Viertel der Hunde Aggression aus. Nicht-konfrontative Methoden, etwa mehr Bewegung oder Belohnungen, führten dagegen nur selten zu Aggression.",
    "difficulty": 3,
    "tags": [
     "mythen",
@@ -195,27 +204,28 @@
     "aggression"
    ],
    "nuance": "Die Daten beruhen auf Angaben von Halterinnen und Haltern, deren Hunde in einer Verhaltenssprechstunde vorgestellt wurden. Ursache und Wirkung lassen sich so nicht sicher trennen. Das Ergebnis passt aber zu anderen Studien über Nebenwirkungen aversiver Methoden.",
-   "source": "Herron, Shofer & Reisner (2009): Survey of the use and outcome of confrontational and non-confrontational training methods – Appl. Anim. Behav. Sci."
+   "source": "Herron, Shofer & Reisner (2009): Survey of the use and outcome of confrontational and non-confrontational training methods – Applied Animal Behaviour Science"
   },
   {
    "id": "hund-mythen-mc-009",
    "category": "mythen",
-   "question": "Manche deuten Hochspringen zur Begrüßung oder Ziehen an der Leine als „Dominanz“. Warum ist diese Deutung ungünstig?",
+   "question": "Manche deuten Hochspringen zur Begrüßung oder Ziehen an der Leine als Rangstreben. Wie erklärt die US-amerikanische tierärztliche Fachgesellschaft für Tierverhalten (AVSAB) die meisten unerwünschten Verhaltensweisen?",
    "answers": [
-    "Sie unterschätzt, wie ernst solche Rangansprüche gemeint sind",
-    "Sie greift zu kurz, weil meist Revierverteidigung dahintersteckt",
-    "Sie übersieht, dass der Hund damit gezielt deine Grenzen testet",
-    "Sie verleitet zu Härte, statt die eigentliche Ursache anzugehen"
+    "Meist will der Hund damit seinen Rang in der Familie klären",
+    "Meist steckt dahinter, dass er sein Revier verteidigen will",
+    "Meist sind sie angeboren und lassen sich kaum noch ändern",
+    "Meist haben sie sich für den Hund unbeabsichtigt gelohnt"
    ],
    "correct": [
     3
    ],
-   "explanation": "Hochspringen ist meist aufgeregtes Begrüßen, das oft durch Aufmerksamkeit belohnt wird; Ziehen lohnt sich, weil es den Hund voranbringt. Wer stattdessen „Dominanz“ vermutet, greift leicht zu Einschüchterung oder Leinenruck. Das geht die Ursache nicht an und kann Angst und Misstrauen erzeugen. Wirksamer ist es, ruhiges Begrüßen und lockere Leine gezielt zu belohnen.",
+   "explanation": "Laut AVSAB beruhen die meisten unerwünschten Verhaltensweisen nicht auf Rangstreben, sondern darauf, dass sie sich unbeabsichtigt gelohnt haben: Hochspringen bringt oft Aufmerksamkeit, Ziehen bringt voran. Wer darin eine Rangfrage sieht, setzt eher auf deutliche Grenzen; laut AVSAB führt die Dominanz-Deutung aber oft zu Konfrontation, die Angst und Abwehr auslösen kann. Wer gezielt ruhiges Begrüßen und lockere Leine belohnt, braucht Geduld, und alle im Haushalt müssen mitmachen. Springt dein Hund Kinder oder ältere Menschen an, sichere ihn anfangs mit der Leine.",
    "difficulty": 1,
    "tags": [
     "mythen",
     "alltag",
-    "leine"
+    "leine",
+    "sichtweisen"
    ],
    "source": "AVSAB (2008): Position Statement on the Use of Dominance Theory in Behavior Modification of Animals – American Veterinary Society of Animal Behavior"
   },
@@ -253,7 +263,7 @@
    "correct": [
     1
    ],
-   "explanation": "Zerstören beim Alleinsein hat meist schlichte Gründe wie Langeweile, Kaubedürfnis oder Stress, weil der Hund nicht gut allein bleiben kann. Für Racheakte gibt es keine Belege. Das Ducken ist vor allem eine Reaktion auf deine Körpersprache und frühere Erfahrungen mit Ärger, kein Beweis für Schuldbewusstsein – Schimpfen im Nachhinein hilft deshalb nicht.",
+   "explanation": "Wahrscheinlicher sind schlichte Gründe wie Langeweile, Kaubedürfnis oder Stress, weil der Hund nicht gut allein bleiben kann. Belege für Racheakte gibt es nicht, und auch dafür, dass ein Hund so seinen Rang zeigen will, sind keine bekannt. Das Ducken ist vor allem eine Reaktion auf deine Körpersprache und frühere Erfahrungen mit Ärger, kein Beweis für Schuldbewusstsein. Schimpfen im Nachhinein verknüpft er kaum mit dem Zerreißen.",
    "difficulty": 1,
    "tags": [
     "alleinbleiben",
@@ -266,7 +276,7 @@
   {
    "id": "hund-mythen-mc-013",
    "category": "mythen",
-   "question": "Warum verstärkt ruhiges Trösten die Angst deines Hundes nicht so, wie ein Leckerli das „Sitz“ verstärkt?",
+   "question": "Nach der Lerntheorie verstärkt ruhiges Trösten die Angst deines Hundes nicht so, wie ein Leckerli das „Sitz“ verstärkt. Warum?",
    "answers": [
     "Weil Angst ein Gefühl ist, kein Verhalten, das er für Zuwendung zeigt",
     "Weil Hunde Zuwendung von Menschen in der Regel nicht als angenehm empfinden",
@@ -283,7 +293,7 @@
     "mythen",
     "lerntheorie"
    ],
-   "nuance": "Fachlich diskutiert: Einzelne Verhaltensweisen wie Fiepen können häufiger werden, wenn sie oft Aufmerksamkeit bringen. Auch sehr aufgeregtes, besorgtes Verhalten der Bezugsperson kann einen Hund zusätzlich verunsichern – ruhig und gelassen zu bleiben hilft."
+   "nuance": "Fachlich diskutiert: Verstärken lässt sich Verhalten wie Fiepen, wenn es regelmäßig Zuwendung bringt. Manche Trainerinnen und Trainer raten deshalb, ruhig und sachlich zu bleiben; übertriebenes Bedauern könne den Hund zudem verunsichern. Laut einer Übersichtsarbeit aus Wien sollte man ängstliche Hunde, die Kontakt suchen, aber nicht ignorieren (2023). Direkte Studien zum Trösten gibt es kaum."
   },
   {
    "id": "hund-mythen-mc-014",
@@ -320,12 +330,13 @@
    "correct": [
     0
    ],
-   "explanation": "Steifes Stehen und Fixieren sind deutliche Warnsignale: Der erwachsene Hund fühlt sich von dem anstürmenden Welpen bedrängt. Auf einen Welpenschutz kannst du dich nicht verlassen, und eine heftige Zurechtweisung kann deinen Welpen verletzen oder ihm dauerhaft Angst vor Hunden machen. Such ihm lieber Spielpartner, deren Verhalten du kennst.",
+   "explanation": "Steifes Stehen und Fixieren sind deutliche Warnsignale: Der erwachsene Hund fühlt sich bedrängt, und auf einen Welpenschutz kannst du dich nicht verlassen. Manche lassen Welpen unter Aufsicht von ruhigen, gut bekannten Hunden lernen, wo Grenzen liegen, doch eine Zurechtweisung kann zu heftig ausfallen. Andere halten solche Kontakte eher kurz, der Welpe sammelt dann aber weniger Erfahrung; beide Ratschläge beruhen vor allem auf Praxiswissen. Bei einem fremden Hund mit Warnsignalen sorgst du auf beiden Wegen zuerst für Abstand.",
    "difficulty": 2,
    "tags": [
     "welpe",
     "mythen",
-    "begegnungen"
+    "begegnungen",
+    "sichtweisen"
    ]
   },
   {
@@ -336,7 +347,7 @@
     "Ohne Eingreifen kann ein Hund ernsthaft verletzt werden",
     "Ein bedrängter Hund wird dadurch meist selbstbewusster",
     "Manche Hunde entwickeln durch solche Erfahrungen Angst vor anderen Hunden",
-    "Eingreifen schadet, weil Hunde ihre Rangfolge selbst klären müssen",
+    "Studien zeigen, dass Eingreifen schadet, weil Hunde ihre Rangfolge selbst klären müssen",
     "Ein Hund, der mit Drohen Erfolg hat, setzt es künftig öfter ein"
    ],
    "correct": [
@@ -344,12 +355,13 @@
     2,
     4
    ],
-   "explanation": "Hunde haben viele Signale, um Konflikte zu entschärfen – das klappt aber nicht immer, besonders wenn ein Hund bedrängt wird und nicht ausweichen kann. Wiederholte schlechte Erfahrungen können Angst vor Hunden auslösen, und wer mit Drohen Erfolg hat, droht künftig eher. Dass Hunde solche Konflikte allein ausfechten müssen, um eine Rangfolge zu klären, ist nicht belegt: Greif frühzeitig ruhig ein, etwa durch Abrufen und Abstand, bevor sich die Lage hochschaukelt.",
+   "explanation": "Hunde haben viele Signale, um Streit zu entschärfen; wird einer aber bedrängt, kann er verletzt werden oder Angst entwickeln, und erfolgreiches Drohen wird häufiger. Manche lassen kurze, ritualisierte Auseinandersetzungen unter Aufsicht zu, was geübtes Beobachten verlangt; andere unterbrechen früh, die Hunde üben dann aber weniger, Konflikte selbst zu lösen. Dass Eingreifen schadet, weil Hunde ihre Rangfolge selbst klären müssten, zeigen Studien nicht. Geraten sie immer wieder aneinander, hol dir fachliche Hilfe, nach einer Rauferei auch tierärztliche.",
    "difficulty": 2,
    "tags": [
     "begegnungen",
     "mythen",
-    "aggression"
+    "aggression",
+    "sichtweisen"
    ],
    "nuance": "Nicht jede kurze Auseinandersetzung ist gefährlich: Viele Hunde klären Kleinigkeiten mit einem Knurren oder kurzen Abschnappen. Entscheidend ist, ob sich danach beide entspannen oder ob einer dauerhaft bedrängt wird."
   },
@@ -361,7 +373,7 @@
     "Ältere Hunde lernen Neues, brauchen dafür aber oft etwas länger",
     "Ab etwa acht Jahren kann ein Hund kaum noch etwas dazulernen",
     "Regelmäßiges Training kann helfen, geistig fit zu bleiben",
-    "Plötzliche Vergesslichkeit gehört zum Alter und muss nicht abgeklärt werden",
+    "Zunehmende Vergesslichkeit gehört zum Alter und muss nicht abgeklärt werden",
     "Lässt das Gehör nach, helfen Sichtzeichen beim Lernen und im Alltag"
    ],
    "correct": [
@@ -369,14 +381,14 @@
     2,
     4
    ],
-   "explanation": "Hunde lernen ihr Leben lang; im Alter brauchen sie oft mehr Wiederholungen, kürzere Einheiten und Übungen, die zu ihrem Körper passen. Studien deuten darauf hin, dass geistige Beschäftigung den Abbau im Alter abmildern kann. Plötzliche Veränderungen wie Orientierungslosigkeit oder neue Unsauberkeit solltest du aber tierärztlich abklären lassen – dahinter können Schmerzen oder Erkrankungen stecken.",
+   "explanation": "Hunde lernen ihr Leben lang; im Alter brauchen sie oft mehr Wiederholungen, kürzere Einheiten und Übungen, die zu ihrem Körper passen. Ob geistige Beschäftigung den Abbau abmildert, ist bei Familienhunden vor allem aus Befragungen bekannt, „kann helfen“ trifft es deshalb besser als ein Versprechen. Orientierungslosigkeit, neue Unsauberkeit oder zunehmende Vergesslichkeit lässt du tierärztlich abklären, auch wenn sie schleichend kommen, denn dahinter können Schmerzen oder Erkrankungen stecken.",
    "difficulty": 2,
    "tags": [
     "senior",
     "mythen",
     "lerntheorie"
    ],
-   "nuance": "Fachlich diskutiert: Wie stark Lernfähigkeit und Gedächtnis im Alter nachlassen, ist von Hund zu Hund sehr verschieden. Ein Teil der Hinweise auf den Nutzen geistiger Beschäftigung stammt aus Studien mit Laborhunden."
+   "nuance": "Fachlich diskutiert: Wie stark Lernfähigkeit und Gedächtnis im Alter nachlassen, ist von Hund zu Hund sehr verschieden. Ein Teil der Hinweise stammt aus Studien mit Laborhunden. In einem Versuch in Wien hing frühere Trainingserfahrung älterer Familienhunde nicht mit dem Abbau zusammen."
   },
   {
    "id": "hund-mythen-mc-018",
@@ -391,14 +403,15 @@
    "correct": [
     1
    ],
-   "explanation": "Hunde zeigen ein Verhalten, weil es sich für sie lohnt oder weil es Unangenehmes verhindert – das gilt auch für scheinbar „respektvollen“ Gehorsam. Futter ist dabei eine besonders klare und freundliche Belohnung, die das Lernen erleichtert. Gibst du es erst nach dem Verhalten, kannst du es später schrittweise seltener einsetzen und durch Spiel, Lob oder Alltagsbelohnungen wie Schnüffeln ergänzen.",
+   "explanation": "Lerntheoretisch zeigt ein Hund ein Verhalten, weil es sich lohnt oder Unangenehmes verhindert; das gilt auch für Gehorsam, der nach Respekt aussieht. Wer ohne Futter arbeitet, setzt auf Lob und Beziehung, doch in Wahlversuchen zogen die meisten Hunde Futter dem Streicheln vor. Wer mit Futter trainiert, muss es gezielt abbauen, damit der Hund nicht nur bei sichtbarem Futter folgt. In einer portugiesischen Studie von 2020 zeigten Familienhunde aus Hundeschulen mit vielen Korrekturen mehr Stressanzeichen; lässt die Mitarbeit plötzlich nach, können Schmerzen dahinterstecken.",
    "difficulty": 2,
    "tags": [
     "belohnung",
     "mythen",
-    "lerntheorie"
+    "lerntheorie",
+    "sichtweisen"
    ],
-   "nuance": "Auch soziale Zuwendung kann für Hunde belohnend sein, wirkt bei vielen aber schwächer als Futter. Was einen Hund motiviert, ist individuell verschieden."
+   "nuance": "Fachlich diskutiert: In den Wahlversuchen war das Futter leicht zu bekommen, und die Hunde waren nur kurz von ihren Menschen getrennt. Was einen Hund motiviert, ist individuell verschieden."
   },
   {
    "id": "hund-mythen-mc-020",
@@ -406,14 +419,14 @@
    "question": "Dein Hund schläft in seinem Körbchen. Ein Kleinkind krabbelt auf ihn zu, und er knurrt. Was ist am sinnvollsten?",
    "answers": [
     "Den Hund deutlich zurechtweisen, damit er das Knurren lässt",
-    "Den Hund aus dem Körbchen schicken, damit er lernt, dass Kinder Vorrang haben",
+    "Den Hund festhalten, damit das Kind ihn in Ruhe streicheln kann",
     "Das Kind gewähren lassen, damit sich der Hund an Kinder gewöhnt",
     "Das Kind ruhig wegholen und dem Hund künftig ungestörte Ruhe sichern"
    ],
    "correct": [
     3
    ],
-   "explanation": "Mit dem Knurren warnt dein Hund: „Das ist mir zu nah.“ Wird er dafür bestraft, lernt er womöglich, die Warnung wegzulassen – das Unbehagen bleibt, und der nächste Schritt kann ein Schnappen sein. Sorge stattdessen dafür, dass Kinder ruhende Hunde nicht stören, und begleite jede Begegnung aufmerksam.",
+   "explanation": "Mit dem Knurren warnt dein Hund: „Das ist mir zu nah.“ Wird er dafür bestraft, lernt er womöglich, die Warnung wegzulassen; das Unbehagen bleibt, und der nächste Schritt kann ein Schnappen sein. Festhalten oder Gewährenlassen bringen das Kind noch näher an einen Hund, der gerade warnt. Sorge stattdessen dafür, dass Kinder ruhende Hunde nicht stören, und begleite jede Begegnung aufmerksam.",
    "difficulty": 1,
    "tags": [
     "kinder",
@@ -435,14 +448,14 @@
    "correct": [
     2
    ],
-   "explanation": "Ausreichend Bewegung tut Hunden gut und kann manches Problem lindern. Viel wildes Rennen oder Ballspielen steigert bei manchen Hunden aber vor allem Erregung und Kondition – sie brauchen dann immer mehr davon, und Gelassenheit lernen sie durch bloße Erschöpfung nicht. Zu einem ausgeglichenen Alltag gehören deshalb auch Ruhe, Schnüffeln, Kopfarbeit und gezieltes Training.",
+   "explanation": "Ausreichend Bewegung tut Hunden gut und kann manches Problem lindern. Viel wildes Rennen oder Ballspielen kann manche Hunde aber eher aufdrehen. Gelassenheit lernen sie durch bloße Erschöpfung nicht. Zu einem ausgeglichenen Alltag gehören deshalb auch Ruhe, Schnüffeln, Kopfarbeit und gezieltes Training.",
    "difficulty": 1,
    "tags": [
     "spiel",
     "mythen",
     "ruhe"
    ],
-   "nuance": "Wie viel und welche Bewegung ein Hund braucht, ist individuell verschieden und hängt etwa von Alter, Gesundheit und Vorlieben ab."
+   "nuance": "Fachlich diskutiert: Dass viel Rennen oder Ballspielen manche Hunde aufdreht, beruht vor allem auf Praxiserfahrung; gezielt untersucht ist das kaum. Wie viel und welche Bewegung ein Hund braucht, ist individuell verschieden und hängt etwa von Alter, Gesundheit und Vorlieben ab."
   },
   {
    "id": "hund-mythen-mc-022",
@@ -503,7 +516,7 @@
     1,
     3
    ],
-   "explanation": "Kastration senkt das Testosteron und beeinflusst deshalb vor allem sexuell motiviertes Verhalten wie Streunen, oft auch Markieren oder Aufreiten. Gelerntes Verhalten bleibt bestehen, und größere Studien fanden keinen verlässlichen Zusammenhang zwischen Kastration und weniger Aggression gegenüber Menschen. Einige Untersuchungen fanden bei kastrierten Rüden sogar häufiger Angst- und Unsicherheitsverhalten – das ist vor allem für ohnehin ängstliche Hunde wichtig.",
+   "explanation": "Kastration senkt das Testosteron und beeinflusst deshalb vor allem sexuell motiviertes Verhalten wie Streunen, oft auch Markieren oder Aufreiten. Gelerntes Verhalten bleibt bestehen, und in einer großen Fragebogenstudie mit über 13.000 Hunden ging Kastration nicht mit weniger Aggression gegenüber Menschen einher. Bei gut 6.000 kastrierten Rüden wurde manches Angstverhalten sogar häufiger berichtet, je kleiner der Anteil ihres Lebens vor der Kastration war. Das ist vor allem für ohnehin ängstliche Hunde wichtig.",
    "difficulty": 3,
    "tags": [
     "pflege",
@@ -511,7 +524,8 @@
     "wissenschaft",
     "angst"
    ],
-   "nuance": "Fachlich diskutiert: Viele Daten stammen aus Befragungen, Ursache und Wirkung sind deshalb nicht sicher getrennt – manche Hunde werden etwa gerade wegen Verhaltensproblemen kastriert. Auch das Alter beim Eingriff scheint eine Rolle zu spielen. Ob kastriert wird, sollte immer im Einzelfall mit der Tierarztpraxis entschieden werden – auch wegen gesundheitlicher Vor- und Nachteile."
+   "nuance": "Fachlich diskutiert: Viele Daten stammen aus Befragungen, Ursache und Wirkung sind deshalb nicht sicher getrennt – manche Hunde werden etwa gerade wegen Verhaltensproblemen kastriert. Auch das Alter beim Eingriff scheint eine Rolle zu spielen. Ob kastriert wird, sollte immer im Einzelfall mit der Tierarztpraxis entschieden werden – auch wegen gesundheitlicher Vor- und Nachteile.",
+   "source": "Farhoody et al. (2018): Aggression toward familiar people, strangers, and conspecifics – Front. Vet. Sci.; McGreevy et al. (2018): Behavioural risks in male dogs – PLoS ONE"
   },
   {
    "id": "hund-mythen-mc-025",
@@ -554,7 +568,7 @@
     "mythen",
     "alltag"
    ],
-   "nuance": "Bei Mischlingen wird die Rasse oft nur nach dem Aussehen geschätzt. Studien zeigen, dass solche Einschätzungen häufig nicht zu den Ergebnissen von Gentests passen."
+   "nuance": "Bei Mischlingen wird die Rasse oft nur nach dem Aussehen geschätzt. In einer kleinen US-Studie von 2009 fand der Gentest bei 14 von 16 Hunden nicht alle von der Vermittlungsstelle genannten Rassen."
   },
   {
    "id": "hund-mythen-mc-027",
@@ -569,7 +583,7 @@
    "correct": [
     2
    ],
-   "explanation": "In der Studie erklärte die Rasse nur rund 9 Prozent der Verhaltensunterschiede zwischen einzelnen Hunden. Verhalten ist zwar teilweise erblich, doch die Unterschiede innerhalb einer Rasse sind groß. Manche Eigenschaften, etwa wie bereitwillig ein Hund Anweisungen folgt, hingen etwas stärker mit der Rasse zusammen als andere – für den einzelnen Hund bleibt sie trotzdem ein schwacher Hinweis.",
+   "explanation": "In der Studie erklärte die Rasse nur rund 9 Prozent der Verhaltensunterschiede zwischen einzelnen Hunden. Verhalten ist zwar teilweise erblich, doch die Unterschiede innerhalb einer Rasse sind groß. Manche Eigenschaften, etwa wie bereitwillig ein Hund Anweisungen folgt, hingen etwas stärker mit der Rasse zusammen als andere. Für den einzelnen Hund bleibt die Rasse trotzdem ein schwacher Hinweis.",
    "difficulty": 3,
    "tags": [
     "mythen",
@@ -581,24 +595,25 @@
   {
    "id": "hund-mythen-mc-028",
    "category": "mythen",
-   "question": "Jemand meint: „Positives Training heißt doch, dass der Hund alles darf.“ Was trifft zu?",
+   "question": "Jemand meint: „Positives Training heißt doch, dass der Hund alles darf.“ Wie setzen belohnungsbasiert Arbeitende nach eigener Beschreibung Grenzen?",
    "answers": [
-    "Ja, denn Grenzen lassen sich nur mit Strafe oder körperlichem Druck setzen",
-    "Ja, denn feste Regeln würden die Beziehung zum Hund belasten",
-    "Teilweise: Grenzen setzt man erst, wenn der Hund erwachsen ist",
-    "Nein – Grenzen setzt man über Management, Regeln und Alternativverhalten"
+    "Gar nicht, denn Grenzen lehnen sie aus Prinzip ab",
+    "Mit kurzen Leinenrucken, sobald der Hund erwachsen ist",
+    "Erst ab dem Erwachsenenalter, vorher ist alles erlaubt",
+    "Mit Management, klaren Regeln und Alternativverhalten"
    ],
    "correct": [
     3
    ],
-   "explanation": "Belohnungsbasiertes Training verzichtet auf Schmerz und Einschüchterung, nicht auf Struktur. Unerwünschtes verhinderst du durch Management, etwa mit Kindergitter, Leine oder weggeräumten Dingen. Gleichzeitig zeigst du deinem Hund, was er stattdessen tun soll, und belohnst das. Klare Routinen und Regeln geben ihm Orientierung.",
+   "explanation": "Belohnungsbasiert heißt laut der US-amerikanischen Fachgesellschaft AVSAB nicht, dass ein Hund alles darf: Grenzen entstehen über Management, klare Regeln und belohntes Alternativverhalten. Manche Trainerinnen und Trainer wenden ein, so werde Fehlverhalten eher verhindert als abgewöhnt; wer korrigiert, hält seinen Weg für klarer, doch in einer portugiesischen Studie von 2020 gingen Korrekturen mit mehr Stressanzeichen einher. Derzeitiger Fachstandard (Stand: Dezember 2026): Die AVSAB empfiehlt nur belohnungsbasiertes Training und verlangt, Grenzen ohne Angst, Einschüchterung oder Schmerz zu setzen (2021). Geht es um Aggression, hol dir in jedem Fall fachliche Hilfe.",
    "difficulty": 1,
    "tags": [
     "methoden",
     "mythen",
-    "management"
+    "management",
+    "sichtweisen"
    ],
-   "nuance": "Auch hier gibt es milde Konsequenzen, etwa ein Spiel kurz zu beenden, wenn dein Hund zu grob wird. Fachleute empfehlen, dabei so wenig unangenehm wie möglich vorzugehen (LIMA-Prinzip)."
+   "nuance": "Fachlich diskutiert: Auch ein Spiel kurz zu beenden ist eine milde Strafe, denn etwas Angenehmes fällt weg, und kann frustrieren. Die US-amerikanische Zertifizierungsstelle CCPDT und der internationale Verband für Tierverhaltensberatung IAABC stützen sich auf das LIMA-Prinzip. Danach wählt man auch beim Grenzensetzen das sanfteste Mittel, das Erfolg verspricht."
   },
   {
    "id": "hund-mythen-mc-030",
@@ -620,32 +635,33 @@
     "mythen",
     "wissenschaft"
    ],
-   "nuance": "Fachlich diskutiert: Eine kleine Pilotstudie fand Hinweise, dass solche Signale Konflikte zwischen Hunden entschärfen können. Neuere Studien fanden manche dieser Signale in bedrohlichen Situationen aber nicht häufiger als in neutralen. Manche Signale zeigen Hunde auch bei freundlicher Begrüßung. Gähnen kann zudem Müdigkeit bedeuten und Lefzenlecken Appetit – der Zusammenhang entscheidet."
+   "nuance": "Fachlich diskutiert: Eine kleine Pilotstudie fand Hinweise, dass solche Signale Konflikte zwischen Hunden entschärfen können. Eine neuere Studie fand manche dieser Signale in bedrohlichen Situationen aber nicht häufiger als in neutralen. Manche Signale zeigen Hunde auch bei freundlicher Begrüßung. Gähnen kann zudem Müdigkeit bedeuten und Lefzenlecken Appetit – der Zusammenhang entscheidet.",
+   "source": "Rugaas (2006): On Talking Terms with Dogs: Calming Signals – Dogwise Publishing; Pedretti et al. (2023): Appeasement function of displacement behaviours? – Animal Cognition"
   },
   {
    "id": "hund-mythen-mc-031",
    "category": "mythen",
-   "question": "Welche Merkmale sprechen eher dafür, dass ein Trainingstipp ein Mythos ist?",
+   "question": "Welche Merkmale sprechen eher dafür, dass ein Trainingstipp schlecht belegt ist?",
    "answers": [
     "Er verspricht eine schnelle Lösung, die bei jedem Hund wirkt",
     "Er nennt Studien oder Fachgesellschaften, die du nachprüfen kannst",
     "Er stützt sich nur auf Einzelfälle wie „Bei meinem Hund klappte es“",
     "Er weist darauf hin, dass Hunde unterschiedlich reagieren können",
-    "Er erklärt fast jedes Problem mit derselben Ursache, etwa „Dominanz“"
+    "Er führt fast jedes Problem auf eine einzige Ursache zurück"
    ],
    "correct": [
     0,
     2,
     4
    ],
-   "explanation": "Seriöse Empfehlungen beruhen auf überprüfbaren Belegen, nennen Grenzen und berücksichtigen, dass Hunde verschieden sind. Einzelerfahrungen sind kein Beweis: Vielleicht hätte sich das Verhalten auch ohne die Methode gebessert, oder Nebenwirkungen zeigten sich erst später. Vorsicht ist vor allem bei Rezepten geboten, die für jeden Hund und jedes Problem dieselbe Erklärung haben.",
+   "explanation": "Gut belegte Empfehlungen stützen sich auf überprüfbare Studien, nennen Grenzen und berücksichtigen, dass Hunde verschieden sind. Einzelerfahrungen reichen als Beleg nicht: Vielleicht hätte sich das Verhalten auch ohne die Methode gebessert, oder Nebenwirkungen zeigten sich erst später. Vorsicht ist vor allem bei Rezepten geboten, die für jeden Hund und jedes Problem dieselbe Erklärung haben, ob Rang, Langeweile oder etwas anderes.",
    "difficulty": 2,
    "tags": [
     "mythen",
     "wissenschaft",
     "methoden"
    ],
-   "nuance": "Auch eine genannte Studie ist nicht automatisch ein Beleg: Prüfe, ob sie wirklich untersucht hat, was behauptet wird, und ob andere Studien zum gleichen Ergebnis kommen."
+   "nuance": "Auch eine genannte Studie ist nicht automatisch ein Beleg. Prüfe, ob sie wirklich untersucht hat, was behauptet wird, und ob andere Studien zum gleichen Ergebnis kommen."
   },
   {
    "id": "hund-mythen-mc-032",
@@ -667,6 +683,148 @@
     "mythen"
    ],
    "nuance": "Umfragen sind trotzdem wertvoll, weil sie zeigen, wo sich genaueres Hinsehen lohnt. Kommen mehrere Studien mit unterschiedlichen Methoden zum gleichen Ergebnis, wird ein ursächlicher Zusammenhang wahrscheinlicher."
+  },
+  {
+   "id": "hund-mythen-mc-033",
+   "category": "mythen",
+   "question": "Dein zehn Monate alter Hund weicht seit einigen Wochen vor fremden Menschen zurück, inzwischen knurrt er sie an. Jemand sagt: „Das wächst sich aus.“ Was ist am sinnvollsten?",
+   "answers": [
+    "Fremde vorerst auf Abstand halten und dir bald fachliche Hilfe holen",
+    "Nichts ändern, denn nach der Pubertät legt sich so etwas meist von selbst",
+    "Fremde bitten, ihn zu streicheln, damit er Vertrauen zu ihnen fasst",
+    "Ihn jedes Mal fürs Knurren ausschimpfen, damit er es bleiben lässt"
+   ],
+   "correct": [
+    0
+   ],
+   "explanation": "Dass junge Hunde aus Angst herauswachsen, ist nicht belegt; in Langzeitstudien nahm sie im ersten Jahr eher zu. Abstand schützt alle, bis eine Fachperson das Verhalten einschätzt und Schmerzen tierärztlich abgeklärt sind. Streicheln durch Fremde bringt ihn noch näher an das, was ihn ängstigt. Wird Knurren bestraft, kann die Warnung beim nächsten Mal ausbleiben.",
+   "difficulty": 1,
+   "tags": [
+    "junghund",
+    "angst",
+    "aggression",
+    "mythen"
+   ],
+   "nuance": "Fachlich diskutiert: In der Praxis ist auch von vorübergehenden Angstphasen bei Junghunden die Rede. Wie häufig sie sind und wie lange sie dauern, ist kaum untersucht. Zeigt ein Hund schon Warnsignale wie Knurren, ist Abwarten allein riskant."
+  },
+  {
+   "id": "hund-mythen-mc-034",
+   "category": "mythen",
+   "question": "Die britische Langzeitstudie Generation Pup fragte Halterinnen und Halter mehrmals, was sie an ihrem jungen Hund stört. Welche Aussagen zum Verlauf zwischen 6 und 18 Monaten treffen zu?",
+   "answers": [
+    "Leinenziehen und Rückrufprobleme wurden nach dem ersten Geburtstag seltener",
+    "Am häufigsten störte die Menschen etwas, als ihre Hunde sechs Monate alt waren",
+    "Angaben zu Aggression blieben selten, nahmen mit dem Alter aber zu",
+    "Zerstören von Dingen wurde mit 18 Monaten öfter genannt als mit sechs",
+    "Mit 18 Monaten störte bei etwa jedem zehnten Hund noch etwas"
+   ],
+   "correct": [
+    0,
+    2
+   ],
+   "explanation": "Mit zwölf Monaten störte bei gut vier von zehn Hunden etwas, mit 18 Monaten noch bei knapp einem Drittel. Leinenziehen und Rückrufprobleme wurden nach diesem Höhepunkt seltener genannt, Zerstören von Dingen mit 18 Monaten seltener als mit sechs. Angaben zu Aggression blieben selten, nahmen mit dem Alter aber zu. Ob Reife, Training oder Gewöhnung den Rückgang erklärt, zeigt die Studie nicht.",
+   "difficulty": 2,
+   "tags": [
+    "junghund",
+    "wissenschaft",
+    "mythen"
+   ],
+   "nuance": "Fachlich diskutiert: Die Halterinnen und Halter beschrieben frei, was sie stört. Mit einer vorgegebenen Liste kommen vermutlich höhere Zahlen heraus. Den Anstieg bei Aggression hat das Team nicht eigens statistisch geprüft. Die ausgewerteten Daten stammen aus der Zeit vor der Pandemie."
+  },
+  {
+   "id": "hund-mythen-mc-035",
+   "category": "mythen",
+   "question": "Eine Wiener Studie begleitete 69 Border Collies vom Alter von sechs Monaten bis etwa zum zweiten Geburtstag. Was zeigten die Fragebögen ihrer Halterinnen und Halter?",
+   "answers": [
+    "Ängstlichkeit und Aggression nahmen vor allem bis zum ersten Geburtstag zu",
+    "Ängstlichkeit und Aggression nahmen nach dem ersten Geburtstag deutlich ab",
+    "Die Hunde ließen sich mit dem Alter immer schlechter trainieren",
+    "Nach dem sechsten Monat veränderte sich ihr Verhalten kaum noch"
+   ],
+   "correct": [
+    0
+   ],
+   "explanation": "Ängstlichkeit und Aggression nahmen vor allem zwischen sechs und zwölf Monaten zu, manche Formen von Aggression auch danach. Zugleich sprachen die Hunde laut den Fragebögen mit dem Alter besser auf Training an. Wer früh ängstlicher war als andere, blieb es oft auch später. Das Forschungsteam folgert, dass man früh eingreifen sollte.",
+   "difficulty": 3,
+   "tags": [
+    "junghund",
+    "wissenschaft",
+    "angst"
+   ],
+   "nuance": "Fachlich diskutiert: Die Studie ist klein und betrifft nur eine Rasse. Die Angaben stammen aus Fragebögen der Halterinnen und Halter, und andere Rassen entwickeln sich womöglich anders.",
+   "source": "Riemer et al. (2016): Individual and group level trajectories of behavioural development in Border collies – Applied Animal Behaviour Science"
+  },
+  {
+   "id": "hund-mythen-mc-036",
+   "category": "mythen",
+   "question": "Jemand sagt: „Mit Strafe klappen Sitz und Rückruf schneller.“ Was zeigten Vergleichsstudien mit Familienhunden dazu bisher?",
+   "answers": [
+    "Mit Strafe klappte es nicht schneller als mit Belohnung",
+    "Mit Belohnung klappte es etwa doppelt so schnell wie mit Strafe",
+    "Mit Strafe klappte es etwa doppelt so schnell wie mit Belohnung",
+    "Mit Strafe klappte es schneller, aber nur bei jungen Hunden"
+   ],
+   "correct": [
+    0
+   ],
+   "explanation": "In einem britischen Versuch reagierten Hunde mit Stromhalsband nicht schneller als mit Belohnung, beim Rückruf sogar etwa zwei Zehntelsekunden langsamer. Doppelt so schnell war keine Gruppe, und in einer Befragung ging Strafe nicht mit mehr Gehorsam einher. Wer Korrekturen nutzt, hält sie aus Erfahrung beim Hetzen auf Distanz für schneller, doch die Hunde mit Strom waren angespannter. Belohnungstraining braucht gerade gegen Hetzen Geduld, bis dahin sichert eine Schleppleine deinen Hund.",
+   "difficulty": 1,
+   "tags": [
+    "mythen",
+    "methoden",
+    "wissenschaft",
+    "sichtweisen"
+   ],
+   "nuance": "Fachlich diskutiert: Im britischen Versuch trainierte jeder Hund nur wenige Tage, die Belohnungsgruppe zudem rund vier Monate später an einem anderen Ort. Für Hetzen auf Distanz und echte Notfälle fehlen kontrollierte Vergleiche.",
+   "source": "China, Mills & Cooper (2020): Efficacy of dog training with and without remote electronic collars vs. a focus on positive reinforcement – Frontiers in Veterinary Science"
+  },
+  {
+   "id": "hund-mythen-mc-037",
+   "category": "mythen",
+   "question": "Ein Verhalten deines Hundes hört nach einer Strafe sofort auf. Was trifft lerntheoretisch am ehesten zu?",
+   "answers": [
+    "Er hat dabei zugleich gelernt, was er stattdessen tun soll",
+    "Das Verhalten wird seltener, ein Ersatzverhalten lernt er so nicht",
+    "Mit dem Verhalten ist auch das Gefühl dahinter verschwunden",
+    "Strafe führt damit nachweislich schneller zum Ziel als Belohnung"
+   ],
+   "correct": [
+    1
+   ],
+   "explanation": "Strafe kann ein Verhalten stoppen und seltener machen, man nennt das Unterdrücken. Was sich stattdessen lohnt, etwa Sitzen statt Anspringen, lernt dein Hund über Verstärkung. Das Gefühl dahinter, etwa Angst oder Aufregung, beseitigt die Strafe nicht. Dass etwas sofort aufhört, beweist auch keinen Tempovorteil: In einem britischen Vergleichsversuch zu Rückruf und Sitz war Belohnung mindestens gleich schnell.",
+   "difficulty": 2,
+   "tags": [
+    "lerntheorie",
+    "mythen",
+    "methoden"
+   ],
+   "nuance": "Fachlich diskutiert: Wer gemischt arbeitet, verbindet Korrekturen nach eigener Darstellung mit Belohnung für das erwünschte Verhalten. Ob ein gestopptes Verhalten wegbleibt, hängt auch davon ab, ob es sich für den Hund weiter lohnt, etwa beim Jagen."
+  },
+  {
+   "id": "hund-mythen-mc-038",
+   "category": "mythen",
+   "question": "Zum Tempo gibt es einen britischen Vergleichsversuch mit Familienhunden und eine norwegische Studie mit Jagdhunden an Schafen. Welche Aussagen zu ihren Grenzen treffen zu?",
+   "answers": [
+    "Im britischen Versuch trainierte jeder Hund nur wenige Tage",
+    "Die britischen Ergebnisse beruhen allein auf Erinnerungen der Halterinnen und Halter",
+    "Im britischen Versuch waren die Hunde überwiegend angeleint",
+    "Die norwegische Studie prüfte die Hunde nur ein einziges Mal",
+    "Der norwegischen Studie fehlte eine Gruppe mit Belohnungstraining"
+   ],
+   "correct": [
+    0,
+    2,
+    4
+   ],
+   "explanation": "Im britischen Versuch trainierte jeder Hund an höchstens fünf Tagen, überwiegend an einer langen Leine, und ausgewertet wurden Videos. Die norwegische Studie prüfte die Hunde in zwei Jahren, eine Belohnungsgruppe fehlte ihr aber. Wer Korrekturen befürwortet, verweist auf ungeprüfte Lagen wie Hetzen auf Distanz, wer belohnungsbasiert arbeitet, auf fehlende Vergleiche in den Sonderfällen. Gefährdet dein Hund beim Jagen sich oder andere, hol dir Hilfe bei qualifizierten Fachleuten.",
+   "difficulty": 3,
+   "tags": [
+    "wissenschaft",
+    "mythen",
+    "methoden",
+    "sichtweisen"
+   ],
+   "nuance": "Fachlich diskutiert: Laut dem britischen Team steht die Stromgruppe für den bestmöglichen Einsatz, denn der Herstellerverband hatte ihre Trainerinnen und Trainer benannt. Forschende aus Neuseeland wandten ein, Rückruf und Sitz an der Leine sagten wenig über Hetzen ohne Leine. Langzeitvergleiche über mehr als ein Jahr sind bisher nicht bekannt."
   }
  ],
  "games": {
@@ -685,24 +843,24 @@
    {
     "id": "hund-mythen-tf-002",
     "category": "mythen",
-    "statement": "Geht dein Hund vor dir durch die Tür, will er damit seinen Rang zeigen.",
+    "statement": "Studien zeigen, dass Hunde mit dem Vortritt an der Tür ihren Rang klären.",
     "isTrue": false,
-    "explanation": "Für diese Rangregel gibt es keine Belege. Meist ist dein Hund einfach schneller oder neugierig, was draußen los ist. Warten an der Tür kannst du trotzdem üben – für die Sicherheit, nicht für den Rang.",
+    "explanation": "Belege dafür sind nicht bekannt. Nach Rangordnungsmodellen soll der Mensch zuerst gehen; lerntheoretisch lernt der Hund so vor allem, was ihn an der Tür erwartet. Warten an der Tür üben trotzdem viele, vor allem für die Sicherheit.",
     "tags": [
      "mythen",
-     "alltag",
+     "sichtweisen",
      "impulskontrolle"
     ]
    },
    {
     "id": "hund-mythen-tf-003",
     "category": "mythen",
-    "statement": "Springt dein Hund zur Begrüßung an dir hoch, will er dich dominieren.",
-    "isTrue": false,
-    "explanation": "Meist will er einfach nah an dein Gesicht – so begrüßen sich viele Hunde. Oft hat sich Hochspringen auch gelohnt, weil es Aufmerksamkeit brachte. Belohne lieber Begrüßungen mit allen vier Pfoten am Boden.",
+    "statement": "Hochspringen zur Begrüßung kann häufiger werden, wenn es dem Hund Aufmerksamkeit bringt.",
+    "isTrue": true,
+    "explanation": "So beschreibt es die Lerntheorie: Was sich lohnt, wird häufiger. Manche deuten Hochspringen als Rangstreben, Belege dafür sind aber nicht bekannt. Oft will dein Hund einfach nah an dein Gesicht. Hilfreich ist, Begrüßungen mit allen vier Pfoten am Boden zu belohnen.",
     "tags": [
      "mythen",
-     "alltag",
+     "sichtweisen",
      "belohnung"
     ]
    },
@@ -711,11 +869,11 @@
     "category": "mythen",
     "statement": "Drückst du deinen Hund auf den Rücken („Alpharolle“), riskierst du Abwehr und Bisse.",
     "isTrue": true,
-    "explanation": "In einer Befragung reagierten viele Hunde auf solche Konfrontationen aggressiv (Herron et al. 2009). Die Alpharolle stammt aus dem überholten Dominanz-Denken. Sie macht Angst und kann das Vertrauen zu dir beschädigen.",
+    "explanation": "In einer Befragung reagierten viele Hunde, bei denen die Alpharolle versucht wurde, aggressiv (Herron et al. 2009). Wer sie nutzt, begründet sie mit Rangordnung. Derzeitiger Fachstandard (Stand: Dezember 2026): Die tierärztlichen US-Verbände AVSAB (2021) und AAHA (2015) raten von der Alpharolle ab.",
     "tags": [
-     "mythen",
      "methoden",
-     "aggression"
+     "aggression",
+     "sichtweisen"
     ]
    },
    {
@@ -780,7 +938,7 @@
     "category": "mythen",
     "statement": "Die Rasse verrät nur wenig darüber, wie sich ein einzelner Hund verhält.",
     "isTrue": true,
-    "explanation": "Eine große Studie mit über 18.000 Hunden fand: Die Rasse erklärt im Schnitt nur etwa 9 % der Verhaltensunterschiede zwischen einzelnen Hunden (Morrill et al. 2022). Jeder Hund ist ein Individuum.",
+    "explanation": "Eine große Studie wertete Angaben zu über 18.000 Hunden aus (Morrill et al. 2022). Darin erklärte die Rasse im Schnitt nur etwa 9 % der Verhaltensunterschiede zwischen einzelnen Hunden. Jeder Hund ist ein Individuum.",
     "tags": [
      "mythen",
      "wissenschaft"
@@ -791,11 +949,11 @@
     "category": "mythen",
     "statement": "Wer belohnungsbasiert trainiert, setzt seinem Hund keine Grenzen.",
     "isTrue": false,
-    "explanation": "Grenzen gehören dazu – nur ohne Schreck und Schmerz. Management verhindert Fehler, etwa durch eine geschlossene Tür. Ein positiv aufgebautes Abbruchsignal unterbricht unerwünschtes Verhalten. Alternativverhalten zeigt deinem Hund, was er stattdessen tun soll.",
+    "explanation": "Auch belohnungsbasiert gibt es Grenzen: Management, ein positiv aufgebautes Abbruchsignal und Alternativverhalten. Manche Trainerinnen und Trainer finden, der Hund lerne dabei zu wenig über Grenzen. Wer zusätzlich korrigiert, nutzt Unangenehmes, das in Studien mit mehr Stressanzeichen einherging.",
     "tags": [
-     "mythen",
      "methoden",
-     "management"
+     "management",
+     "sichtweisen"
     ]
    },
    {
@@ -843,6 +1001,18 @@
      "wissenschaft",
      "methoden"
     ]
+   },
+   {
+    "id": "hund-mythen-tf-017",
+    "category": "mythen",
+    "statement": "Bellt dein Junghund an der Leine andere Hunde an, kann sich das festigen, wenn sie danach weitergehen.",
+    "isTrue": true,
+    "explanation": "Ist er unsicher, hat das Bellen aus seiner Sicht gewirkt: Der andere Hund ist weg. Fachleute nennen das negative Verstärkung. Deshalb wächst sich Pöbeln an der Leine nicht zwangsläufig aus. Hilfreich ist früh begonnenes Training mit so viel Abstand, dass er ansprechbar bleibt.",
+    "tags": [
+     "leine",
+     "junghund",
+     "lerntheorie"
+    ]
    }
   ],
   "pairs": [
@@ -850,7 +1020,7 @@
     "id": "hund-mythen-pa-001",
     "category": "mythen",
     "term": "Alpha-Wolf",
-    "definition": "Überholtes Bild vom Rudelchef – meist einfach ein Elterntier",
+    "definition": "Rudelchef aus Gehegestudien – frei lebend meist ein Elterntier",
     "tags": [
      "mythen",
      "wissenschaft"
@@ -870,7 +1040,7 @@
     "id": "hund-mythen-pa-003",
     "category": "mythen",
     "term": "Welpenschutz",
-    "definition": "Irrglaube: Fremde Hunde tun Welpen grundsätzlich nichts",
+    "definition": "Annahme, fremde Hunde schonten Welpen – darauf ist kein Verlass",
     "tags": [
      "mythen",
      "welpe",
@@ -903,9 +1073,9 @@
    {
     "id": "hund-mythen-ka-001",
     "category": "mythen",
-    "title": "Trainingstipp: seriös oder fragwürdig?",
+    "title": "Trainingstipp: gut belegt oder Warnsignal?",
     "categories": [
-     "Eher seriös",
+     "Eher gut belegt",
      "Warnsignal"
     ],
     "items": [
@@ -927,22 +1097,22 @@
      {
       "text": "Verspricht Erfolg über Nacht",
       "category": 1,
-      "why": "Verhalten ändert sich meist Schritt für Schritt. Wunderversprechen sind ein Alarmzeichen."
+      "why": "Verhalten ändert sich meist Schritt für Schritt. Für Wunderkuren fehlen Belege."
      },
      {
       "text": "Nennt auch Grenzen und Risiken",
       "category": 0,
-      "why": "Seriöse Fachleute sagen offen, wann eine Methode nicht passt."
+      "why": "Wer offen sagt, wann eine Methode nicht passt, gibt dir ein vollständigeres Bild."
      },
      {
-      "text": "Begründet alles mit Rang und Wölfen",
+      "text": "Sieht überall dieselbe Ursache",
       "category": 1,
-      "why": "Das Alpha-Bild beruht auf Beobachtungen in Gehegen und gilt als überholt."
+      "why": "Verhalten hat meist mehrere Gründe, etwa Lernerfahrung, Gefühle und Gesundheit."
      },
      {
-      "text": "Fachgesellschaften empfehlen es",
+      "text": "Mehrere Studien zeigen dasselbe",
       "category": 0,
-      "why": "Fachgesellschaften für Verhaltensmedizin werten den Stand der Forschung aus."
+      "why": "Ein einzelnes Ergebnis kann Zufall sein. Übereinstimmende Studien sind verlässlicher."
      },
      {
       "text": "Soll bei jedem Hund gleich wirken",
@@ -957,7 +1127,7 @@
      {
       "text": "„Das hat man schon immer so gemacht“",
       "category": 1,
-      "why": "Dass etwas lange üblich ist, zeigt nicht, dass es stimmt oder fair ist."
+      "why": "Dass etwas lange üblich ist, zeigt noch nicht, dass es wirkt."
      },
      {
       "text": "Wird an deinen Hund angepasst",
@@ -970,12 +1140,12 @@
       "why": "Beliebtheit sagt nichts darüber, ob etwas stimmt."
      },
      {
-      "text": "Arbeitet mit Schreck oder Schmerz",
+      "text": "Zeigt nur Vorher-nachher-Videos",
       "category": 1,
-      "why": "Schreck und Schmerz können Angst und Aggression fördern."
+      "why": "Ein Video zeigt einen Moment. Ob es dem Hund auf Dauer gut geht, siehst du darin nicht."
      }
     ],
-    "explanation": "Seriöse Tipps nennen Belege, Grenzen und Risiken und passen zu deinem Hund. Anekdoten, Wunderversprechen, Rangordnungs-Erklärungen und Schreckreize sind typische Warnsignale.",
+    "explanation": "Gut belegte Tipps nennen Quellen, Grenzen und Risiken und passen zu deinem Hund. Anekdoten, Wunderversprechen und Erklärungen mit nur einer Ursache sind Warnsignale. Welche Methode du wählst, ist außerdem eine Frage der eigenen Haltung.",
     "tags": [
      "mythen",
      "wissenschaft",
@@ -985,10 +1155,10 @@
    {
     "id": "hund-mythen-ka-002",
     "category": "mythen",
-    "title": "Mythos oder Fakt?",
+    "title": "Belegt oder nicht? Annahmen über Hunde",
     "categories": [
-     "Mythos",
-     "Fakt"
+     "Nicht belegt",
+     "Belegt"
     ],
     "items": [
      {
@@ -1002,9 +1172,9 @@
       "why": "Wedeln zeigt vor allem Erregung. Achte auf den ganzen Körper."
      },
      {
-      "text": "Der Hund muss als Letzter fressen",
+      "text": "Die Fressreihenfolge zeigt den Rang",
       "category": 0,
-      "why": "Für diese Rangregel gibt es keine Belege. Die Reihenfolge sagt nichts über eure Beziehung."
+      "why": "Belege, dass Hunde die Reihenfolge beim Essen als Rangzeichen deuten, sind nicht bekannt."
      },
      {
       "text": "Wilde Wolfsrudel sind meist Familien",
@@ -1014,17 +1184,27 @@
      {
       "text": "Trösten verstärkt die Angst",
       "category": 0,
-      "why": "Angst ist ein Gefühl, kein Trick – ruhige Nähe belohnt sie nicht."
+      "why": "Studien, die das zeigen, sind nicht bekannt. Sehr aufgeregtes Bemitleiden kann aber verunsichern."
      },
      {
       "text": "Ruhige Nähe kann Angst lindern",
       "category": 1,
-      "why": "Die Nähe vertrauter Menschen kann Hunden in beängstigenden Momenten Halt geben."
+      "why": "In einem Versuch stieg der Puls bei einer bedrohlichen Begegnung weniger, wenn die Bezugsperson dabei war."
      },
      {
-      "text": "„Hunde regeln das unter sich“",
+      "text": "Hunde regeln jeden Streit allein",
       "category": 0,
-      "why": "Hundestreit kann eskalieren. Unterbrich früh, etwa durch Abrufen oder Abstand – greif nie mit bloßen Händen dazwischen."
+      "why": "Streit kann eskalieren, vor allem wenn einer bedrängt wird."
+     },
+     {
+      "text": "Hunde entschärfen Streit teils selbst",
+      "category": 1,
+      "why": "Studien sahen nach Streit versöhnliche Kontakte oder Ausweichen. Verlässlich ist das aber nicht."
+     },
+     {
+      "text": "Der „schuldige Blick“ zeigt Reue",
+      "category": 0,
+      "why": "In einer kleinen Studie zeigten Hunde ihn vor allem, wenn sie gescholten wurden, ob mit oder ohne Grund."
      },
      {
       "text": "Alte Hunde können Neues lernen",
@@ -1032,9 +1212,9 @@
       "why": "Oft etwas langsamer – und Kopfarbeit kann helfen, geistig fit zu bleiben."
      },
      {
-      "text": "Knurren sollte man bestrafen",
+      "text": "Viel Auslauf löst alle Probleme",
       "category": 0,
-      "why": "Knurren ist meist eine Warnung. Wird sie bestraft, beißen manche Hunde ohne Vorwarnung."
+      "why": "Bewegung ersetzt kein Training. Zu viel Action kann deinen Hund sogar aufdrehen."
      },
      {
       "text": "Rasse erklärt Verhalten nur zum Teil",
@@ -1042,9 +1222,9 @@
       "why": "Laut einer großen Studie erklärt sie nur etwa 9 % der Unterschiede zwischen einzelnen Hunden."
      },
      {
-      "text": "Viel Auslauf löst alle Probleme",
+      "text": "Ziehen an der Leine zeigt Dominanz",
       "category": 0,
-      "why": "Bewegung ersetzt kein Training. Zu viel Action kann deinen Hund sogar aufdrehen."
+      "why": "Belege dafür sind nicht bekannt. Lerntheoretisch lohnt sich Ziehen, weil es voranbringt."
      },
      {
       "text": "Hunde brauchen viel Ruhe und Schlaf",
@@ -1052,24 +1232,15 @@
       "why": "Schlaf dient der Erholung und hilft vermutlich auch, Gelerntes zu festigen."
      },
      {
-      "text": "Ziehen an der Leine zeigt Dominanz",
-      "category": 0,
-      "why": "Meist hat sich Ziehen einfach gelohnt: So geht es schneller voran."
-     },
-     {
-      "text": "Die 5-Minuten-Gassi-Regel ist belegt",
+      "text": "Die 5-Minuten-Gassi-Regel",
       "category": 0,
       "why": "Die Welpen-Faustregel „5 Minuten Gassi pro Lebensmonat“ ist nicht durch Studien belegt."
-     },
-     {
-      "text": "Auch mit Belohnung setzt man Grenzen",
-      "category": 1,
-      "why": "Mit Management, Abbruchsignal und Alternativverhalten – ohne Schreck oder Schmerz."
      }
     ],
-    "explanation": "Viele Hundeweisheiten klingen plausibel, halten einer Prüfung aber nicht stand. Entscheidend sind Belege – nicht, wie oft man etwas hört.",
+    "explanation": "Viele Annahmen über Hunde lassen sich an Studien prüfen. Entscheidend ist, was die Belege zeigen, nicht, wie oft man etwas hört. Fehlen Belege, ist eine Frage manchmal auch einfach offen.",
     "tags": [
-     "mythen"
+     "mythen",
+     "wissenschaft"
     ]
    }
   ],
@@ -1077,16 +1248,16 @@
    {
     "id": "hund-mythen-re-001",
     "category": "mythen",
-    "title": "Der Alpha-Mythos: Entstehung und Korrektur",
-    "instruction": "Bring die Geschichte des Alpha-Mythos in die richtige Reihenfolge.",
+    "title": "Das Alpha-Bild: Entstehung und Korrektur",
+    "instruction": "Bring die Geschichte des Alpha-Bilds in die richtige Reihenfolge.",
     "steps": [
      "Ein Forscher beschreibt „Alphatiere“ bei Wölfen im Gehege",
      "Ein Buch von David Mech macht den „Alpha-Wolf“ bekannt",
      "Mech beobachtet viele Sommer lang frei lebende Wölfe in der Arktis",
      "Mech stellt klar: Die „Alphas“ sind einfach die Eltern",
-     "Fachgesellschaften raten von Dominanz-Methoden im Training ab"
+     "Die US-Fachgesellschaft AVSAB rät von Dominanz-Methoden ab"
     ],
-    "explanation": "1947 beschrieb Schenkel „Alphatiere“ bei Wölfen im Zoogehege, und Mechs Buch von 1970 machte das Alpha-Bild weithin bekannt. Ab 1986 beobachtete Mech viele Sommer lang frei lebende Wölfe auf der arktischen Insel Ellesmere. 1999 stellte er klar: Ein Rudel ist meist eine Familie, die „Alphas“ sind die Eltern. Fachgesellschaften wie die US-amerikanische AVSAB raten heute von Dominanz-Methoden ab.",
+    "explanation": "1947 beschrieb Schenkel „Alphatiere“ bei Wölfen im Zoogehege, und Mechs Buch von 1970 machte das Alpha-Bild weithin bekannt. Ab 1986 beobachtete Mech viele Sommer lang frei lebende Wölfe auf der arktischen Insel Ellesmere. 1999 stellte er klar: Ein Rudel ist meist eine Familie, die „Alphas“ sind die Eltern. 2008 riet die US-Fachgesellschaft AVSAB, Training nicht am Dominanzmodell auszurichten.",
     "tags": [
      "mythen",
      "wissenschaft",
@@ -1102,17 +1273,37 @@
     "situation": "Draußen donnert es laut. Dein Hund zittert, hechelt und hat die Ohren angelegt. Er drückt sich eng an deine Beine und schaut immer wieder zu dir hoch.",
     "question": "Wie reagierst du am besten?",
     "options": [
-     "Ihn bewusst ignorieren, damit du seine Angst nicht belohnst.",
+     "Ihn ausschimpfen, damit er mit dem Zittern aufhört.",
      "Ruhig bei ihm bleiben und ihm Nähe geben, wenn er sie sucht.",
      "Mit ihm rausgehen, damit er sich an den Donner gewöhnt.",
      "Ihn in ein anderes Zimmer schicken, damit er allein klarkommt."
     ],
     "correct": 1,
-    "explanation": "Zittern, Hecheln, angelegte Ohren und die Suche nach Nähe zeigen zusammen Angst. Angst ist ein Gefühl – Trost belohnt sie nicht, ruhige Nähe kann Halt geben. Ignorieren oder Wegschicken lässt ihn allein, „Gewöhnen“ mitten im Gewitter kann die Angst verstärken. Hat er bei Gewitter oft starke Angst, lass dich tierärztlich beraten.",
+    "explanation": "Zittern, Hecheln, angelegte Ohren und die Suche nach Nähe zeigen zusammen Angst; Schimpfen, Wegschicken oder „Gewöhnen“ mitten im Gewitter können sie verstärken. Manche Trainerinnen und Trainer raten, bei Donner gelassen zu bleiben, damit Fiepen nicht durch viel Zuwendung belohnt wird. Einen allgemein anerkannten Fachstandard gibt es dazu bisher nicht (Stand: Dezember 2026); eine Wiener Übersichtsarbeit rät, ängstliche Hunde, die Nähe suchen, nicht zu ignorieren (2023). Ruhige Nähe, wenn er sie sucht, passt zu beiden Sichtweisen; bei häufiger oder sehr starker Angst hilft tierärztlicher Rat.",
     "tags": [
-     "mythen",
      "angst",
-     "geraeusche"
+     "geraeusche",
+     "sichtweisen"
+    ]
+   },
+   {
+    "id": "hund-mythen-si-002",
+    "category": "mythen",
+    "title": "Still bei Radfahrern",
+    "situation": "Dein Hund hat an der Leine früher Radfahrer angebellt. Seit ihn ein Bekannter dafür zweimal mit einem Ruck an der Leine korrigiert hat, bellt er nicht mehr. Kommt jetzt ein Rad, erstarrt er kurz, leckt sich die Lefzen und zieht vom Weg weg.",
+    "question": "Was zeigt dir sein Verhalten am ehesten?",
+    "options": [
+     "Er hat gelernt, Radfahrer gelassen vorbeifahren zu lassen.",
+     "Das Bellen ist weg, doch Radfahrer sind ihm unangenehm.",
+     "Er möchte den Radfahrern jetzt lieber hinterherjagen.",
+     "Er ist vom Spaziergang müde und will nach Hause."
+    ],
+    "correct": 1,
+    "explanation": "Erstarren, Lefzenlecken und Wegziehen zeigen zusammen Anspannung: Das Bellen ist unterdrückt, doch Radfahrer sind ihm unangenehm. Wer weiter korrigiert, riskiert laut der deutschen Tierärztlichen Vereinigung für Tierschutz, dass dein Hund den Ruck mit Radfahrern verknüpft (2026). Belohnungsbasiert Arbeitende verbinden vorbeifahrende Räder auf Abstand mit Futter, das braucht Zeit. Auf beiden Wegen gilt: Schaff jetzt mehr Abstand; zeigt er starke Angst oder schnappt er, hol dir fachliche Hilfe.",
+    "tags": [
+     "koerpersprache",
+     "methoden",
+     "sichtweisen"
     ]
    }
   ]
@@ -1121,46 +1312,49 @@
   {
    "id": "hund-mythen-ar-001",
    "category": "mythen",
-   "title": "Woher der Alpha-Mythos stammt und was Wölfe wirklich zeigen",
-   "teaser": "Das Alpha-Bild stammt aus dem Zoogehege – hier liest du, wie Wölfe wirklich leben und was das für deinen Hund heißt.",
+   "title": "Woher das Alpha-Bild stammt und was die Wolfsforschung zeigt",
+   "teaser": "Das Alpha-Bild stammt aus dem Zoogehege – was Studien an freilebenden Wölfen zeigen und was das für deinen Hund heißt.",
    "summary": [
     "Das Bild vom Alphawolf, der sein Rudel mit Härte beherrscht, beruht vor allem auf Beobachtungen an Wölfen in Gehegen.",
     "Freilebende Wolfsrudel sind meist Familien, und die sogenannten Alphatiere sind einfach die Eltern.",
-    "Rangregeln wie „Dein Hund muss als Letzter fressen“ haben keine belastbare Grundlage."
+    "Belege, dass Rangregeln wie „Dein Hund muss als Letzter fressen“ Problemen vorbeugen, sind nicht bekannt."
    ],
    "sections": [
     {
      "heading": "Ein Bild aus dem Zoogehege",
-     "text": "In den 1930er- und 1940er-Jahren beobachtete der Schweizer Zoologe Rudolf Schenkel Wölfe im Zoo Basel. Er beschrieb ein Leitpaar, das er Alphatiere nannte, und häufige Rangeleien. Solche Gehegegruppen bestanden oft aus Wölfen, die einander fremd waren. Auf engem Raum konnten sie sich kaum aus dem Weg gehen. Unter diesen Bedingungen entstehen leichter Spannungen als in der Natur. Das Bild vom Alphawolf, der sich an die Spitze kämpft, verbreitete sich trotzdem weit. Dazu trug auch ein bekanntes Buch des Wolfsforschers David Mech aus dem Jahr 1970 bei."
+     "text": "In den 1930er- und 1940er-Jahren beobachtete der Schweizer Zoologe Rudolf Schenkel Wölfe im Zoo Basel. Er beschrieb ein Leitpaar, das er Alphatiere nannte, und häufige Rangeleien. Solche Gehegegruppen bestanden oft aus Wölfen, die einander fremd waren. Auf engem Raum konnten sie sich kaum aus dem Weg gehen, was Spannungen fördert. Das Bild vom Alphawolf, der sich an die Spitze kämpft, verbreitete sich trotzdem weit. Dazu trug auch ein Buch des Wolfsforschers David Mech von 1970 bei."
     },
     {
      "heading": "So leben Wölfe in Freiheit",
-     "text": "Mech beobachtete später viele Sommer lang freilebende Wölfe in der kanadischen Arktis. Im Jahr 1999 fasste er zusammen: Ein typisches Rudel ist eine Familie aus einem Elternpaar und seinem Nachwuchs. Die Eltern leiten die Gruppe, so wie Eltern ihre Kinder anleiten. Die Jungen verlassen die Familie meist als junge Erwachsene und versuchen, eigene Rudel zu gründen. Ständige Kämpfe um die Spitze gehören nicht dazu. Den Begriff Alphatier hält Mech deshalb für irreführend."
+     "text": "Im Jahr 1999 fasste Mech zusammen, was Beobachtungen an freilebenden Wölfen zeigen. Ein typisches Rudel ist eine Familie aus einem Elternpaar und seinem Nachwuchs. Die Eltern leiten die Gruppe, die Jungen wandern meist als junge Erwachsene ab. Ständige Kämpfe um die Spitze gehören nicht dazu. Den Begriff Alphatier hält Mech deshalb für irreführend."
     },
     {
      "heading": "Was das für deinen Hund bedeutet",
-     "text": "Selbst ein zutreffendes Wolfsbild ließe sich nicht einfach auf Hunde übertragen. Hunde leben seit vielen Jahrtausenden mit Menschen und unterscheiden sich in vielem von Wölfen. Für euren Alltag heißt das:",
+     "text": "Selbst ein zutreffendes Wolfsbild ließe sich nicht einfach auf Hunde übertragen. Hunde leben seit Jahrtausenden mit Menschen und unterscheiden sich in vielem von Wölfen. Für euren Alltag heißt das:",
      "points": [
       "Dominanz beschreibt in der Verhaltensbiologie eine Beziehung zwischen zwei Tieren, etwa wer bei Futter oder Liegeplatz meist den Vortritt hat.",
       "Ein Wesenszug, der einen Hund nach Macht über Menschen streben lässt, ist damit nicht gemeint.",
-      "Wer zuerst frisst oder zuerst durch die Tür geht, sagt nichts über eure Beziehung aus.",
-      "Warten an der Tür ist trotzdem sinnvoll, als Sicherheitsübung, damit dein Hund nicht auf die Straße rennt."
+      "Warten an der Tür ist unabhängig vom Rang sinnvoll: als Sicherheitsübung, damit dein Hund nicht auf die Straße rennt."
      ]
+    },
+    {
+     "heading": "Derzeitiger Fachstandard",
+     "text": "Derzeitiger Fachstandard (Stand: Dezember 2026): Die US-amerikanische tierärztliche Fachgesellschaft für Tierverhalten AVSAB rät, Erziehung nicht am Dominanzmodell auszurichten (2008). Die deutsche Tierärztliche Vereinigung für Tierschutz TVT rät zu klaren Hausregeln, auf die sich alle in der Familie einigen, etwa zum Sofa (2006). Rangorientierte Trainerinnen und Trainer sehen in Rangregeln dagegen klare Führung, gestützt auf ihre Praxis."
     }
    ],
-   "tip": "Übe das Warten an der Haustür in kleinen Schritten und sichere deinen Hund anfangs mit der Leine. Öffne die Tür erst nur einen Spalt und belohne ihn, wenn er ruhig wartet. Hinaus geht es erst auf ein klares Auflösesignal.",
+   "tip": "Übe das Warten an der Haustür in kleinen Schritten und sichere deinen Hund anfangs mit der Leine. Öffne die Tür erst einen Spalt und belohne ruhiges Warten. Hinaus geht es erst auf ein klares Auflösesignal.",
    "deeper": [
     {
      "heading": "Wie das Alpha-Bild entstand und korrigiert wurde",
-     "text": "Schenkels Studie erschien 1947. Mechs Buch von 1970 fasste das damalige Wissen über Wölfe zusammen, darunter Beobachtungen aus Gehegen. Ab 1986 konnte Mech auf der arktischen Insel Ellesmere ein Rudel Sommer für Sommer aus der Nähe beobachten. Die Wölfe hatten sich an ihn gewöhnt. Seine Arbeit von 1999 stützt sich auf diese Beobachtungen und auf viele Studien an freilebenden Wölfen. Danach sind Rudel meist Familien. Es gibt Ausnahmen, etwa große Rudel mit mehreren Würfen oder mit aufgenommenen fremden Wölfen. Auch dort kommen Konflikte vor, das Bild vom ständigen Kampf um die Spitze passt aber nicht. Viele Forschende sprechen heute einfach von den Elterntieren."
+     "text": "Schenkels Studie erschien 1947. Mechs Buch von 1970 fasste das damalige Wissen über Wölfe zusammen, darunter Beobachtungen aus Gehegen. Ab 1986 konnte Mech auf der arktischen Insel Ellesmere ein Rudel Sommer für Sommer aus der Nähe beobachten. Die Wölfe hatten sich an ihn gewöhnt. Seine Arbeit von 1999 stützt sich auf diese Beobachtungen und auf viele Studien an freilebenden Wölfen. Danach sind Rudel meist Familien. Es gibt Ausnahmen, etwa große Rudel mit mehreren Würfen oder mit aufgenommenen fremden Wölfen. Auch dort kommen Konflikte vor, das Bild vom ständigen Kampf um die Spitze passt aber nicht. Die sogenannten Alphatiere beschrieb Mech als Elterntiere."
     },
     {
      "heading": "Was Dominanz fachlich bedeutet",
-     "text": "In der Verhaltensbiologie beschreibt Dominanz ein Muster in der Beziehung zweier Tiere. Wollen beide dieselbe Sache, gibt meist dasselbe Tier nach, oft ganz ohne Kampf. Das kann je nach Sache verschieden sein, beim Futter etwa anders als beim Liegeplatz. Britische Forschende kritisierten 2009, dass Ratgeber Dominanz oft als Wesenszug einzelner Hunde beschreiben. Belege für einen solchen Wesenszug fanden sie kaum. In einer Gruppe kastrierter Rüden in einem Tierheim, die sie beobachteten, gab es Beziehungen zwischen einzelnen Tieren, aber keine durchgehende Rangordnung. Streit erklärten sie eher mit Lernerfahrungen und damit, wie viel einem Hund eine Sache wert ist. Fachlich diskutiert: Andere Forschende halten den Begriff für hilfreich, um Beziehungen zwischen Hunden zu beschreiben. Weitgehend einig ist man sich, dass er keine Härte im Umgang mit Hunden rechtfertigt."
+     "text": "In der Verhaltensbiologie beschreibt Dominanz ein Muster in der Beziehung zweier Tiere. Wollen beide dieselbe Sache, gibt meist dasselbe Tier nach, oft ganz ohne Kampf. Das kann je nach Sache verschieden sein, beim Futter etwa anders als beim Liegeplatz. Britische Forschende kritisierten 2009, dass Ratgeber Dominanz oft als Wesenszug einzelner Hunde beschreiben. Belege für einen solchen Wesenszug fanden sie kaum. In einer Gruppe kastrierter Rüden in einem Tierheim, die sie beobachteten, gab es Beziehungen zwischen einzelnen Tieren, aber keine durchgehende Rangordnung. Streit erklärten sie eher mit Lernerfahrungen und damit, wie viel einem Hund eine Sache wert ist. Fachlich diskutiert: Andere Forschende halten den Begriff für hilfreich, um Beziehungen zwischen Hunden zu beschreiben. Die US-amerikanische Fachgesellschaft AVSAB warnt, die Rangidee lasse Zwang oft nötig erscheinen (2008)."
     },
     {
      "heading": "Rangregeln im Alltag",
-     "text": "Aus dem Alpha-Bild entstanden Regeln für den Alltag. Der Hund soll nach den Menschen fressen, als Letzter durch die Tür gehen und nicht aufs Sofa dürfen. Belege, dass solche Regeln die Beziehung verbessern oder Problemen vorbeugen, sind nicht bekannt. Ob dein Hund am Tisch bettelt, hängt zum Beispiel davon ab, ob sich Betteln für ihn schon einmal gelohnt hat. Feste Abläufe können trotzdem sinnvoll sein, denn sie geben Orientierung. Begründe sie aber mit Sicherheit und einem entspannten Zusammenleben, nicht mit Rang."
+     "text": "Aus dem Alpha-Bild entstanden Regeln für den Alltag. Der Hund soll nach den Menschen fressen, als Letzter durch die Tür gehen und nicht aufs Sofa dürfen. Belege, dass solche Regeln die Beziehung verbessern oder Problemen vorbeugen, sind nicht bekannt. Ob dein Hund am Tisch bettelt, hängt zum Beispiel davon ab, ob sich Betteln für ihn schon einmal gelohnt hat. Wer nach Rangmodellen arbeitet, sieht in solchen Regeln klare Führung. Lerntheoretisch reicht eine einfachere Deutung: Der Hund lernt dabei vor allem, was ihn in der Situation erwartet. Feste Abläufe können auf jedem Weg Orientierung geben, etwa das Warten an der Tür aus Sicherheitsgründen."
     }
    ],
    "sources": [
@@ -1179,58 +1373,65 @@
    ],
    "tags": [
     "mythen",
-    "wissenschaft"
+    "wissenschaft",
+    "sichtweisen"
    ]
   },
   {
    "id": "hund-mythen-ar-002",
    "category": "mythen",
-   "title": "Erziehung ohne Härte: Alpharolle, Respekt und klare Grenzen",
-   "teaser": "Einschüchterung birgt Risiken und geht am eigentlichen Problem vorbei – und wer mit Belohnung trainiert, setzt trotzdem Grenzen.",
+   "title": "Alpharolle, Respekt und Grenzen: Sichtweisen und Belege",
+   "teaser": "Was hinter Alpharolle und Respekt-Ideen steckt, was eine Befragung zeigt und wie belohnungsbasiert Arbeitende Grenzen setzen.",
    "summary": [
     "Die Alpharolle, also einen Hund auf den Rücken zu drücken und festzuhalten, kann Angst und Abwehrbisse auslösen.",
-    "Was nach Gehorsam aus Respekt aussieht, beruht darauf, dass sich ein Verhalten für den Hund lohnt oder ihm Ärger erspart.",
+    "Lerntheoretisch beruht auch Gehorsam, der nach Respekt aussieht, darauf, dass sich ein Verhalten lohnt oder Ärger erspart.",
     "Auch wer belohnungsbasiert trainiert, setzt Grenzen: mit Management, klaren Regeln und Alternativverhalten."
    ],
    "sections": [
     {
-     "heading": "Die Alpharolle: riskant und unbegründet",
-     "text": "Bei der Alpharolle drückt ein Mensch den Hund auf den Rücken und hält ihn fest. So soll der Hund angeblich lernen, wer das Sagen hat. Für viele Hunde ist das ein bedrohlicher Angriff. Sie geraten in Angst, wehren sich und beißen womöglich zu. Auch das Vertrauen zu dir kann leiden. Das Vorbild aus der Natur stimmt ebenfalls nicht: Wölfe legen sich in der Regel von selbst auf den Rücken. Ähnlich riskant sind andere Einschüchterungen wie Anstarren, Packen und Schütteln oder Schlagen. Hat dein Hund schon geschnappt oder gebissen, hol dir fachliche Hilfe und lass ihn tierärztlich untersuchen."
+     "heading": "Die Alpharolle: Begründung und Risiken",
+     "text": "Bei der Alpharolle drückt ein Mensch den Hund auf den Rücken und hält ihn fest. Wer sie nutzt, begründet das mit Rangordnung: Der Hund soll lernen, wer das Sagen hat. Für viele Hunde ist das bedrohlich: Sie geraten in Angst, wehren sich und beißen womöglich zu. Hat dein Hund schon geschnappt oder gebissen, hol dir fachliche Hilfe und lass ihn tierärztlich untersuchen."
     },
     {
      "heading": "Wenn Alltagsverhalten als Machtfrage gilt",
-     "text": "Manche deuten Hochspringen zur Begrüßung oder Ziehen an der Leine als Griff nach der Führung. Meist steckt Einfacheres dahinter. Hochspringen bringt deinen Hund nah an dein Gesicht und oft auch Aufmerksamkeit. Ziehen bringt ihn schneller voran. Wer Dominanz vermutet, greift dagegen leicht zu Einschüchterung oder Leinenruck. Das ändert nichts an der Ursache und kann Angst und Misstrauen erzeugen. Wirksamer ist es, das gewünschte Verhalten gezielt zu belohnen, etwa Begrüßen mit allen vier Pfoten am Boden."
+     "text": "Manche deuten Hochspringen zur Begrüßung oder Ziehen an der Leine als Griff nach der Führung. Lerntheoretisch genügt eine einfachere Erklärung: Hochspringen bringt oft Aufmerksamkeit, Ziehen bringt deinen Hund schneller voran. Laut der US-amerikanischen AVSAB verleitet die Dominanz-Deutung zu Drohen und Zwang, was Angst und Abwehr auslösen kann (2008). Belohnungsbasiert Arbeitende belohnen stattdessen das gewünschte Verhalten, etwa Begrüßen mit allen vier Pfoten am Boden. Das braucht Geduld."
     },
     {
      "heading": "Respekt, Futter und Grenzen",
-     "text": "Oft heißt es, ein Hund solle aus Respekt gehorchen und nicht für Futter. Lerntheoretisch gehorcht ein Hund, weil es sich für ihn lohnt oder weil es ihm Ärger erspart. Futter ist dabei eine klare und freundliche Belohnung. Gibst du es erst nach dem Verhalten, kannst du es später seltener einsetzen. Grenzen gehören trotzdem dazu:",
+     "text": "Oft heißt es, ein Hund solle aus Respekt gehorchen, nicht für Futter. Wer ohne Futter arbeitet, setzt auf Lob und die Beziehung. In Wahlversuchen zogen die meisten Hunde Futter aber dem Streicheln vor. Futter wiederum muss man gezielt abbauen. Auch belohnungsbasiert gibt es Grenzen:",
      "points": [
       "Management verhindert Fehler, etwa mit Kindergitter, Leine oder weggeräumten Schuhen.",
       "Alternativverhalten zeigt deinem Hund, was er stattdessen tun soll, zum Beispiel Sitzen zur Begrüßung.",
       "Klare Routinen und Regeln geben ihm Orientierung.",
       "Milde Folgen sind möglich, etwa ein Spiel kurz zu beenden, wenn er zu grob wird."
      ]
+    },
+    {
+     "heading": "Derzeitiger Fachstandard",
+     "text": "Derzeitiger Fachstandard (Stand: Dezember 2026): Die US-amerikanische tierärztliche Fachgesellschaft für Tierverhalten AVSAB rät von der Alpharolle als einschüchternder Technik ab (2021). Der US-amerikanische Tierklinikverband AAHA lehnt sie ebenfalls ab (2015). Die deutsche Tierärztliche Vereinigung für Tierschutz TVT kritisiert allgemein Training mit körperlichem oder seelischem Druck (2026). Gemischt arbeitende Trainerinnen und Trainer halten Korrekturen dagegen nach eigener Darstellung für klarer."
     }
    ],
-   "tip": "Halte bei der Begrüßung ein paar Leckerli bereit. Wirf eines auf den Boden, bevor dein Hund hochspringt. So lohnt sich das Begrüßen mit allen vier Pfoten am Boden.",
+   "tip": "Halte bei der Begrüßung Leckerli bereit und wirf eines auf den Boden, bevor dein Hund hochspringt. So lohnt sich das Begrüßen mit allen vier Pfoten am Boden.",
    "deeper": [
     {
      "heading": "Was eine Befragung über Konfrontation zeigt",
      "text": "Eine 2009 veröffentlichte Studie aus den USA wertete Fragebögen von 140 Halterinnen und Haltern aus. Sie kamen mit ihrem Hund wegen Verhaltensproblemen in eine tierärztliche Sprechstunde. Im Fragebogen gaben sie an, welche Methoden sie schon versucht hatten und wie ihr Hund reagierte. Von den Hunden, bei denen die Alpharolle versucht worden war, reagierte fast ein Drittel aggressiv. Nach Schlagen oder Treten waren es mehr als zwei von fünf. Auch Anstarren oder das Packen und Schütteln an den Lefzen lösten jeweils bei mindestens einem Viertel der Hunde Aggression aus. Methoden ohne Konfrontation, etwa mehr Bewegung oder Belohnungen, führten dagegen nur selten zu Aggression. Fachlich diskutiert: Die Angaben beruhen auf der Erinnerung der Halterinnen und Halter. Ursache und Wirkung lassen sich so nicht sicher trennen. Es passt aber zu anderen Studien über Nebenwirkungen harter Methoden."
     },
     {
-     "heading": "Warum scheinbarer Respekt oft Vermeidung ist",
-     "text": "Lerntheoretisch gibt es zwei Wege, ein Verhalten häufiger zu machen. Entweder folgt etwas Angenehmes, etwa ein Leckerli. Oder etwas Unangenehmes endet oder bleibt aus, das nennt man negative Verstärkung. Ein Hund, der unter strengem Blick sofort gehorcht, vermeidet womöglich vor allem Ärger. Das kann kurzfristig wirken. Es kann aber Angst vor der Bezugsperson fördern und das Vertrauen belasten. Auch die Idee, Hunde wollten uns einfach gefallen, greift zu kurz. Zuwendung kann belohnend sein, wirkt bei vielen Hunden aber schwächer als Futter. Was einen Hund motiviert, ist individuell verschieden."
+     "heading": "Respekt oder Vermeidung? Was die Lerntheorie sagt",
+     "text": "Lerntheoretisch gibt es zwei Wege, ein Verhalten häufiger zu machen. Entweder folgt etwas Angenehmes, etwa ein Leckerli. Oder etwas Unangenehmes endet oder bleibt aus, das nennt man negative Verstärkung. Ein Hund, der unter strengem Blick sofort gehorcht, vermeidet womöglich vor allem Ärger. Das kann kurzfristig wirken. Es kann aber Angst vor der Bezugsperson fördern und das Vertrauen belasten. Auch die Idee, Hunde wollten uns einfach gefallen, erklärt Gehorsam lerntheoretisch nur zum Teil. Zuwendung kann belohnend sein, wirkt bei vielen Hunden aber schwächer als Futter. Was einen Hund motiviert, ist individuell verschieden."
     },
     {
-     "heading": "Was Fachgesellschaften empfehlen",
-     "text": "Eine US-amerikanische Fachgesellschaft für tierärztliche Verhaltensmedizin rät seit 2008 davon ab, Hunde nach dem Dominanzmodell zu erziehen. In einer Stellungnahme von 2021 empfiehlt sie, ausschließlich mit Belohnung zu trainieren, auch bei Verhaltensproblemen. Zugleich stellt sie klar: Belohnungsbasiert heißt nicht, dass Hunde alles dürfen, was sie wollen. Viele Fachleute folgen zudem dem sogenannten LIMA-Prinzip. Die englische Abkürzung bedeutet sinngemäß: so wenig eingreifend und so wenig unangenehm wie möglich."
+     "heading": "Wolfsvorbild, Grenzen und LIMA-Prinzip",
+     "text": "Als Vorbild für die Alpharolle nennen Befürworterinnen und Befürworter oft Wölfe. Tatsächlich filmten Wolfsforscher, wie ein freilebender Wolf einen jungen Rudelgenossen ungewöhnlich lange immer wieder niederdrückte. Ob sich daraus etwas für den Umgang von Menschen mit Hunden ableiten lässt, ist umstritten. Belohnungsbasiert heißt laut AVSAB nicht, dass Hunde alles dürfen, was sie wollen. Manche Trainerinnen und Trainer halten dagegen, Gitter und Leine verhinderten Fehler bloß, statt dem Hund Grenzen beizubringen. Der internationale Verband für Verhaltensberatung IAABC und die US-amerikanische Zertifizierungsstelle CCPDT vertreten das sogenannte LIMA-Prinzip. Die englische Abkürzung bedeutet sinngemäß: so wenig eingreifend und so wenig unangenehm wie möglich."
     }
    ],
    "sources": [
     "Herron, Shofer & Reisner (2009): Survey of the use and outcome of confrontational and non-confrontational training methods – Applied Animal Behaviour Science",
     "AVSAB (2008): Position Statement on the Use of Dominance Theory in Behavior Modification of Animals – American Veterinary Society of Animal Behavior",
-    "AVSAB (2021): Position Statement on Humane Dog Training – American Veterinary Society of Animal Behavior"
+    "AVSAB (2021): Position Statement on Humane Dog Training – American Veterinary Society of Animal Behavior",
+    "Hammerle et al. (2015): 2015 AAHA Canine and Feline Behavior Management Guidelines – Journal of the American Animal Hospital Association",
+    "Mech & Cluff (2010): Prolonged intensive dominance behavior between gray wolves, Canis lupus – Canadian Field-Naturalist"
    ],
    "questions": [
     "hund-mythen-mc-007",
@@ -1243,39 +1444,43 @@
     "mythen",
     "methoden",
     "aggression",
-    "belohnung"
+    "sichtweisen"
    ]
   },
   {
    "id": "hund-mythen-ar-003",
    "category": "mythen",
    "title": "Gefühle statt Absichten: Wie wir Hunde oft missverstehen",
-   "teaser": "Rache, Reue oder eine belohnte Angst: Viele Deutungen passen nicht zu dem, was Hunde fühlen, und führen zu falschen Reaktionen.",
+   "teaser": "Rache, Reue oder eine belohnte Angst: Was über solche Deutungen bekannt ist und wie du stattdessen genau hinschaust.",
    "summary": [
     "Das Ducken nach einem Missgeschick ist vor allem eine Reaktion auf deine Stimmung, kein verlässliches Zeichen von Reue.",
-    "Wedeln zeigt vor allem Erregung, und Angst ist ein Gefühl, das ruhiges Trösten nicht verstärkt.",
-    "Knurren ist meist eine Warnung: Wer es bestraft, nimmt dem Hund womöglich die Vorwarnung, aber nicht sein Unbehagen."
+    "Wedeln zeigt vor allem Erregung, und nach der Lerntheorie verstärkt ruhiges Trösten die Angst als Gefühl nicht.",
+    "Knurren kann eine Warnung sein: Wer es bestraft, nimmt dem Hund womöglich die Vorwarnung, aber nicht sein Unbehagen."
    ],
    "sections": [
     {
-     "heading": "Keine Rache und kein schlechtes Gewissen",
-     "text": "Kommst du heim und das Sofakissen ist zerfetzt, liegt der Gedanke an Rache nahe. Wahrscheinlicher sind schlichte Gründe: Langeweile, ein Kaubedürfnis oder Stress, weil dein Hund nicht gut allein bleiben kann. Zeigt er beim Alleinsein starke Not, hol dir fachliche Unterstützung. Duckt er sich bei deiner Rückkehr, reagiert er vor allem auf deine Körpersprache und auf frühere Erfahrungen mit Ärger. Ein Beweis für Schuldbewusstsein ist das nicht. Schimpfen im Nachhinein hilft auch nicht, denn dein Hund verknüpft es kaum mit dem Zerreißen von vorhin."
+     "heading": "Rache und Reue: was eher dahintersteckt",
+     "text": "Ist das Sofakissen zerfetzt, liegt der Gedanke an Rache nahe. Wahrscheinlicher sind Langeweile, ein Kaubedürfnis oder Stress, weil dein Hund nicht gut allein bleiben kann. Zeigt er beim Alleinsein starke Not, hol dir fachliche Unterstützung. Duckt er sich bei deiner Rückkehr, reagiert er vor allem auf deine Körpersprache und auf frühere Erfahrungen mit Ärger. Schimpfen im Nachhinein verknüpft dein Hund kaum mit dem Zerreißen von vorhin."
     },
     {
      "heading": "Wedeln heißt nicht immer Freude",
      "text": "Wedeln zeigt vor allem Erregung, also dass in deinem Hund gerade viel los ist. Das kann Freude sein, aber auch Unsicherheit oder Anspannung. Ein geduckter Hund mit tiefer, schnell wedelnder Rute ist eher unsicher als fröhlich. Geht ein Kind auf einen solchen Hund zu, bitte es, stehen zu bleiben."
     },
     {
-     "heading": "Trost belohnt keine Angst, Strafe beseitigt kein Unbehagen",
-     "text": "Verstärkung macht ein Verhalten häufiger, das sich für deinen Hund lohnt. Angst ist dagegen eine Gefühlsreaktion auf etwas Bedrohliches. Dein Hund fürchtet sich bei Gewitter nicht, um gestreichelt zu werden. Ruhige Nähe kann ihm Halt geben, wenn er sie sucht. Hat er oft oder sehr starke Angst, hol dir tierärztlichen oder fachkundigen Rat. Knurren wiederum ist meist eine Warnung: Das ist mir zu nah. Bestrafst du es, lernt dein Hund womöglich, die Warnung wegzulassen. Das Unbehagen bleibt, und der nächste Schritt kann ein Schnappen sein.",
+     "heading": "Trost, Angst und Knurren",
+     "text": "Angst ist eine Gefühlsreaktion auf etwas Bedrohliches: Dein Hund fürchtet sich bei Gewitter nicht, um gestreichelt zu werden. Ruhige Nähe kann ihm Halt geben, wenn er sie sucht. Hat er oft oder sehr starke Angst, hol dir tierärztlichen oder fachkundigen Rat. Knurren kann eine Warnung sein: Das ist mir zu nah. Wird es bestraft, kann die Warnung beim nächsten Mal ausbleiben. Das Unbehagen bleibt, und der nächste Schritt kann ein Schnappen sein.",
      "points": [
       "Knurrt er, weil ein Kleinkind auf sein Körbchen zukrabbelt, hol das Kind ruhig weg.",
-      "Sorge danach dafür, dass Kinder ihn beim Ruhen nicht stören, und begleite jede Begegnung.",
+      "Halte Kinder danach von seinem Ruheplatz fern und begleite jede Begegnung.",
       "Knurrt er ein Kind an, hol dir schon beim ersten Mal fachliche Unterstützung und lass Schmerzen tierärztlich abklären."
      ]
+    },
+    {
+     "heading": "Derzeitiger Fachstandard",
+     "text": "Derzeitiger Fachstandard (Stand: Dezember 2026): Einen allgemein anerkannten Fachstandard gibt es zum Trösten bisher nicht. Manche Trainerinnen und Trainer raten, sich mit Trost zurückzuhalten. Eine Wiener Übersichtsarbeit zur Geräuschangst rät dagegen, einen Hund, der bei Gewitter Nähe sucht, nicht zu ignorieren (2023)."
     }
    ],
-   "tip": "Beschreibe in schwierigen Momenten zuerst, was du siehst. Sag dir etwa „Er duckt sich und leckt sich die Lefzen“ statt „Er hat ein schlechtes Gewissen“. So kommst du der Ursache schneller auf die Spur.",
+   "tip": "Beschreibe in schwierigen Momenten zuerst, was du siehst. Sag dir etwa „Er duckt sich und leckt sich die Lefzen“ statt „Er hat ein schlechtes Gewissen“.",
    "deeper": [
     {
      "heading": "Warum wir Hunde vermenschlichen",
@@ -1287,11 +1492,12 @@
     },
     {
      "heading": "Wo die Grenzen liegen",
-     "text": "Fachlich diskutiert: Einzelne Verhaltensweisen wie Fiepen oder Anstupsen können häufiger werden, wenn sie zuverlässig Aufmerksamkeit bringen. Das betrifft aber das Verhalten, nicht die Angst selbst. Auch sehr aufgeregtes, besorgtes Verhalten der Bezugsperson kann einen Hund zusätzlich verunsichern. Hilfreich ist es deshalb, selbst ruhig zu bleiben. Direkte Studien zum Trösten bei Hunden gibt es kaum. Die Empfehlung stützt sich vor allem auf die Lerntheorie und auf Beobachtungen, dass vertraute Menschen Hunden Sicherheit geben können."
+     "text": "Fachlich diskutiert: Einzelne Verhaltensweisen wie Fiepen oder Anstupsen können häufiger werden, wenn sie zuverlässig Aufmerksamkeit bringen. Das betrifft aber das Verhalten, nicht die Angst selbst. In der Praxis wird deshalb teils geraten, auf Fiepen und Anstupsen gelassen statt mit viel Trost zu reagieren. Sonst könne sich Jammern lohnen oder viel Mitleid den Hund verunsichern. Die Wiener Übersichtsarbeit von 2023 hält Ignorieren dagegen für ungünstig, wenn ein ängstlicher Hund Nähe sucht. Direkte Studien zum Trösten bei Hunden gibt es kaum. Der Rat zu ruhiger Nähe stützt sich vor allem auf die Lerntheorie und auf Beobachtungen, dass vertraute Menschen Hunden Sicherheit geben können."
     }
    ],
    "sources": [
-    "Horowitz (2009): Disambiguating the 'guilty look': Salient prompts to a familiar dog behaviour – Behavioural Processes"
+    "Horowitz (2009): Disambiguating the 'guilty look': Salient prompts to a familiar dog behaviour – Behavioural Processes",
+    "Riemer (2023): Therapy and Prevention of Noise Fears in Dogs – A Review of the Current Evidence for Practitioners – Animals"
    ],
    "questions": [
     "hund-mythen-mc-010",
@@ -1309,42 +1515,42 @@
   {
    "id": "hund-mythen-ar-004",
    "category": "mythen",
-   "title": "Welpenschutz und „Die regeln das“: Wann du eingreifen solltest",
+   "title": "Welpenschutz und „Die regeln das“: Was dran ist und wie du eingreifst",
    "teaser": "Fremde Hunde schonen Welpen nicht verlässlich, und Streit klärt sich nicht immer von selbst – so schützt du deinen Hund rechtzeitig.",
    "summary": [
     "Einen verlässlichen Welpenschutz gibt es nicht: Viele erwachsene Hunde sind mit Welpen nachsichtig, manche aber nicht.",
     "Hunde können Konflikte oft selbst entschärfen, doch wird einer bedrängt, kann Streit eskalieren und Folgen haben.",
-    "Greif deshalb früh und ruhig ein, etwa durch Abrufen und Abstand, statt einfach abzuwarten."
+    "Manche greifen früh ein, andere lassen kurze Auseinandersetzungen unter Aufsicht zu."
    ],
    "sections": [
     {
      "heading": "Was am Welpenschutz dran ist",
-     "text": "Viele erwachsene Hunde gehen geduldig mit Welpen um, besonders wenn sie sie kennen. Oft heißt es, Welpen stünden unter einem allgemeinen Schutz, etwa bis zum Zahnwechsel. Ein angeborenes Schonprogramm gegenüber jedem fremden Welpen gibt es aber nicht. Manche Hunde fühlen sich von einem stürmischen Welpen bedrängt und reagieren heftig. Das kann deinen Welpen verletzen oder ihm dauerhaft Angst vor Hunden machen."
-    },
-    {
-     "heading": "Wenn dein Welpe auf einen fremden Hund zustürmt",
-     "text": "Achte darauf, wie der erwachsene Hund reagiert. Bleibt er steif stehen und fixiert deinen Welpen, ist das ein deutliches Warnsignal. Hol deinen Welpen dann zurück oder fang ihn ab und sorge für Abstand. Abzuwarten, weil der Große ihm angeblich Manieren beibringt, ist riskant. Such deinem Welpen lieber Spielpartner, deren Verhalten du kennst."
+     "text": "Viele erwachsene Hunde gehen geduldig mit Welpen um, besonders wenn sie sie kennen. Ein angeborenes Schonprogramm gegenüber jedem fremden Welpen gibt es aber nicht, auch nicht bis zum Zahnwechsel. Manche Hunde fühlen sich von einem stürmischen Welpen bedrängt und reagieren heftig. Das kann deinen Welpen verletzen oder ihm dauerhaft Angst vor Hunden machen. Bleibt ein fremder Hund steif stehen und fixiert deinen Welpen, hol deinen Welpen zurück und sorge für Abstand."
     },
     {
      "heading": "Regeln Hunde das unter sich?",
-     "text": "Hunde haben viele Signale, um Konflikte zu entschärfen. Kurze Auseinandersetzungen mit Knurren oder Abschnappen sind oft rasch vorbei, und danach entspannen sich beide. Gerät ein Hund aber immer wieder in Bedrängnis, kann die Lage eskalieren. Wichtig zu wissen:",
+     "text": "Kurze Auseinandersetzungen sind oft rasch vorbei. Gerät ein Hund aber immer wieder in Bedrängnis, kann die Lage eskalieren. Wie viel man zulässt, sehen Hundeschulen unterschiedlich:",
      "points": [
-      "Ein Hund kann ernsthaft verletzt werden.",
-      "Der bedrängte Hund entwickelt womöglich Angst vor anderen Hunden.",
-      "Wer mit Drohen Erfolg hat, droht künftig eher.",
+      "Früh eingreifen: Du rufst ab, wenn ein Spiel einseitig wird oder einer nur noch flieht. Die Hunde üben dann aber weniger, Konflikte selbst zu lösen.",
+      "Unter Aufsicht zulassen: Kurze, ritualisierte Auseinandersetzungen dürfen sein. Das verlangt geübtes Beobachten, denn ein Hund kann zu heftig reagieren.",
+      "Welpen lernen so oft von ruhigen, bekannten Hunden, wo Grenzen liegen. Das beruht vor allem auf Praxiswissen.",
       "Dass Hunde Streit allein austragen müssen, um ihre Rangfolge zu klären, ist nicht belegt."
      ]
     },
     {
-     "heading": "So greifst du sicher ein",
-     "text": "Je früher du eingreifst, desto leichter ist es. Ruf deinen Hund ab, wenn ein Spiel einseitig wird, einer nur noch flieht oder ein Hund steif wird und fixiert. Belohne ihn fürs Kommen und gönnt euch eine Pause. Gerät es doch zur Rauferei, greif nie mit bloßen Händen zwischen die Köpfe. Auch ein sonst friedlicher Hund kann dann in die Hand beißen. Hat sich ein Hund verletzt, lass ihn tierärztlich untersuchen. Hol dir fachliche Hilfe, wenn es eine Rauferei gab, dein Hund oft in Streit gerät oder danach Angst vor Hunden zeigt."
+     "heading": "Derzeitiger Fachstandard",
+     "text": "Derzeitiger Fachstandard (Stand: Dezember 2026): Die US-amerikanische tierärztliche Fachgesellschaft für Tierverhalten AVSAB empfiehlt für Welpen behutsame Kontakte mit gut sozialisierten Tieren (2008). Laut dem US-amerikanischen Tierklinikverband AAHA können erzwungene Begegnungen Angst verstärken (2015). Laut der deutschen Tierärztlichen Vereinigung für Tierschutz TVT reagieren sozial kompetente, welpenerfahrene Hunde vorsichtig auf Welpen (2006). Wie viel erwachsene Hunde unter sich klären dürfen: Einen allgemein anerkannten Fachstandard gibt es dazu bisher nicht."
+    },
+    {
+     "heading": "Wenn es doch kracht",
+     "text": "Gerät es doch zur Rauferei, greif nie mit bloßen Händen zwischen die Köpfe. Auch ein sonst friedlicher Hund kann dann zubeißen. Lass Verletzungen tierärztlich untersuchen. Hol dir fachliche Hilfe nach einer Rauferei, bei häufigem Streit oder wenn dein Hund danach Angst vor Hunden zeigt."
     }
    ],
    "tip": "Frag vor jedem Kontakt die Halterin oder den Halter des anderen Hundes, ob er Welpen mag. Klingt die Antwort zögerlich, geht ihr lieber freundlich weiter.",
    "deeper": [
     {
      "heading": "Warum Nachsicht keine Garantie ist",
-     "text": "Wie tolerant erwachsene Hunde mit Welpen umgehen, ist kaum systematisch untersucht. In der eigenen Familie oder einem festen Hundehaushalt ist die Nachsicht oft groß. Bei fremden Hunden hängt sie vermutlich von vielen Dingen ab. Dazu gehören Erfahrungen mit Welpen, die Tagesform und das Verhalten des Welpen. Auch Schmerzen können einen Hund reizbarer machen. Viele Fachleute beobachten, dass die Nachsicht abnimmt, je älter der Junghund wird. Eine feste Altersgrenze, etwa der Zahnwechsel, ist aber nicht belegt."
+     "text": "Wie tolerant erwachsene Hunde mit Welpen umgehen, ist kaum systematisch untersucht. In der eigenen Familie oder einem festen Hundehaushalt ist die Nachsicht oft groß. Bei fremden Hunden hängt sie vermutlich von vielen Dingen ab. Dazu gehören Erfahrungen mit Welpen, die Tagesform und das Verhalten des Welpen. Auch Schmerzen können einen Hund reizbarer machen. Ein Erfahrungswert aus der Praxis ist, dass die Nachsicht abnimmt, je älter der Junghund wird. Eine feste Altersgrenze, etwa der Zahnwechsel, ist aber nicht belegt."
     },
     {
      "heading": "Was Studien zur Versöhnung zeigen",
@@ -1357,7 +1563,10 @@
    ],
    "sources": [
     "Cools, Van Hout & Nelissen (2008): Canine reconciliation and third-party-initiated postconflict affiliation – Ethology",
-    "Cafazzo et al. (2018): The effect of domestication on post-conflict management: wolves reconcile while dogs avoid each other – Royal Society Open Science"
+    "Cafazzo et al. (2018): The effect of domestication on post-conflict management: wolves reconcile while dogs avoid each other – Royal Society Open Science",
+    "AVSAB (2008): Position Statement on Puppy Socialization – American Veterinary Society of Animal Behavior",
+    "Hammerle et al. (2015): 2015 AAHA Canine and Feline Behavior Management Guidelines – Journal of the American Animal Hospital Association",
+    "TVT (2006): Merkblatt Nr. 104: Kind und Hund – Wie sind Verletzungen von Kindern durch Hunde zu verhindern? – Tierärztliche Vereinigung für Tierschutz"
    ],
    "questions": [
     "hund-mythen-mc-014",
@@ -1368,7 +1577,7 @@
     "mythen",
     "begegnungen",
     "welpe",
-    "aggression"
+    "sichtweisen"
    ]
   },
   {
@@ -1397,7 +1606,7 @@
       "Übe in kurzen, leichten Einheiten und gönne ihm Pausen.",
       "Lässt das Gehör nach, helfen Sichtzeichen beim Lernen und im Alltag.",
       "Regelmäßige Kopfarbeit kann helfen, geistig fit zu bleiben.",
-      "Plötzliche Vergesslichkeit, Orientierungslosigkeit oder neue Unsauberkeit lässt du tierärztlich abklären."
+      "Plötzliche oder schleichend zunehmende Vergesslichkeit, Orientierungslosigkeit oder neue Unsauberkeit lässt du tierärztlich abklären."
      ]
     }
    ],
@@ -1413,7 +1622,7 @@
     },
     {
      "heading": "Altern und Lernen",
-     "text": "Eine Studie aus dem Jahr 2016 testete 95 Border Collies im Alter von fünf Monaten bis 13 Jahren. Ältere Hunde lernten eine neue Bildaufgabe langsamer und stellten sich schwerer auf Neues um. Beim Langzeitgedächtnis zeigte sich dagegen kein Altersunterschied. Hinweise, dass geistige Beschäftigung den Abbau im Alter abmildern kann, stammen zum Teil aus Langzeitstudien mit Laborhunden. Fachlich diskutiert: Wie stark Lernfähigkeit und Gedächtnis nachlassen, ist von Hund zu Hund sehr verschieden."
+     "text": "Eine Studie aus dem Jahr 2016 testete 95 Border Collies im Alter von fünf Monaten bis 13 Jahren. Ältere Hunde lernten eine neue Bildaufgabe langsamer und stellten sich schwerer auf Neues um. Beim Langzeitgedächtnis zeigte sich dagegen kein Altersunterschied. Hinweise, dass geistige Beschäftigung den Abbau im Alter abmildern kann, stammen vor allem aus Langzeitstudien mit Laborhunden. Bei Familienhunden beruhen sie meist auf Befragungen, und die Belege sind gemischt. Fachlich diskutiert: Wie stark Lernfähigkeit und Gedächtnis nachlassen, ist von Hund zu Hund sehr verschieden."
     }
    ],
    "sources": [
@@ -1440,21 +1649,21 @@
   {
    "id": "hund-mythen-ar-006",
    "category": "mythen",
-   "title": "Mythen erkennen: Anekdoten, Zusammenhänge und echte Belege",
-   "teaser": "Viele Hundeweisheiten klingen einleuchtend und stimmen trotzdem nicht – mit ein paar Fragen erkennst du, was hinter einem Tipp steckt.",
+   "title": "Tipps prüfen: Anekdoten, Zusammenhänge und echte Belege",
+   "teaser": "Manche Hundeweisheiten klingen einleuchtend, sind aber schlecht belegt – mit ein paar Fragen erkennst du, was hinter einem Tipp steckt.",
    "summary": [
     "Eine einzelne Erfahrung wie „Bei meinem Hund hat es geklappt“ ist kein Beleg dafür, dass eine Methode wirkt.",
     "Treten zwei Dinge gemeinsam auf, heißt das noch nicht, dass das eine das andere verursacht.",
-    "Viele Mythen haben einen wahren Kern, der zu einer Regel für alle Hunde und alle Probleme aufgebläht wird."
+    "Manche Faustregeln haben einen wahren Kern, der zu einer Regel für alle Hunde und alle Probleme aufgebläht wird."
    ],
    "sections": [
     {
      "heading": "Warum Einzelfälle täuschen",
-     "text": "Hat eine Methode bei einem Hund geklappt, wirkt das überzeugend. Vielleicht hätte sich das Verhalten aber auch so gebessert, etwa weil der Hund älter wurde. Vielleicht zeigten sich Nebenwirkungen erst später. Verlässlicher sind Studien mit vielen Hunden und einer Vergleichsgruppe ohne die Methode. Diese Merkmale sprechen eher für einen Mythos:",
+     "text": "Hat eine Methode bei einem Hund geklappt, wirkt das überzeugend. Vielleicht hätte sich das Verhalten aber auch so gebessert, etwa weil der Hund älter wurde. Vielleicht zeigten sich Nebenwirkungen erst später. Verlässlicher sind Studien mit vielen Hunden und einer Vergleichsgruppe ohne die Methode. Diese Merkmale sprechen eher für einen schlecht belegten Tipp:",
      "points": [
       "Er verspricht eine schnelle Lösung, die bei jedem Hund wirkt.",
       "Er stützt sich nur auf Einzelfälle oder auf viele Klicks im Netz.",
-      "Er erklärt fast jedes Problem mit derselben Ursache, etwa mit Dominanz.",
+      "Er erklärt fast jedes Problem mit derselben Ursache, etwa mit zu wenig Auslauf.",
       "Er nennt weder Grenzen noch Risiken noch Quellen, die du prüfen kannst."
      ]
     },
@@ -1464,14 +1673,14 @@
     },
     {
      "heading": "Ein wahrer Kern, zu weit gedacht",
-     "text": "Ein Beispiel ist der Spruch „Ein müder Hund ist ein braver Hund“. Ausreichend Bewegung tut Hunden gut und kann manches Problem lindern. Viel wildes Rennen oder Ballspielen steigert bei manchen Hunden aber vor allem Erregung und Kondition. Gelassenheit lernen sie durch bloße Erschöpfung nicht. Bellt und jault ein Hund beim Alleinsein, steckt oft Trennungsstress dahinter. Den nimmt ihm auch ein langer Spaziergang nicht. Bewegung kann unterstützen, ersetzt aber kein Training. Hilfreich ist es, die Ursache zu klären und das Alleinbleiben in kleinen Schritten zu üben. Zeigt dein Hund beim Alleinsein starke Not, hol dir Hilfe in deiner Tierarztpraxis oder bei qualifizierten Fachleuten."
+     "text": "Ein Beispiel ist der Spruch „Ein müder Hund ist ein braver Hund“. Ausreichend Bewegung tut Hunden gut und kann manches Problem lindern. Viel wildes Rennen oder Ballspielen kann manche Hunde aber eher aufdrehen. Das beruht vor allem auf Praxiserfahrung, gezielt untersucht ist es kaum. Gelassenheit lernen Hunde durch bloße Erschöpfung nicht. Bellt und jault ein Hund beim Alleinsein, steckt oft Trennungsstress dahinter. Den nimmt ihm auch ein langer Spaziergang nicht. Bewegung kann unterstützen, ersetzt aber kein Training. Hilfreich ist es, die Ursache zu klären und das Alleinbleiben in kleinen Schritten zu üben. Zeigt dein Hund beim Alleinsein starke Not, hol dir Hilfe in deiner Tierarztpraxis oder bei qualifizierten Fachleuten."
     }
    ],
    "tip": "Bevor du etwas Neues ausprobierst, notiere eine Woche lang, wann und wie oft das Problem auftritt. So siehst du später, ob sich wirklich etwas verändert hat.",
    "deeper": [
     {
      "heading": "Was gute Studien ausmacht",
-     "text": "Am aussagekräftigsten sind Studien, in denen Hunde per Zufall verschiedenen Gruppen zugeteilt werden. Dann unterscheiden sich die Gruppen im Schnitt nur in der Methode. Noch besser ist es, wenn die Beobachtenden nicht wissen, welcher Hund welche Methode bekam. Befragungen erreichen dagegen viele Hunde mit wenig Aufwand. Sie zeigen Zusammenhänge, aber keine sicheren Ursachen. Ein Beispiel ist eine Befragung von gut 400 Halterinnen und Haltern. Wer sich mehr mit Training beschäftigte, berichtete bei vielen Verhaltensweisen seltener von Problemen. Das passt zur Annahme, dass Training hilft, beweist es aber allein nicht. Kommen mehrere Studien mit verschiedenen Methoden zum gleichen Ergebnis, wird ein ursächlicher Zusammenhang wahrscheinlicher. Übersichtsarbeiten und Fachgesellschaften fassen solche Ergebnisse zusammen."
+     "text": "Am aussagekräftigsten sind Studien, in denen Hunde per Zufall verschiedenen Gruppen zugeteilt werden. Dann unterscheiden sich die Gruppen im Schnitt nur in der Methode. Noch besser ist es, wenn die Beobachtenden nicht wissen, welcher Hund welche Methode bekam. Befragungen erreichen dagegen viele Hunde mit wenig Aufwand. Sie zeigen Zusammenhänge, aber keine sicheren Ursachen. Ein Beispiel ist eine Befragung von gut 400 Halterinnen und Haltern. Wer sich mehr mit Training beschäftigte, berichtete bei vielen Verhaltensweisen seltener von Problemen. Das passt zur Annahme, dass Training hilft, beweist es aber allein nicht. Kommen mehrere Studien mit verschiedenen Methoden zum gleichen Ergebnis, wird ein ursächlicher Zusammenhang wahrscheinlicher. Übersichtsarbeiten fassen solche Ergebnisse zusammen, etwa eine aus dem Jahr 2017 zu unangenehmen Trainingsmethoden."
     },
     {
      "heading": "Beispiel Beschwichtigungssignale",
@@ -1479,13 +1688,14 @@
     },
     {
      "heading": "Wenn Zahlen Genauigkeit vortäuschen",
-     "text": "Manche Mythen wirken durch eine genaue Zahl besonders glaubwürdig. Beispiele sind „Stresshormone brauchen sechs Tage zum Abbau“ oder „fünf Minuten Spaziergang pro Lebensmonat“. Für beide Faustregeln fehlt eine belastbare Quelle. Frag deshalb immer, woher eine Zahl stammt und an wie vielen Hunden sie gemessen wurde. Auch eine genannte Studie ist nicht automatisch ein Beleg. Prüfe, ob sie wirklich untersucht hat, was behauptet wird."
+     "text": "Manche Faustregeln wirken durch eine genaue Zahl besonders glaubwürdig. Beispiele sind „Stresshormone brauchen sechs Tage zum Abbau“ oder „fünf Minuten Spaziergang pro Lebensmonat“. Für beide Faustregeln fehlt eine belastbare Quelle. Frag deshalb immer, woher eine Zahl stammt und an wie vielen Hunden sie gemessen wurde. Auch eine genannte Studie ist nicht automatisch ein Beleg. Prüfe, ob sie wirklich untersucht hat, was behauptet wird."
     }
    ],
    "sources": [
     "Bennett & Rohlf (2007): Owner-companion dog interactions – Applied Animal Behaviour Science",
     "Rugaas (2006): On Talking Terms with Dogs: Calming Signals – Dogwise Publishing",
-    "Mariti et al. (2017): Analysis of the intraspecific visual communication in the domestic dog: A pilot study on the case of calming signals – Journal of Veterinary Behavior"
+    "Mariti et al. (2017): Analysis of the intraspecific visual communication in the domestic dog: A pilot study on the case of calming signals – Journal of Veterinary Behavior",
+    "Ziv (2017): The effects of using aversive training methods in dogs – Journal of Veterinary Behavior"
    ],
    "questions": [
     "hund-mythen-mc-021",
@@ -1498,6 +1708,429 @@
     "mythen",
     "wissenschaft",
     "methoden"
+   ]
+  },
+  {
+   "id": "hund-mythen-ar-007",
+   "category": "mythen",
+   "title": "„Das wächst sich aus“: Was aus Problemen junger Hunde wird",
+   "teaser": "Manches legt sich mit dem Alter, anderes kann sich festigen: was Langzeitstudien zeigen und wann Abwarten keine gute Idee ist.",
+   "summary": [
+    "In einer britischen Langzeitstudie störte die Menschen am häufigsten etwas, als ihre Hunde etwa zwölf Monate alt waren.",
+    "Danach wurden Leinenziehen und Rückrufprobleme seltener, Angaben zu Aggression aber bis zum Alter von 18 Monaten häufiger.",
+    "Wird dein junger Hund ängstlicher, knurrt er ernsthaft oder bellt er an der Leine immer heftiger, hol dir früh fachliche Hilfe."
+   ],
+   "sections": [
+    {
+     "heading": "Was sich mit dem Alter oft legt",
+     "text": "Die britische Langzeitstudie Generation Pup fragte Halterinnen und Halter mehrmals, was sie an ihrem jungen Hund stört. Am häufigsten störte etwas mit zwölf Monaten, also in der Pubertät: bei gut vier von zehn Hunden. Danach wurden Leinenziehen und Rückrufprobleme seltener genannt. Auch Beißen nach Menschen, Unsauberkeit und Zerstören wurden mit 18 Monaten seltener genannt als mit sechs. Warum, zeigt die Studie nicht: Möglich sind Reife, Training oder Gewöhnung der Menschen."
+    },
+    {
+     "heading": "Was bleiben oder zunehmen kann",
+     "text": "In Generation Pup waren Angaben zu Aggression selten, nahmen aber mit dem Alter zu. In einer Wiener Studie mit Border Collies stiegen Ängstlichkeit und Aggression vor allem bis zum ersten Geburtstag. Manches zeigt sich erst später, etwa Jagdverhalten. Zum Pöbeln an der Leine, also Bellen und Vorspringen nach anderen Hunden, gibt es kaum gezielte Langzeitstudien. Lerntheoretisch kann es sich festigen: Ist dein Hund unsicher, lohnt sich das Bellen für ihn, wenn der andere Hund weitergeht."
+    },
+    {
+     "heading": "Wann Abwarten keine gute Idee ist",
+     "text": "Typisches Junghundverhalten braucht oft Zeit und Übung. Bei diesen Zeichen hol dir früh Rat in deiner Tierarztpraxis oder bei qualifizierten Fachleuten:",
+     "points": [
+      "Dein Hund wird ängstlicher, zieht sich zurück oder meidet Neues.",
+      "Er knurrt, schnappt oder beißt außerhalb des Spiels, auch wenn es selten ist.",
+      "Er pöbelt an der Leine immer heftiger.",
+      "Er verändert sich plötzlich. Lass dann auch Schmerzen tierärztlich abklären."
+     ]
+    },
+    {
+     "heading": "Derzeitiger Fachstandard",
+     "text": "Derzeitiger Fachstandard (Stand: Dezember 2026): Laut dem US-amerikanischen Tierklinikverband AAHA werden viele Hunde mit dem Erwachsenwerden ruhiger. Krankhafte Angst wachse sich aber nicht aus, und Auffälliges solle man sofort angehen (2015). Die deutsche Bundestierärztekammer rät bei Erziehungsproblemen zur tierärztlichen Beratung, auch wegen möglicher körperlicher Ursachen (2013). Manche Trainerinnen und Trainer sehen in der Jugendzeit vor allem vorübergehende Phasen und raten zu Geduld."
+    }
+   ],
+   "tip": "Notier dir alle paar Wochen, was dich am Verhalten deines Hundes stört. Wird etwas seltener, gib euch Zeit. Wird es heftiger, hol dir Unterstützung.",
+   "deeper": [
+    {
+     "heading": "Zahlen aus zwei britischen Studien",
+     "text": "Generation Pup begleitet Hunde aus Großbritannien und Irland. Ausgewertet wurden freie Antworten aus der Zeit vor der Pandemie, mit sechs Monaten gut 1.700, mit 18 Monaten knapp 700. Die Menschen nannten mit sechs Monaten bei etwa 30 Prozent der Hunde mindestens ein störendes Verhalten. Mit zwölf Monaten waren es etwa 42 Prozent, mit 18 Monaten etwa 32 Prozent. Beim Anspringen änderte sich wenig. Das britische Royal Veterinary College begleitete knapp 1.000 Welpen, die 2020 während der Pandemie gekauft wurden. Bis zum Alter von 21 Monaten gaben dort etwa 97 Prozent der Halterinnen und Halter mindestens ein Problemverhalten an. Sie wählten aus einer Liste mit 24 Verhaltensweisen, was vermutlich höhere Zahlen ergibt. Nur etwa jede siebte Person fand das Verhalten schlechter als erwartet, das Training aber fast jede dritte schwerer als gedacht."
+    },
+    {
+     "heading": "Eine Wiener Studie zur Persönlichkeit",
+     "text": "Am Clever Dog Lab in Wien füllten Halterinnen und Halter von 69 Border Collies dreimal einen Fragebogen aus. Das war mit sechs und zwölf Monaten und mit eineinhalb bis zwei Jahren. Ängstlichkeit und Aggression gegenüber Menschen nahmen vor allem zwischen sechs und zwölf Monaten zu. Aggression gegenüber anderen Tieren stieg teils noch danach. Zugleich schätzten die Halterinnen und Halter ihre Hunde mit dem Alter als besser trainierbar ein. Die Unterschiede zwischen den Hunden blieben recht stabil. Wer mit sechs Monaten ängstlicher war als andere, war es oft auch später. Das Team folgert, dass man früh eingreifen sollte. Fachlich diskutiert: Es war eine kleine Studie mit nur einer Rasse, andere Rassen entwickeln sich womöglich anders."
+    },
+    {
+     "heading": "Reife, Training oder Gewöhnung?",
+     "text": "Alle drei Studien stützen sich auf Angaben der Halterinnen und Halter. Ob ein Verhalten von allein verschwand, lässt sich daraus nicht ablesen. Dafür müsste man Junghunde mit und ohne Training über längere Zeit vergleichen. Laut den Leitlinien des US-amerikanischen Tierklinikverbands AAHA erreichen Hunde mit etwa ein bis drei Jahren die soziale Reife. Gemeint ist, dass sie auch im Verhalten erwachsen werden. In dieser Zeit entstehen oder verstärken sich Verhaltensprobleme laut AAHA häufig. Auch die meisten abgegebenen Hunde sind demnach in diesem Alter."
+    }
+   ],
+   "sources": [
+    "Kinsman et al. (2025): Owner-perceived undesirable behaviours in young dogs and changes with age – Animals",
+    "Brand et al. (2024): Impacts of puppy early life experiences, puppy-purchasing practices, and owner characteristics on owner-reported problem behaviours in a UK Pandemic Puppies cohort – Animals",
+    "Riemer et al. (2016): Individual and group level trajectories of behavioural development in Border collies – Applied Animal Behaviour Science",
+    "Hammerle et al. (2015): 2015 AAHA Canine and Feline Behavior Management Guidelines – Journal of the American Animal Hospital Association",
+    "Bundestierärztekammer (2013): Pressemitteilung „Dem Hunde, wenn er wohlerzogen …“ – Bundestierärztekammer"
+   ],
+   "questions": [
+    "hund-mythen-mc-033",
+    "hund-mythen-mc-034",
+    "hund-mythen-mc-035"
+   ],
+   "tags": [
+    "junghund",
+    "mythen",
+    "wissenschaft",
+    "sichtweisen"
+   ]
+  },
+  {
+   "id": "hund-mythen-ar-008",
+   "category": "mythen",
+   "title": "„Mit Strafe geht es schneller“: Was Studien zum Tempo zeigen",
+   "teaser": "Schneller stoppen oder schneller lernen: Was Vergleiche im Alltag zeigen, was in Sonderfällen gilt und wo Studien an Grenzen stoßen.",
+   "summary": [
+    "Bei Alltagsaufgaben wie Rückruf und Sitz ging es in Vergleichsstudien mit Strafe nicht schneller als mit Belohnung.",
+    "In Sonderfällen wie dem Hetzen von Schafen stoppten Stromreize das Verhalten rasch, ein Vergleich mit Belohnung fehlte dort aber.",
+    "Ein Verhalten zu stoppen heißt nicht, ein neues zu lernen, und mit Strafe zeigten Hunde in Studien öfter Stresszeichen."
+   ],
+   "sections": [
+    {
+     "heading": "Was „schneller“ heißen kann",
+     "text": "„Strafe“ meint hier unangenehme Reize wie Leinenruck oder Stromreiz. Folgen sie auf ein Verhalten, heißt das positive Strafe. Das Verhalten kann sofort aufhören, man nennt das Unterdrücken. Das Gefühl dahinter, etwa Angst, beseitigt die Strafe nicht. Was dein Hund stattdessen tun soll, etwa auf Zuruf kommen, lernt er so nicht. Dafür braucht es Verstärkung: Belohnung oder das Ende von etwas Unangenehmem."
+    },
+    {
+     "heading": "Was Vergleiche im Alltag zeigen",
+     "text": "Ein britischer Versuch verglich Training mit Stromhalsband und mit Belohnung bei 63 Familienhunden, die schlecht zurückkamen. Mit Strom reagierten die Hunde nicht schneller, sondern etwas langsamer. In einer Befragung ging Strafe nicht mit mehr Gehorsam einher. Wer Stromhalsbänder befürwortet, sieht ihren Vorteil vor allem beim Hetzen auf Distanz. Das prüfte der Versuch kaum, die Hunde waren überwiegend angeleint."
+    },
+    {
+     "heading": "Wo Strafe rasch stoppt",
+     "text": "In einer norwegischen Studie bekamen Jagdhunde einen Stromreiz, wenn sie Schafen sehr nahe kamen. Im Jahr darauf hetzte kein Hund die Schafe als erste Reaktion, im Vorjahr die Hälfte. Belohnungsbasiert Arbeitende sichern Hunde mit Jagdtrieb an der Schleppleine und üben in kleinen Schritten, was lange dauern kann. Gefährdet dein Hund beim Jagen sich oder andere, hol dir Hilfe in der Tierarztpraxis oder bei qualifizierten Fachleuten. Das gilt auch bei starker Angst, Aggression oder plötzlichen Verhaltensänderungen."
+    },
+    {
+     "heading": "Derzeitiger Fachstandard",
+     "text": "Derzeitiger Fachstandard (Stand: Dezember 2026): Die US-amerikanische tierärztliche Fachgesellschaft für Tierverhalten AVSAB rät zu Training mit Belohnung. Strafbasierte Methoden könnten kurzfristig wirken, verstärkten auf Dauer aber wahrscheinlich Angst und Aggression (2016). Die europäische tierärztliche Fachgesellschaft ESVCE hält Stromhalsbänder für keine einfache Lösung. Training mit Belohnung könne Verhalten verändern, statt es bloß zu unterdrücken (2017). Wer gemischt arbeitet, hält Korrekturen nach eigener Darstellung für schneller und verlässlicher, gerade bei Gefahr und starker Ablenkung."
+    }
+   ],
+   "tip": "Zähl bei zehn Rückrufen mit, wie oft dein Hund schon auf den ersten Ruf kommt. Belohne jedes Ankommen. Steigere die Ablenkung erst, wenn er fast jedes Mal sofort kommt.",
+   "deeper": [
+    {
+     "heading": "Wie die Studien das Tempo gemessen haben",
+     "text": "Die Befragung von 364 Halterinnen und Haltern erschien 2004 in Großbritannien. Gehorsamer waren nach ihren Angaben Hunde, bei denen mehr Übungen mit Belohnung trainiert wurden, nicht solche mit mehr Strafe. Das ist ein Zusammenhang, keine Ursache. Genauer gemessen hat ein britisches Forschungsprojekt. Von seinen 63 Hunden kamen 51 wegen Hetzens, etwa von Schafen. Sie trainierten an bis zu fünf Tagen, insgesamt höchstens zweieinhalb Stunden. Ausgewertet wurden Videos: Wie schnell reagierte ein Hund auf „Komm“ und „Sitz“, und wie viele Signale waren nötig? Mit Belohnung klappten etwa acht von zehn Rückrufen auf das erste Signal, mit Stromhalsband etwa sieben. Beim Rückruf reagierten die Hunde mit Belohnung zudem etwa zwei Zehntelsekunden schneller. Signale ignorierten alle Gruppen ähnlich selten."
+    },
+    {
+     "heading": "Rasch gestoppt: Sonderfälle und Nebenwirkungen",
+     "text": "Die norwegische Studie von 2001 umfasste 114 Jagdhunde. Von denen mit Stromreiz im ersten Jahr bekam im zweiten nur einer erneut einen. Zurückhaltender wurden aber auch Hunde ohne Reiz, nur weniger deutlich. Nachteile bemerkten die Halterinnen und Halter nicht, geprüft wurde das aber nur über ihre Angaben und Tests. In einer britischen Vorstudie ließen sechs von acht Hunden nach ein oder zwei starken Reizen ohne Vorwarnung von Schafen ab. Danach waren die Hunde deutlich öfter angespannt, und Aufjaulen kam hinzu. Im Hauptversuch mit schwächeren Reizen und Warnsignal waren Hunde mit Strom öfter angespannt als mit Belohnung. Zu Stresszeichen gibt es wenige kontrollierte Versuche und mehrere Gruppenvergleiche. Laut der deutschen Tierärztlichen Vereinigung für Tierschutz TVT bleibt ein Reiz, der schwächer ist als der Jagdtrieb, wirkungslos. Ein ausreichend starker schmerzt erheblich (2026)."
+    },
+    {
+     "heading": "Grenzen der Studien und was rechtlich gilt",
+     "text": "Im britischen Hauptversuch trainierte jeder Hund nur wenige Tage, die Belohnungsgruppe zudem rund vier Monate später an einem anderen Ort. Forschende aus Neuseeland wandten 2021 ein, die Hunde seien überwiegend angeleint und nah beim Menschen gewesen. Wie sie ohne Leine oder ohne ihren Menschen reagieren, zeige der Versuch nicht. Zudem habe die Stromgruppe milde Reize genutzt, die mit dem Gehorchen endeten. Ein einziges sehr unangenehmes Erlebnis könne ein Annähern dagegen schon stoppen. Das britische Team hält dagegen: Studien zu Strom gegen Hetzen prüften selten echte Bedingungen und verglichen nicht mit anderen Wegen. Langzeitvergleiche über mehr als ein Jahr und Studien zum Rückruf in echten Notfällen sind bisher nicht bekannt. Rechtlicher Hinweis (Stand: Dezember 2026): In Deutschland, Österreich und der Schweiz sind Strom-Erziehungsgeräte im Hundetraining grundsätzlich verboten."
+    }
+   ],
+   "sources": [
+    "Hiby, Rooney & Bradshaw (2004): Dog training methods: their use, effectiveness and interaction with behaviour and welfare – Animal Welfare",
+    "Cooper et al. (2014): The welfare consequences and efficacy of training pet dogs with remote electronic training collars in comparison to reward based training – PLoS ONE",
+    "China, Mills & Cooper (2020): Efficacy of dog training with and without remote electronic collars vs. a focus on positive reinforcement – Frontiers in Veterinary Science",
+    "Sargisson & McLean (2021): Commentary: Efficacy of dog training with and without remote electronic collars – Frontiers in Veterinary Science",
+    "Christiansen, Bakken & Braastad (2001): Behavioural changes and aversive conditioning in hunting dogs by the second-year confrontation with domestic sheep – Applied Animal Behaviour Science"
+   ],
+   "questions": [
+    "hund-mythen-mc-036",
+    "hund-mythen-mc-037",
+    "hund-mythen-mc-038"
+   ],
+   "tags": [
+    "mythen",
+    "methoden",
+    "wissenschaft",
+    "recht"
+   ]
+  }
+ ],
+ "sourceLinks": [
+  {
+   "source": "AVSAB (2008): Position Statement on Puppy Socialization – American Veterinary Society of Animal Behavior",
+   "links": [
+    {
+     "url": "https://avsab.org/wp-content/uploads/2024/12/Puppy-Socialization-Position-Statement-FINAL.pdf"
+    }
+   ]
+  },
+  {
+   "source": "AVSAB (2008): Position Statement on the Use of Dominance Theory in Behavior Modification of Animals – American Veterinary Society of Animal Behavior",
+   "links": [
+    {
+     "url": "https://avsab.org/wp-content/uploads/2024/12/Dominance_Position_Statement-download.pdf"
+    }
+   ]
+  },
+  {
+   "source": "AVSAB (2021): Position Statement on Humane Dog Training – American Veterinary Society of Animal Behavior",
+   "links": [
+    {
+     "url": "https://avsab.org/wp-content/uploads/2024/12/AVSAB-Humane-Dog-Training-Position-Statement-2021.pdf"
+    }
+   ]
+  },
+  {
+   "source": "Bennett & Rohlf (2007): Owner-companion dog interactions – Applied Animal Behaviour Science",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/j.applanim.2006.03.009"
+    }
+   ]
+  },
+  {
+   "source": "Bradshaw, Blackwell & Casey (2009): Dominance in domestic dogs – J. Vet. Behav.; Schilder, Vinke & van der Borg (2014): Dominance in domestic dogs revisited – J. Vet. Behav.",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/j.jveb.2008.08.004",
+     "label": "Bradshaw 2009"
+    },
+    {
+     "url": "https://doi.org/10.1016/j.jveb.2014.04.005",
+     "label": "Schilder 2014"
+    }
+   ]
+  },
+  {
+   "source": "Bradshaw, Blackwell & Casey (2009): Dominance in domestic dogs – useful construct or bad habit? – Journal of Veterinary Behavior",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/j.jveb.2008.08.004"
+    }
+   ]
+  },
+  {
+   "source": "Brand et al. (2024): Impacts of puppy early life experiences, puppy-purchasing practices, and owner characteristics on owner-reported problem behaviours in a UK Pandemic Puppies cohort – Animals",
+   "links": [
+    {
+     "url": "https://doi.org/10.3390/ani14020336"
+    }
+   ]
+  },
+  {
+   "source": "Bundestierärztekammer (2013): Pressemitteilung „Dem Hunde, wenn er wohlerzogen …“ – Bundestierärztekammer",
+   "links": [
+    {
+     "url": "https://www.bundestieraerztekammer.de/presse/archiv/2013/PM_13_13_Hundeerziehung.pdf"
+    }
+   ]
+  },
+  {
+   "source": "Cafazzo et al. (2018): The effect of domestication on post-conflict management: wolves reconcile while dogs avoid each other – Royal Society Open Science",
+   "links": [
+    {
+     "url": "https://doi.org/10.1098/rsos.171553"
+    }
+   ]
+  },
+  {
+   "source": "China, Mills & Cooper (2020): Efficacy of dog training with and without remote electronic collars vs. a focus on positive reinforcement – Frontiers in Veterinary Science",
+   "links": [
+    {
+     "url": "https://doi.org/10.3389/fvets.2020.00508"
+    }
+   ]
+  },
+  {
+   "source": "Christiansen, Bakken & Braastad (2001): Behavioural changes and aversive conditioning in hunting dogs by the second-year confrontation with domestic sheep – Applied Animal Behaviour Science",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/s0168-1591(00)00203-3"
+    }
+   ]
+  },
+  {
+   "source": "Cools, Van Hout & Nelissen (2008): Canine reconciliation and third-party-initiated postconflict affiliation – Ethology",
+   "links": [
+    {
+     "url": "https://doi.org/10.1111/j.1439-0310.2007.01443.x"
+    }
+   ]
+  },
+  {
+   "source": "Cooper et al. (2014): The welfare consequences and efficacy of training pet dogs with remote electronic training collars in comparison to reward based training – PLoS ONE",
+   "links": [
+    {
+     "url": "https://doi.org/10.1371/journal.pone.0102722"
+    }
+   ]
+  },
+  {
+   "source": "Farhoody et al. (2018): Aggression toward familiar people, strangers, and conspecifics in gonadectomized and intact dogs – Frontiers in Veterinary Science",
+   "links": [
+    {
+     "url": "https://doi.org/10.3389/fvets.2018.00018"
+    }
+   ]
+  },
+  {
+   "source": "Farhoody et al. (2018): Aggression toward familiar people, strangers, and conspecifics – Front. Vet. Sci.; McGreevy et al. (2018): Behavioural risks in male dogs – PLoS ONE",
+   "links": [
+    {
+     "url": "https://doi.org/10.3389/fvets.2018.00018",
+     "label": "Farhoody 2018"
+    },
+    {
+     "url": "https://doi.org/10.1371/journal.pone.0196284",
+     "label": "McGreevy 2018"
+    }
+   ]
+  },
+  {
+   "source": "Hammerle et al. (2015): 2015 AAHA Canine and Feline Behavior Management Guidelines – Journal of the American Animal Hospital Association",
+   "links": [
+    {
+     "url": "https://doi.org/10.5326/jaaha-ms-6527"
+    }
+   ]
+  },
+  {
+   "source": "Herron, Shofer & Reisner (2009): Survey of the use and outcome of confrontational and non-confrontational training methods – Applied Animal Behaviour Science",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/j.applanim.2008.12.011"
+    }
+   ]
+  },
+  {
+   "source": "Hiby, Rooney & Bradshaw (2004): Dog training methods: their use, effectiveness and interaction with behaviour and welfare – Animal Welfare",
+   "links": [
+    {
+     "url": "https://doi.org/10.1017/s0962728600026683"
+    }
+   ]
+  },
+  {
+   "source": "Horowitz (2009): Disambiguating the 'guilty look': Salient prompts to a familiar dog behaviour – Behavioural Processes",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/j.beproc.2009.03.014"
+    }
+   ]
+  },
+  {
+   "source": "Kinsman et al. (2025): Owner-perceived undesirable behaviours in young dogs and changes with age – Animals",
+   "links": [
+    {
+     "url": "https://doi.org/10.3390/ani15081163"
+    }
+   ]
+  },
+  {
+   "source": "Mariti et al. (2017): Analysis of the intraspecific visual communication in the domestic dog: A pilot study on the case of calming signals – Journal of Veterinary Behavior",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/j.jveb.2016.12.009"
+    }
+   ]
+  },
+  {
+   "source": "McGreevy et al. (2018): Behavioural risks in male dogs with minimal lifetime exposure to gonadal hormones may complicate population-control benefits of desexing – PLoS ONE",
+   "links": [
+    {
+     "url": "https://doi.org/10.1371/journal.pone.0196284"
+    }
+   ]
+  },
+  {
+   "source": "Mech & Cluff (2010): Prolonged intensive dominance behavior between gray wolves, Canis lupus – Canadian Field-Naturalist",
+   "links": [
+    {
+     "url": "https://doi.org/10.22621/cfn.v124i3.1076"
+    }
+   ]
+  },
+  {
+   "source": "Mech (1999): Alpha status, dominance, and division of labor in wolf packs – Canadian Journal of Zoology",
+   "links": [
+    {
+     "url": "https://doi.org/10.1139/z99-099"
+    }
+   ]
+  },
+  {
+   "source": "Morrill et al. (2022): Ancestry-inclusive dog genomics challenges popular breed stereotypes – Science",
+   "links": [
+    {
+     "url": "https://doi.org/10.1126/science.abk0639"
+    }
+   ]
+  },
+  {
+   "source": "Neilson, Eckstein & Hart (1997): Effects of castration on problem behaviors in male dogs with reference to age and duration of behavior – J. Am. Vet. Med. Assoc.",
+   "links": [
+    {
+     "url": "https://doi.org/10.2460/javma.1997.211.02.180"
+    }
+   ]
+  },
+  {
+   "source": "Neitz, Geist & Jacobs (1989): Color vision in the dog – Visual Neuroscience",
+   "links": [
+    {
+     "url": "https://doi.org/10.1017/s0952523800004430"
+    }
+   ]
+  },
+  {
+   "source": "Riemer (2023): Therapy and Prevention of Noise Fears in Dogs – A Review of the Current Evidence for Practitioners – Animals",
+   "links": [
+    {
+     "url": "https://doi.org/10.3390/ani13233664"
+    }
+   ]
+  },
+  {
+   "source": "Riemer et al. (2016): Individual and group level trajectories of behavioural development in Border collies – Applied Animal Behaviour Science",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/j.applanim.2016.04.021"
+    }
+   ]
+  },
+  {
+   "source": "Rugaas (2006): On Talking Terms with Dogs: Calming Signals – Dogwise Publishing; Pedretti et al. (2023): Appeasement function of displacement behaviours? – Animal Cognition",
+   "links": [
+    {
+     "url": "https://doi.org/10.1007/s10071-023-01742-9",
+     "label": "Pedretti 2023"
+    }
+   ]
+  },
+  {
+   "source": "Sargisson & McLean (2021): Commentary: Efficacy of dog training with and without remote electronic collars – Frontiers in Veterinary Science",
+   "links": [
+    {
+     "url": "https://doi.org/10.3389/fvets.2021.629746"
+    }
+   ]
+  },
+  {
+   "source": "Schilder, Vinke & van der Borg (2014): Dominance in domestic dogs revisited: Useful habit and useful construct? – Journal of Veterinary Behavior",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/j.jveb.2014.04.005"
+    }
+   ]
+  },
+  {
+   "source": "TVT (2006): Merkblatt Nr. 104: Kind und Hund – Wie sind Verletzungen von Kindern durch Hunde zu verhindern? – Tierärztliche Vereinigung für Tierschutz",
+   "links": [
+    {
+     "url": "https://www.tierschutz-tvt.de/alle-merkblaetter-und-stellungnahmen/?no_cache=1&download=TVT-MB_104_Verletzungen_Kinder_durch_Hunde_vermeiden__2006_.pdf&did=15"
+    }
+   ]
+  },
+  {
+   "source": "Wallis et al. (2016): Aging effects on discrimination learning, logical reasoning and memory in pet dogs – AGE",
+   "links": [
+    {
+     "url": "https://doi.org/10.1007/s11357-015-9866-x"
+    }
+   ]
+  },
+  {
+   "source": "Ziv (2017): The effects of using aversive training methods in dogs – Journal of Veterinary Behavior",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/j.jveb.2017.02.004"
+    }
    ]
   }
  ]
