@@ -16,6 +16,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetcher
 import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,6 +28,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.util.concurrent.Executors
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -90,24 +92,47 @@ class QuizViewModelTest {
     /** What Android keeps: the saved values, copied as they would be into and out of a Bundle. */
     private fun SavedStateHandle.afterProcessDeath() = SavedStateHandle(keys().associateWith { get<Any?>(it) })
 
+    /**
+     * Runs [test] with Main as one thread of its own, as on a phone. The ViewModel saves each state from a collector on
+     * Main. With the unconfined Main of the other tests, that collector runs on whichever thread set the state: after
+     * dealing, a background thread, which could still be saving while the test thread copied the saved values. Then
+     * the copy lacked the last answers, or it was empty and a new round was dealt.
+     */
+    private fun onOwnMainThread(test: () -> Unit) {
+        val main = Executors.newSingleThreadExecutor { Thread(it, "main") }.asCoroutineDispatcher()
+        Dispatchers.setMain(main)
+        try {
+            test()
+        } finally {
+            main.close()
+        }
+    }
+
+    /** [block] on Main once Main has done what it was given before, like a tap on a phone. */
+    private fun <T> onMain(block: () -> T): T = runBlocking(Dispatchers.Main) { block() }
+
     @Test
-    fun theRunningRoundContinuesAfterAndroidEndedTheApp() {
+    fun theRunningRoundContinuesAfterAndroidEndedTheApp() = onOwnMainThread {
         val saved = SavedStateHandle()
         val first = quiz(saved, seed = 1)
         val dealt = first.ready()
         assertTrue(dealt.questions.size >= 2)
 
-        uptime += 1_000 // past the short pause that swallows double taps
-        first.select(dealt.current!!.correct.first())
-        first.next()
-        uptime += 1_000
-        first.dontKnow()
-        val before = first.state.value
+        val before = onMain {
+            uptime += 1_000 // past the short pause that swallows double taps
+            first.select(dealt.current!!.correct.first())
+            first.next()
+            uptime += 1_000
+            first.dontKnow()
+            first.state.value
+        }
         assertEquals(1, before.index)
         assertEquals(listOf(true, false), before.results)
 
+        // Android ends the app now. On its one main thread the ViewModel has saved the last state before this runs.
+        val kept = onMain { saved.afterProcessDeath() }
         // A different seed: a new round would be dealt differently - the restored one must not be.
-        val second = quiz(saved.afterProcessDeath(), seed = 99)
+        val second = quiz(kept, seed = 99)
         val after = second.ready()
         assertEquals(before.questions.map { it.id }, after.questions.map { it.id })
         assertEquals(before.questions.map { it.options }, after.questions.map { it.options })
