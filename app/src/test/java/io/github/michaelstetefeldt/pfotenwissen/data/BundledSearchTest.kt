@@ -96,12 +96,14 @@ class BundledSearchTest {
     /**
      * „Leinenfürigkeit“, one letter missing, is still about walking on a loose leash. With the v3 packs the search takes it
      * for „Leinenführigkeit“, which only „Lernen durch Zuschauen“ has, in one sentence („Für Rückruf, Leinenführigkeit oder
-     * Verhaltensprobleme fehlen Studien.“), and finds nothing else: a word taken as misspelled does not get the words the
-     * thesaurus has for the word it is taken for („Leinentraining“, „leinenführig“), which put „Lockere Leine üben“ first
-     * for „Leinenführigkeit“ spelled right. With the v2 packs no article had the word, and the search went on to „Leinen“.
+     * Verhaltensprobleme fehlen Studien.“). Like that word spelled right, it also finds what the thesaurus of the packs has
+     * for it, a little weaker: „Leinentraining“ in the teaser of „Lockere Leine üben“. Without the thesaurus it only finds
+     * „Lernen durch Zuschauen“. With the v2 packs no article had the word, and the search went on to „Leinen“.
      */
     @Test
     fun aMisspelledWordForLooseLeashWalkingStillFindsALeashArticle() = withBundled { bundled ->
         bundled.assertAmongFirst("Leinenfürigkeit", "misspelled, still a leash article") { it.startsWith("hund-leine-ar-") }
+        val also = bundled.index.search("Leinenfürigkeit").alsoSearched
+        assertTrue("Leinentraining" in also, "„Leinenfürigkeit“ also searches for „Leinentraining“: $also")
     }
 }

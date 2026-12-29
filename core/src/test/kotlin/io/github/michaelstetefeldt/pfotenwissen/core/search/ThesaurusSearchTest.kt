@@ -408,6 +408,49 @@ class ThesaurusSearchTest {
     }
 
     @Test
+    fun `a misspelled word finds the synonyms of the word it is taken for, weaker`() {
+        val articles = listOf(
+            article("watch", "Lernen durch Zuschauen", text = "Für Rückruf, Leinenführigkeit oder Verhaltensprobleme fehlen Studien."),
+            article("loose", "Lockere Leine üben", teaser = "Welche Wege beim Leinentraining helfen."),
+            article("calm", "Ruhe", text = "Pause tut gut."),
+        )
+        // Without the thesaurus the misspelled word only finds the article that has the word it is taken for.
+        assertEquals(listOf("watch"), ids("Leinenfürigkeit", ArticleSearchIndex.build(articles)))
+
+        val search = ArticleSearchIndex.build(articles, thesaurus(listOf("Leinenführigkeit", "Leinentraining")))
+        val result = search.find("Leinenfürigkeit")
+        assertEquals(listOf("loose", "watch"), result.hits.map { it.articleId }, "the synonym in the teaser, the word itself in the text")
+        assertEquals(listOf(1, 1), result.hits.map { it.matchedWords }, "one query word")
+        assertEquals(listOf("Leinentraining"), result.alsoSearched)
+        // A spelling error counts 0.6 times as much (TYPO), two errors 0.45 times (TYPO_FAR), and so do the synonyms of the
+        // word it is taken for.
+        val spelledRight = hit("Leinenführigkeit", "loose", search).score
+        assertEquals(spelledRight * 0.6, hit("Leinenfürigkeit", "loose", search).score, 1e-6)
+        assertEquals(spelledRight * 0.45, hit("Leinenfürigkiet", "loose", search).score, 1e-6)
+        // Another ending is the same word.
+        assertEquals(listOf("Leinentraining"), search.find("Leinenfürigkeiten").alsoSearched)
+    }
+
+    @Test
+    fun `a misspelled word is taken for a whole word, not for the longer words it starts`() {
+        val articles = listOf(
+            article("leash", "Die Leine", text = "Die Leine hängt locker."),
+            article("lunge", "Leinenreaktivität", text = "Hinter Leinenreaktivität stecken oft Frust oder Angst."),
+            article("rowdy", "Pöbeln", text = "Manche Hunde pöbeln andere an."),
+        )
+        val search = ArticleSearchIndex.build(articles, thesaurus(listOf("Leinenreaktivität", "pöbeln")))
+        // „Leinne“ is „Leine“, and the spelling search also finds the start of „Leinenreaktivität“; but it is not taken for
+        // that word, so its synonyms are not searched for.
+        val slip = search.find("Leinne")
+        assertEquals(setOf("leash", "lunge"), slip.hits.map { it.articleId }.toSet())
+        assertEquals(emptyList(), slip.alsoSearched)
+        // Misspelled as a whole, the longer word gets its synonyms.
+        val whole = search.find("Leinenreaktivtät")
+        assertEquals(setOf("lunge", "rowdy"), whole.hits.map { it.articleId }.toSet())
+        assertEquals(listOf("pöbeln"), whole.alsoSearched)
+    }
+
+    @Test
     fun `another form of a strong verb is the same word`() {
         val search = ArticleSearchIndex.build(
             listOf(

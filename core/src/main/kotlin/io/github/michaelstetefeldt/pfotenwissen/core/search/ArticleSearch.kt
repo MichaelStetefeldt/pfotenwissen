@@ -58,7 +58,8 @@ data class SearchResult(val words: List<String>, val hits: List<SearchHit>, val 
  *   synonym only counts where it stands as a word, never as letters inside another ("Hase" in "Lernphase"),
  * - it is misspelled: from 5 letters one error, from 9 letters two (only if the word itself occurs nowhere and the
  *   thesaurus has no word for it). The first letter has to be right, and short words only allow the most common slips
- *   ("Leinne", "Gewiter", "aleine"),
+ *   ("Leinne", "Gewiter", "aleine"). The thesaurus words of the word it is taken for count too, as much weaker as the
+ *   error makes it ("Leinenfürigkeit" → "Leinenführigkeit" → "Leinentraining"),
  * - a compound that occurs nowhere is split into known words ("Silvesterangst" → "Silvester", "Angst"), words of the
  *   thesaurus included ("Schwanzwedeln" → "Schwanz", which finds "Rute").
  *
@@ -446,8 +447,10 @@ class ArticleSearchIndex private constructor(
      * Matches [word] against the vocabulary, together with its [alternatives] ([verbs]: separable verbs it may be part of).
      * A word that occurs nowhere, and that the thesaurus does not know either, is, in this order: split into known words if
      * all parts occur ("Silvesterangst"), taken as misspelled ("Gewiter"), or split as far as the parts are known
-     * ("Leinenfürigkeit" → "Leinen"). The parts of a split word get their alternatives as well, a little weaker
-     * ([DERIVED]): "Schwanzwedeln" → "Schwanz" → "Rute". What they take counts as taken by the query word [owner].
+     * ("Leinenfürigkeit" → "Leinen", where no article has "Leinenführigkeit"). The parts of a split word get their
+     * alternatives as well, a little weaker ([DERIVED]): "Schwanzwedeln" → "Schwanz" → "Rute"; so does a misspelled word,
+     * the synonyms of the word it is taken for ([correctedAlternatives]). What they take counts as taken by the query word
+     * [owner].
      */
     private fun collect(
         word: String,
@@ -486,14 +489,77 @@ class ArticleSearchIndex private constructor(
             else -> 0
         }
         if (maxTypos > 0) {
-            val misspelled = match(word, stem, factor, maxTypos, distance, slipsOnly = stem.length <= TYPO_ONE)
+            val slipsOnly = stem.length <= TYPO_ONE
+            val misspelled = match(word, stem, factor, maxTypos, distance, slipsOnly)
             if (misspelled.df > 0) {
-                out += misspelled
+                val corrected = correctedAlternatives(word, stem, misspelled, factor, maxTypos, slipsOnly, distance, seenStems, claimed, owner)
+                out += withAlternatives(misspelled, corrected, also)
                 return
             }
         }
         if (parts != null) return addParts(parts)
         out += direct
+    }
+
+    /**
+     * What the thesaurus has for the word a misspelled query word is taken for, as much weaker as the spelling error makes
+     * it ([TYPO] or [TYPO_FAR], times [SYNONYM]): "Leinenfürigkeit" is "Leinenführigkeit", which the articles also call
+     * "Leinentraining". Only a word of the articles the query word is as a whole counts, allowing for an ending on either
+     * side ([wholeDistance]), and only the closest of those. A misspelled word also matches the start of longer words
+     * ("Leinne": "Leinenreaktivität"), but it is not taken for them: their synonyms are about something else. Left out
+     * as in [alternatives]: words another query word stands for or took ([claimed], which gets the stems of those used
+     * here, for [owner]), words that find nothing or only letters inside other words, and words in nearly every article.
+     */
+    private fun correctedAlternatives(
+        word: String,
+        stem: String,
+        misspelled: Term,
+        factor: Float,
+        maxTypos: Int,
+        slipsOnly: Boolean,
+        distance: PrefixDistance,
+        seenStems: Set<String>,
+        claimed: MutableMap<String, Int>,
+        owner: Int,
+    ): Alternatives {
+        if (thesaurus.isEmpty) return Alternatives.NONE
+        var closest = maxTypos + 1
+        val takenFor = LinkedHashSet<String>()
+        for (id in misspelled.ids) {
+            val d = wholeDistance(word, stem, words[id], maxTypos, slipsOnly, distance)
+            if (d > maxTypos || d > closest) continue
+            if (d < closest) {
+                closest = d
+                takenFor.clear()
+            }
+            takenFor += SearchText.stem(words[id])
+        }
+        if (closest > maxTypos) return Alternatives.NONE
+        val weight = factor * (if (closest <= 1) TYPO else TYPO_FAR) * SYNONYM
+        val synonyms = LinkedHashMap<String, Synonym>()
+        for (key in takenFor) for (synonym in thesaurus.synonyms(key)) synonyms.putIfAbsent(synonym.stem, synonym)
+        val used = ArrayList<Alternative>()
+        for (synonym in synonyms.values) {
+            if (synonym.stem == stem || synonym.stem in seenStems || synonym.stem in claimed) continue
+            val term = alternativeTerm(synonym.word)
+            if (term.solid && mixable(term)) used += Alternative(term, weight, synonym.stem, synonym)
+        }
+        for (alternative in used) claimed.putIfAbsent(alternative.stem, owner)
+        return if (used.isEmpty()) Alternatives.NONE else Alternatives(used, known = true)
+    }
+
+    /**
+     * The spelling distance between a query word ([word] with its [stem]) and all of the word [other] of the articles,
+     * not only its start; the ending [SearchText.stem] cuts off does not count on either side ("Leinenfürigkeiten" is
+     * "Leinenführigkeit"). At most [max], or [max] + 1 for "further away".
+     */
+    private fun wholeDistance(word: String, stem: String, other: String, max: Int, slipsOnly: Boolean, distance: PrefixDistance): Int {
+        val otherStem = SearchText.stem(other)
+        var best = max + 1
+        for (a in arrayOf(word, stem)) {
+            for (b in arrayOf(other, otherStem)) best = minOf(best, distance.compute(a, b, max, slipsOnly, whole = true))
+        }
+        return best
     }
 
     /**
@@ -828,12 +894,12 @@ class ArticleSearchIndex private constructor(
         private var previous = IntArray(0)
         private var current = IntArray(0)
 
-        /** At most [max], or [max] + 1 for "further away". */
-        fun compute(a: String, b: String, max: Int, slipsOnly: Boolean = false): Int {
+        /** At most [max], or [max] + 1 for "further away"; with [whole] the distance to all of [b], not to a prefix of it. */
+        fun compute(a: String, b: String, max: Int, slipsOnly: Boolean = false, whole: Boolean = false): Int {
             val n = a.length
             val m = minOf(b.length, n + max)
             val far = max + 1
-            if (m < n - max) return far
+            if (m < n - max || (whole && m < b.length)) return far
             if (current.size < m + 1) {
                 before = IntArray(m + 1)
                 previous = IntArray(m + 1)
@@ -860,6 +926,7 @@ class ArticleSearchIndex private constructor(
                 previous = current
                 current = spare
             }
+            if (whole) return minOf(previous[m], far)
             var best = far
             for (j in maxOf(0, n - max)..m) if (previous[j] < best) best = previous[j]
             return minOf(best, far)
