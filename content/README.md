@@ -177,8 +177,8 @@ Schritt lässt sich abhaken. Beispiel, gekürzt:
 - **Pflicht** sind `id`, `category`, `title`, `goal` („Ziel“, ein Satz, zugleich die Zeile in der Liste) und `steps`.
   `category` ist ein Kapitel des Pakets und zugleich die Gruppe im Reiter.
 - **Schritte:** 1–12, je mit `id`, `title`, `text` und `criterion` („Weiter, wenn …“; nur beim letzten Schritt leer).
-  Eine Schritt-ID besteht aus Buchstaben, Ziffern, `.`, `_` oder `-` (höchstens 32 Zeichen) und kommt in der Übung
-  nur einmal vor.
+  Eine Schritt-ID besteht nur aus a–z, A–Z, Ziffern, `.`, `_` und `-`, ohne Umlaute, höchstens 32 Zeichen. Sie kommt
+  in der Übung nur einmal vor.
 - **Optional:** `distinction` („Abgrenzung“), `expectation` („Realistische Erwartung“), `safety`
   (Sicherheitshinweise), `rules` („Regeln“), `alternatives` („Andere Wege“), `basis` („Grundlage: …“), `sources` und
   `tags` wie bei Artikeln.
