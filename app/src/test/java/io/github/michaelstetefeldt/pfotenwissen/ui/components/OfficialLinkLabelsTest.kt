@@ -13,11 +13,13 @@ import kotlin.test.fail
 /**
  * Every label of the official packs (content/index.json) is shown before its host, and it says which work of its source
  * text the link leads to, as "Autor Jahr" ("Wells 2001", "Feuerbacher & Wynne 2014", "Hiby et al. 2004"). The app
- * leaves out a label that is no plain name of a work ([isWorkName]), and neither the validator nor the tools of the
- * content know that rule: a label such as "Muster 2020: Merkblatt" would pass both and lose its work in the app. A text
- * with several works needs a label on every link (W-6), also when it has fewer links than works: otherwise the row says
- * "doi.org" alone and TalkBack names every work of the text. Since content v3 the packs bring source links with labels,
- * so a run without any label fails as well.
+ * leaves out a label that is no plain name of a work ([isWorkName]), such as "Muster 2020: Merkblatt"; the tools of the
+ * content warn about such a label by the same rule. Which work a label names, they do not check: "Volltext", "Ziv
+ * (2017)" or the "Autor Jahr" of another work pass them, and only this test and ContentFilesTest (the form "Autor Jahr")
+ * catch such a label, so a content update runs both before it goes out. A text with several works needs a label on
+ * every link (W-6), also when it has fewer links than works: otherwise the row says "doi.org" alone and TalkBack names
+ * every work of the text. Since content v3 the packs bring source links with labels, so a run without any label fails
+ * as well.
  */
 class OfficialLinkLabelsTest {
 

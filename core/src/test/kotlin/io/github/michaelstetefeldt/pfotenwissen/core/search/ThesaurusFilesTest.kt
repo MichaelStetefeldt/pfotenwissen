@@ -13,15 +13,16 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
- * The synonym groups of the packs in the repository, checked with the rules of the search, which `validate.py` does not
- * know (stop words, stems): every term is one or two words to search for, and every group finds something in the
- * articles of its topic. PackValidator only checks the structure.
+ * The synonym groups of the packs in the repository, checked with the rules of the search, which `validate.py` only
+ * approximates (it knows no stop words and stems roughly): every term is one or two words to search for, and every
+ * group finds something in the articles of its topic. PackValidator only checks the structure.
  *
  * The articles are those of every official pack of the topic, because that is what the app searches: one index over
  * the articles of all packs of a topic, with the groups of all of them (ArticleRepository.observeSearchIndex). All groups
  * come with the bundled pack (assemble.py), also those for words that only the articles of another pack have; without
  * that pack such a group finds nothing and changes nothing. Which groups depend on a pack that is not bundled is
- * printed.
+ * printed. The same rule stands in content/SPEC.md ("Synonymgruppen für die Suche") and content/README.md; the three
+ * change together.
  */
 class ThesaurusFilesTest {
 
