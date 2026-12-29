@@ -1,8 +1,8 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.settings
 
 /*
- * The texts of "Über" in the settings, in the order shown (see AboutSection). Fixed texts of the app on purpose: no
- * content pack can change them or add a credit of its own. README and release notes say the same and change with them.
+ * The texts of "Über" in the settings, in the order shown (see AboutSection). Fixed on purpose: no content pack can
+ * change them or add a credit. README and release notes match them, but without the trainer's name and website address.
  */
 
 /** How the content treats training approaches, and that it replaces no veterinary advice. */
