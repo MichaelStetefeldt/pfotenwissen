@@ -41,7 +41,7 @@ class ContentTest {
 
     private fun pack(questions: List<PackQuestion> = listOf(question("q1"))) = ContentPack(
         id = "test-pack", version = 2, title = "Test", topic = PackTopic("test", "Test"),
-        tags = mapOf("t1" to "Tag 1"), categories = listOf(PackCategory("c1", "Kapitel 1")),
+        tags = mapOf("t1" to "Thema 1"), categories = listOf(PackCategory("c1", "Kapitel 1")),
         questions = questions,
         games = PackGames(
             truefalse = listOf(TrueFalseItem("tf1", "c1", "Aussage", true, "Darum")),

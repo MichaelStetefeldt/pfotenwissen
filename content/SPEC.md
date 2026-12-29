@@ -200,8 +200,9 @@ vor. Version 3 bringt 13 Übungen: 10 im Kapitel „Signale & Grundgehorsam“ u
 | `tags` | ja | 1–4 | |
 
 - **Schritte:** Jeder Schritt außer dem letzten endet mit einem Kriterium („Weiter, wenn …“), wann es weitergeht. Es
-  hat einen messbaren Teil: eine Zahl, „von“, „Sekunden“, „Mal“ oder „Tage“, etwa „Weiter, wenn er sich in 8 von 10
-  Versuchen hinlegt.“
+  hat einen messbaren Teil, etwa eine Zahl (als Ziffer oder als Wort mit „mal“ wie „dreimal“), „von“ oder eine Einheit
+  wie Sekunden, Minuten, Tage, Wochen, Meter oder „Mal“. Ein Beispiel: „Weiter, wenn er sich in 8 von 10 Versuchen
+  hinlegt.“
 - **Schritt-IDs** sind `s1` bis `s99`, je Übung eindeutig. An Übungs-ID und Schritt-ID hängen die Häkchen in der App.
   Ein Schritt behält seine ID, wenn er umformuliert oder verschoben wird. Ändert sich seine Bedeutung, bekommt er eine
   neue Nummer. Ein eingefügter Schritt bekommt die nächste freie Nummer; die Anzeige folgt der Reihenfolge der Liste.
@@ -282,10 +283,17 @@ fehlende kommen später mit einem Update. In Version 3 haben 276 der 295 verschi
   `utm_`-Parameter und ohne Kurzlinks.
 - So viele Links wie Werke im Text (getrennt an „; “ vor „Autor (Jahr)“). Fehlt ein Werk mit Absicht, etwa ein Buch
   ohne DOI, hat der Text weniger Links als Werke.
-- Bei mehr als einem Link braucht jeder ein `label`. Ein Label ist nur der schlichte Werkname „Autor Jahr“, etwa
-  „Wells 2001“ oder „Feuerbacher & Wynne 2014“: lateinische Buchstaben, Ziffern, Leerzeichen und & , ' ’ ( ) - –, ein
-  Punkt nur in „et al.“, höchstens 60 Zeichen, keine Adresse und kein Host. Die App zeigt neben jedem Link seinen
-  Host; ein Label, das diese Regel bricht, lässt sie weg.
+- Jeder Link braucht ein `label`, wenn sein Text mehr als einen Link hat oder mehr als ein Werk nennt, auch wenn ein
+  Werk keinen Link hat. Sonst stünde in der Zeile nur der Host. TalkBack nennt dann alle Werke des Texts oder, bei
+  gleich vielen Links wie Werken, nur das Werk an derselben Stelle.
+- Ein Label nennt ein Werk aus dem eigenen Quelltext als „Autor Jahr“: den ersten Autor, auch mit „et al.“, oder bei
+  zwei Autoren beide mit „&“, dann das Jahr. Namen und Jahr stehen so da wie im Text. Zu „Byosiere, Espinosa & Smuts
+  (2016): …“ passen nur „Byosiere 2016“ und „Byosiere et al. 2016“, zu „Feuerbacher & Wynne (2014): …“ auch
+  „Feuerbacher & Wynne 2014“. Sonst steht nichts darin: kein Komma, keine Klammer, kein Punkt außer in „et al.“,
+  keine Adresse und kein Host; höchstens 60 Zeichen. `ContentFilesTest` prüft die Form, `OfficialLinkLabelsTest`
+  das Werk.
+- Die App zeigt neben jedem Link seinen Host. Ein Label mit anderen Zeichen als lateinischen Buchstaben, Ziffern,
+  Leerzeichen und & , ' ’ ( ) - – oder mit einem Punkt außer in „et al.“ lässt sie weg.
 - Derselbe Quelltext hat in allen Paketen dieselben Links. Steht dasselbe Werk in mehreren Schreibweisen da, wird es
   erst angeglichen und dann verlinkt.
 

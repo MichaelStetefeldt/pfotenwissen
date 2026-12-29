@@ -17,7 +17,9 @@ content/
 
 1. Paketdatei ändern oder neu anlegen, dabei die `version` im Paket **erhöhen**. Die Datei heißt immer `<id>.json`.
 2. `python3 tools/build_index.py` ausführen – das trägt Prüfsumme (SHA-256), Größe und Zähler in `index.json` ein.
-3. Committen und pushen. Die App holt sich `index.json` von
+3. `./gradlew :core:test :app:testDebugUnitTest` ausführen und erst weitermachen, wenn alles grün ist. Denn `main` ist
+   live: Die Apps lesen `index.json` von dort, sobald sie gepusht ist, und die CI prüft erst danach.
+4. Committen und pushen. Die App holt sich `index.json` von
    `https://raw.githubusercontent.com/MichaelStetefeldt/pfotenwissen/main/content/index.json`
    und bietet neue oder aktualisierte Pakete in der Bibliothek an.
 
@@ -28,11 +30,13 @@ Lösungen, Längen).
 
 **Die Zähler müssen zum Paket passen.** Für jedes Paket stehen im Index die Längen seiner Listen: `questions`,
 `gameItems`, `articles`, `exercises`, `synonyms` und `sourceLinks`. Die letzten vier gehören zu einer Regel: Hat eine
-App dieselbe Version mit weniger davon, holt sie das Paket noch einmal. So bekommt sie, was eine ältere App beim Laden
-weggelassen hat (siehe [Ältere App-Versionen](#ältere-app-versionen)). Deshalb müssen die Zähler genau den Listen im
-Paket entsprechen. Sind sie zu hoch, bietet die App eine Ergänzung an, die nichts ergänzt. Sind sie zu niedrig, bleibt
-eine unvollständige Kopie, wie sie ist. `build_index.py` zählt selbst; die CI prüft mit `build_index.py --check` und
-`ContentFilesTest`, dass der Index aktuell ist.
+App dieselbe Version mit weniger davon, bietet sie das Paket noch einmal an („Ergänzung“). So bekommt sie, was eine
+ältere App beim Laden weggelassen hat (siehe [Ältere App-Versionen](#ältere-app-versionen)). Deshalb müssen die Zähler
+genau den Listen im Paket entsprechen. Sind sie zu hoch, bietet die App eine Ergänzung an, die nichts ergänzt. Sind
+sie zu niedrig, bleibt eine unvollständige Kopie, wie sie ist. Das mitgelieferte Paket importiert die App dagegen
+selbst neu, wenn ihm etwas fehlt. Dafür zählt sie die Listen der Datei in der APK, nicht die Zähler im Index.
+`build_index.py` zählt selbst; die CI prüft mit `build_index.py --check` und `ContentFilesTest`, dass der Index
+aktuell ist.
 
 Damit das funktioniert, muss das Repository **öffentlich** sein – private Repos liefern über
 `raw.githubusercontent.com` nichts ohne Anmeldung aus.
@@ -243,10 +247,13 @@ getrennt von den Texten, geschlüsselt über den exakten Quelltext. Beispiele au
   Der Host ist reines ASCII, internationale Domains stehen als `xn--…` da. Zeichen wie `<` oder `|` sind
   prozentkodiert. Ein Paket mit einer anderen Adresse lehnt die App ab, und vor dem Öffnen prüft sie jede Adresse noch
   einmal. Eine DOI steht als `https://doi.org/10.…` da.
-- **Labels sind schlichte Werknamen „Autor Jahr“**, etwa „Wells 2001“, „Feuerbacher & Wynne 2014“ oder „Hiby et al.
-  2004“: lateinische Buchstaben, Ziffern, Leerzeichen und `& , ' ’ ( ) - –`, ein Punkt nur in „et al.“, höchstens 60
-  Zeichen. Neben jedem Link zeigt die App seinen Host („Wells 2001 · doi.org“). Ein Label mit anderen Zeichen, mit
-  einer Adresse oder einem Host lässt sie weg. `OfficialLinkLabelsTest` prüft die Labels der offiziellen Pakete.
+- **Labels sind schlichte Werknamen „Autor Jahr“.** Ein Label nennt ein Werk aus dem eigenen Quelltext: den ersten
+  Autor, auch mit „et al.“, oder bei zwei Autoren beide mit „&“, dann das Jahr. Namen und Jahr stehen so da wie im
+  Text, etwa „Wells 2001“, „Feuerbacher & Wynne 2014“ oder „Hiby et al. 2004“. Ein Label hat höchstens 60 Zeichen.
+  Neben jedem Link zeigt die App seinen Host („Wells 2001 · doi.org“). Ein Label mit anderen Zeichen als lateinischen
+  Buchstaben, Ziffern, Leerzeichen und `& , ' ’ ( ) - –` oder mit einem Punkt außer in „et al.“ lässt sie weg, also
+  auch eines mit Adresse oder Host. Für die offiziellen Pakete prüft `ContentFilesTest` die Form,
+  `OfficialLinkLabelsTest` das Werk und dass jeder Link eines Texts mit mehreren Werken ein Label hat.
 - Die App schlägt Links nur im **eigenen Paket** nach. Ein anderes Paket kann die Links der offiziellen Quellen also
   nicht ändern. Für die offiziellen Pakete prüft `ContentFilesTest` außerdem: Derselbe Text hat in jedem Paket
   dieselben Links.
@@ -268,11 +275,12 @@ Jedes Spielelement hat außerdem `id`, `category` und `tags`.
 
 Die Apps 0.9 bis 0.11 kennen `exercises`, `synonyms` und `sourceLinks` nicht. Sie laden Pakete mit diesen Feldern
 trotzdem und lassen die drei Listen still weg. 0.9 kennt auch `articles` nicht und lässt die Artikel ebenso weg. Ab
-0.12 erkennt die App eine so geladene Kopie an den Zählern im Index:
+0.12 erkennt die App eine so geladene Kopie:
 
-- Das mitgelieferte Paket importiert 0.12 beim ersten Start noch einmal, diesmal vollständig.
-- Für ein Paket aus der Bibliothek zeigt sie „Ergänzung zu Version …“ mit dem Knopf „Ergänzen“. Die Startseite weist
-  wie bei einem Update darauf hin.
+- Das mitgelieferte Paket importiert 0.12 beim ersten Start noch einmal, diesmal vollständig. Dafür vergleicht sie
+  die Kopie mit den Listen der Datei in der APK.
+- Für ein Paket aus der Bibliothek vergleicht sie die Kopie mit den Zählern im Index und zeigt „Ergänzung zu
+  Version …“ mit dem Knopf „Ergänzen“. Die Startseite weist wie bei einem Update darauf hin.
 - Danach sind die Zähler gleich, und nichts wird erneut angeboten. Lernfortschritt, Gelesen-Häkchen, abgehakte
   Schritte und Kommentare bleiben, wie bei jedem Import.
 

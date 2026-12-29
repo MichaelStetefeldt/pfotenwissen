@@ -1,6 +1,11 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.knowledge
 
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleBody
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
@@ -13,7 +18,10 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 
-/** When does an article count as read? Not just by opening it - also not when it fits on one screen. */
+/**
+ * The page of an article. When does it count as read? Not just by opening it - also not when it fits on one screen.
+ * And what TalkBack hears of its headings.
+ */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "w800dp-h1280dp")
 class ArticleScreenTest {
@@ -56,5 +64,30 @@ class ArticleScreenTest {
         assertEquals(0, reached, "the whole article is visible, but it was open for two seconds only")
         compose.mainClock.advanceTimeBy(7_000)
         assertEquals(1, reached, "after a while on screen it counts")
+    }
+
+    /** "💡 Praxistipp": the bulb is decoration. TalkBack says "Praxistipp", and the line stays a heading to jump to. */
+    @Test
+    fun talkBackReadsTheTipHeadingWithoutTheBulb() {
+        compose.setContent {
+            PfotenwissenTheme {
+                ArticleScreen(
+                    state = ArticleUiState(loading = false, article = short),
+                    deeperOpen = false,
+                    onToggleDeeper = {},
+                    readerState = ReaderState.Idle,
+                    onRead = {},
+                    onStopReading = {},
+                    onReachedEnd = {},
+                    onAddComment = {},
+                    onComments = {},
+                    onBack = {},
+                    feedbackPrompt = FeedbackPrompt.Answered,
+                )
+            }
+        }
+        compose.onNodeWithText("Praxistipp", useUnmergedTree = true).assertIsDisplayed().assert(isHeading())
+        compose.onNodeWithText(short.body.tip).assertIsDisplayed()
+        assertEquals(0, compose.onAllNodes(hasText("💡", substring = true), useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 }

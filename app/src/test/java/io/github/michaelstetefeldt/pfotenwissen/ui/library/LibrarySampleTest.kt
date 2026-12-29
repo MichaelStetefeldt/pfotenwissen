@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** The library as the README shows it (17_bibliothek, same sample data): the installed pack names its exercises. */
+/** The library as screenshot 17_bibliothek shows it (same sample data): the installed pack names its exercises. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class LibrarySampleTest {
