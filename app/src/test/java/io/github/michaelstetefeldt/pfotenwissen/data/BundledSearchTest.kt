@@ -95,10 +95,11 @@ class BundledSearchTest {
 
     /**
      * „Leinenfürigkeit“, one letter missing, is still about walking on a loose leash. With the v3 packs the search takes it
-     * for „Leinenführigkeit“, which only „Lernen durch Zuschauen“ has, in one sentence („Für Rückruf, Leinenführigkeit oder
-     * Verhaltensprobleme fehlen Studien.“). Like that word spelled right, it also finds what the thesaurus of the packs has
-     * for it, a little weaker: „Leinentraining“ in the teaser of „Lockere Leine üben“. Without the thesaurus it only finds
-     * „Lernen durch Zuschauen“. With the v2 packs no article had the word, and the search went on to „Leinen“.
+     * for „Leinenführigkeit“, which the teaser of „Lockere Leine üben“ starts with; „Lernen durch Zuschauen“ has it too, in
+     * one sentence („Für Rückruf, Leinenführigkeit oder Verhaltensprobleme fehlen Studien.“). „Lockere Leine üben“ comes
+     * first, with the thesaurus and without it. Like that word spelled right, it also searches for what the thesaurus of
+     * the packs has for it, a little weaker: „leinenführig“ and „Leinentraining“. With the v2 packs no article had the
+     * word, and the search went on to „Leinen“.
      */
     @Test
     fun aMisspelledWordForLooseLeashWalkingStillFindsALeashArticle() = withBundled { bundled ->
