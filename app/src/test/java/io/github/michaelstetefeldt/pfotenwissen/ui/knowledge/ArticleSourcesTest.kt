@@ -34,6 +34,8 @@ import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleBody
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ArticleSection
 import io.github.michaelstetefeldt.pfotenwissen.core.content.ContentJson
 import io.github.michaelstetefeldt.pfotenwissen.core.content.SourceLink
+import io.github.michaelstetefeldt.pfotenwissen.core.content.isWorkName
+import io.github.michaelstetefeldt.pfotenwissen.core.content.plainLabel
 import io.github.michaelstetefeldt.pfotenwissen.data.content.BundledAssets
 import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetchException
 import io.github.michaelstetefeldt.pfotenwissen.data.content.ContentFetcher
@@ -44,8 +46,6 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizQuestion
 import io.github.michaelstetefeldt.pfotenwissen.ui.LocalAppContainer
 import io.github.michaelstetefeldt.pfotenwissen.ui.comments.FeedbackPrompt
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.SourceList
-import io.github.michaelstetefeldt.pfotenwissen.ui.components.isWorkName
-import io.github.michaelstetefeldt.pfotenwissen.ui.components.plainLabel
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.shownLinks
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.worksOf
 import io.github.michaelstetefeldt.pfotenwissen.ui.quiz.Answered

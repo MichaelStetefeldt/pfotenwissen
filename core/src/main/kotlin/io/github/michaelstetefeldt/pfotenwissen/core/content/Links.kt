@@ -1,6 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.core.content
 
 import java.net.URI
+import java.text.Normalizer
 
 /** Longest link the app opens, in characters. */
 const val MAX_LINK_LENGTH = 300
@@ -78,3 +79,46 @@ private fun isHostName(host: String): Boolean {
 
 /** The host of a safe link in lower case, to show next to it ("doi.org"); null if [isSafeHttpsLink] refuses [url]. */
 fun linkHost(url: String): String? = if (isSafeHttpsLink(url)) URI(url).host.lowercase() else null
+
+/**
+ * [label] as it may stand before a host: on one line, without control and format characters and composed (NFC, "ó"
+ * as one letter). Packs can come from foreign sources: a bidi override (U+202E) in a label would turn the host after it
+ * around on screen, and "gro.elpmaxe.www" would show as "www.example.org". [isSafeHttpsLink] keeps these characters out
+ * of the address.
+ */
+fun plainLabel(label: String): String = buildString {
+    label.codePoints().forEach { c ->
+        val type = Character.getType(c)
+        when {
+            Character.isWhitespace(c) || Character.isSpaceChar(c) -> if (isNotEmpty() && last() != ' ') append(' ')
+            type == Character.CONTROL.toInt() || type == Character.FORMAT.toInt() -> Unit
+            else -> appendCodePoint(c)
+        }
+    }
+}.trimEnd().let { Normalizer.normalize(it, Normalizer.Form.NFC) }
+
+/**
+ * True if [label] (cleaned by [plainLabel]) is the plain name of a work, as the labels of the official packs are
+ * ("Feuerbacher & Wynne 2014", "Faragó 2010", "Ziv (2017)", "Volltext"): Latin letters, the digits 0 to 9, spaces and
+ * & , ' ’ ( ) - – only, and the full stop of "et al." before a space, a comma or the end ("Hiby et al. 2004"). Anything
+ * else could make a label look like a host or like the separator before one: any other full stop, a middle dot or a
+ * bullet, ONE DOT LEADER (U+2024), but also letters and digits of other scripts that look like a dot (Lisu U+A4F8,
+ * Canadian syllabics U+1427, the Arabic-Indic zero U+0660). Only upper and lower case letters count, which leaves out
+ * the Latin modifier letters and LATIN LETTER SINOLOGICAL DOT (U+A78F), a middle dot.
+ *
+ * One rule for app and checks: the app shows a label before its host only if it is such a name (and leaves any other
+ * label out, as if there were none), [PackValidator] warns about any other label, and the tools of the content check
+ * the link register by the same rule. A label left out takes the work away from its row ("doi.org" alone, and TalkBack
+ * names every work of the text).
+ */
+fun isWorkName(label: String): Boolean = label.isNotEmpty() && label.replace(ET_AL, " et al").codePoints().allMatch { c ->
+    c in '0'.code..'9'.code || c in WORK_NAME_MARKS ||
+        Character.UnicodeScript.of(c) == Character.UnicodeScript.LATIN && Character.getType(c) in CASED_LETTERS
+}
+
+/** "et al." of a work by several authors, before a space, a comma or nothing: no host can be made of that full stop. */
+private val ET_AL = Regex(""" et al\.(?=[ ,]|$)""")
+
+private val WORK_NAME_MARKS = " &,'’()-–".map { it.code }.toSet()
+
+private val CASED_LETTERS = setOf(Character.UPPERCASE_LETTER, Character.LOWERCASE_LETTER, Character.TITLECASE_LETTER).map { it.toInt() }.toSet()

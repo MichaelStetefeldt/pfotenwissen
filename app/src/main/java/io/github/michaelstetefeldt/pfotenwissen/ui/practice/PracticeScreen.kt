@@ -125,17 +125,19 @@ internal const val PRACTICE_INTRO = "Übungspläne zum Mitmachen, Schritt für S
 
 /**
  * The line under an exercise of a pack that is not Pfotenwissen's own, in the list and on its page: the intro says
- * Pfotenwissen put the plans together, so such an exercise names its pack and says it is not Pfotenwissen's, whatever
- * the pack calls itself. The title is the pack's: without control and format characters, and set apart as a bidi run
- * of its own (U+2068 … U+2069), nothing in it can turn the rest of the line around.
+ * Pfotenwissen put the plans together, so such an exercise names its pack and says it did not come from the official
+ * library, whatever the pack calls itself. That is all the app knows: the way a pack came, not who made it (a file can
+ * hold an official pack as well). The title is the pack's: without control and format characters, and set apart as a
+ * bidi run of its own (U+2068 … U+2069), nothing in it can turn the rest of the line around.
  */
-internal fun foreignPackNote(packTitle: String): String = "Aus dem Paket „\u2068${plainPackTitle(packTitle)}\u2069“, nicht von Pfotenwissen"
+internal fun foreignPackNote(packTitle: String): String =
+    "Aus dem Paket „\u2068${plainPackTitle(packTitle)}\u2069“ – nicht aus der offiziellen Bibliothek"
 
 /**
  * The same line read aloud (see [wholeExerciseParts]), as a sentence of its own: the isolates around the title are for
  * the screen only.
  */
-internal fun foreignPackSpoken(packTitle: String): String = "Aus dem Paket „${plainPackTitle(packTitle)}“, nicht von Pfotenwissen."
+internal fun foreignPackSpoken(packTitle: String): String = "Aus dem Paket „${plainPackTitle(packTitle)}“ – nicht aus der offiziellen Bibliothek."
 
 /** [packTitle] without control and format characters, line and paragraph separators and lone surrogates. */
 private fun plainPackTitle(packTitle: String): String = buildString {

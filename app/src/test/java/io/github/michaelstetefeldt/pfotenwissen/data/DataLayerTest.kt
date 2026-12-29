@@ -579,9 +579,14 @@ class DataLayerTest {
         assertEquals(listOf("basis-a0", "basis-a1"), index.search("Rute").hits.map { it.articleId })
     }
 
-    /** K20: an error builds the index without the thesaurus, or empty, for this value only; the next change comes through. */
+    /**
+     * A build of the index that fails (here every build with the thesaurus, and every build of two articles) is tried
+     * again without the thesaurus, or the index is empty, for this value only; the next change comes through. Building
+     * never reads the thesaurus, so a real one cannot make it fail: K20, a thesaurus that breaks a search, is checked
+     * where the thesaurus is read, in the search (ThesaurusContractTest).
+     */
     @Test
-    fun theSearchIndexOutlivesAThesaurusThatBreaksIt() = runBlocking<Unit> {
+    fun theSearchIndexOutlivesABuildThatFails() = runBlocking<Unit> {
         val builds = mutableListOf<String>()
         val articles = ArticleRepository(db, clock) { list, thesaurus ->
             val withThesaurus = thesaurus !== Thesaurus.EMPTY

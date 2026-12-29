@@ -70,8 +70,10 @@ class ArticleRepository(
      * whenever the articles or the groups change (not when an article is read).
      *
      * What cannot be read is left out instead of breaking the search: an article whose text cannot be read, a group
-     * that cannot be read. Errors are caught for each value, so the index keeps following the database: if the thesaurus
-     * breaks the index, it is built without one; if even that fails, the search is empty until the next change.
+     * that cannot be read. The thesaurus is first read in [ArticleSearchIndex.search], never while building: a thesaurus
+     * that breaks a search costs that search only its synonyms, as it goes on without it (see ThesaurusContractTest).
+     * Errors are still caught for each value, so the index keeps following the database: should building fail all the
+     * same, it is tried once more without the thesaurus, and if that fails too, the search is empty until the next change.
      */
     fun observeSearchIndex(topicId: String): Flow<ArticleSearchIndex> =
         combine(

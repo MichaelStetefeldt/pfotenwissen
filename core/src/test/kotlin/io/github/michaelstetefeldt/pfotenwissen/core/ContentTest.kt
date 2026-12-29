@@ -531,4 +531,40 @@ class ContentTest {
         val inexact = links(SourceLinkEntry("$articleSource ", listOf(link)))
         assertTrue(inexact.warnings.any { "kein Element des Pakets nennt sie" in it }, inexact.warnings.toString())
     }
+
+    /**
+     * A label the app leaves out (no plain name of a work, isWorkName) is a warning: the pack stays valid, but the row of
+     * the link would name the host alone. The app's own rule, after the app's own cleaning (plainLabel).
+     */
+    @Test
+    fun `a link label the app leaves out is a warning`() {
+        val source = "Autor (2020): Titel – Zeitschrift"
+        val withSource = pack().copy(articles = listOf(article()))
+        fun warnings(vararg labels: String): List<String> {
+            val links = labels.mapIndexed { i, label -> SourceLink("https://doi.org/10.1000/werk-$i", label) }
+            val result = PackValidator.validate(withSource.copy(sourceLinks = listOf(SourceLinkEntry(source, links))))
+            assertTrue(result.isValid, result.errors.joinToString())
+            return result.warnings
+        }
+        val shown = listOf(
+            "Wells 2001", "Feuerbacher & Wynne 2014–2015", "Hiby et al. 2004", "Hiby et al., 2004", "O’Hara 2019", "Ziv (2017)",
+            "Volltext", "Farago\u0301 2010", "Müller\u00A02001", "",
+        )
+        for (label in shown) assertEquals(emptyList(), warnings(label), "„$label“")
+
+        val leftOut = listOf(
+            "Merkblatt Nr. 199", "Probe 2021: Teil 2", "Muster 2020 · doi.org", "www.example.org", "doi.org", "Hiby et al.2004",
+            "Ζ Ш 東京", "\u05D0 doi \u05D1", "doi\u2024org",
+        )
+        for (label in leftOut) {
+            val found = warnings(label)
+            assertEquals(1, found.size, "„$label“: $found")
+            assertTrue("Das Label von Link 1 ist kein schlichter Werkname" in found.single(), found.single())
+            assertTrue(label !in found.single(), "the label stays out of the message")
+        }
+        // Each link by its number; a label that is fine says nothing.
+        val second = warnings("Wells 2001", "Wells 2001: Volltext")
+        assertEquals(1, second.size, second.toString())
+        assertTrue("Das Label von Link 2 ist kein schlichter Werkname" in second.single(), second.single())
+    }
 }

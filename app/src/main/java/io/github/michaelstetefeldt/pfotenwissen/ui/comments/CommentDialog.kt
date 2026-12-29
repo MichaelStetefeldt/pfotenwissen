@@ -12,6 +12,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -26,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.CommentRepository
@@ -81,6 +84,9 @@ fun CommentDialog(
                     value = text,
                     onValueChange = { text = it.take(CommentRepository.MAX_TEXT) },
                     label = { Text("Dein Kommentar oder deine Meinung") },
+                    // The dialog passes its running text on (see Theme.kt): no hyphens in what someone types, and the
+                    // lines above the cursor keep their breaks while typing.
+                    textStyle = LocalTextStyle.current.copy(hyphens = Hyphens.None, lineBreak = LineBreak.Simple),
                     minLines = 4,
                     maxLines = 10,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
