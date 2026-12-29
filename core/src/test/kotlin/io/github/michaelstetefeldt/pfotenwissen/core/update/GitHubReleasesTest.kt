@@ -52,7 +52,7 @@ class GitHubReleasesTest {
             "https://github.com/MichaelStetefeldt", "https://github.com/MichaelStetefeldt/pfotenwissen/tree/main",
             "https://github.com//pfotenwissen", "https://github.com/MichaelStetefeldt/..", "https://github.com/-x/repo",
             "https://user@github.com/MichaelStetefeldt/pfotenwissen", "https://github.com:8443/MichaelStetefeldt/pfotenwissen",
-            "https://github.com/MichaelStetefeldt/pfotenwissen?tab=readme", "https://github.com/Michael Stetefeldt/pfotenwissen",
+            "https://github.com/MichaelStetefeldt/pfotenwissen?tab=readme", "https://github.com/Max Muster/pfotenwissen",
         ).forEach { assertNull(GitHubReleases.latestReleaseApiUrl(it), "„$it“") }
     }
 

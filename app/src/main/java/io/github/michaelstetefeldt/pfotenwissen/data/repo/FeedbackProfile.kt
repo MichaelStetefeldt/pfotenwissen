@@ -25,7 +25,7 @@ enum class FeedbackLevel(val key: String, val label: String, val explanation: St
 data class FeedbackProfile(val name: String = "", val level: FeedbackLevel = FeedbackLevel.NONE) {
     val isEmpty: Boolean get() = name.isBlank() && level == FeedbackLevel.NONE
 
-    /** "Keine Angaben", "Tatjana", "Profi" or "Tatjana · Profi". */
+    /** "Keine Angaben", "Alex", "Profi" or "Alex · Profi". */
     val summary: String
         get() = listOfNotNull(name.takeIf { it.isNotBlank() }, level.takeIf { it != FeedbackLevel.NONE }?.label)
             .joinToString(" · ")
