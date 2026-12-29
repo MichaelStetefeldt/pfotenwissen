@@ -15,6 +15,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
+import java.text.Normalizer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -23,20 +24,21 @@ import kotlin.test.fail
 
 /**
  * Validates the real content of the repository (content/index.json, every pack and content/retired.json),
- * so a broken pack can never be published: CI runs this on every push.
+ * so a broken pack can never be published: CI runs this on every push. A run without the content fails instead of
+ * passing with nothing checked.
  */
 class ContentFilesTest {
 
-    private val contentDir: File? = System.getProperty("pfotenwissen.contentDir")?.let(::File)?.takeIf { it.isDirectory }
+    private val contentDir: File = System.getProperty("pfotenwissen.contentDir")?.let(::File)?.takeIf { it.isDirectory }
+        ?: fail("pfotenwissen.contentDir ist nicht gesetzt oder kein Ordner (core/build.gradle.kts)")
 
-    /** The index and its packs; null if this run has no content (then there is nothing to check). */
-    private fun official(): Pair<ContentIndex, List<Pair<IndexEntry, ContentPack>>>? {
-        val dir = contentDir ?: return null
-        val indexFile = File(dir, "index.json")
-        if (!indexFile.exists()) return null
+    /** The index and its packs. */
+    private fun official(): Pair<ContentIndex, List<Pair<IndexEntry, ContentPack>>> {
+        val indexFile = File(contentDir, "index.json")
+        assertTrue(indexFile.isFile, "content/index.json fehlt")
         val index = ContentJson.parseIndex(indexFile.readText())
         return index to index.packs.map { entry ->
-            val file = File(dir, entry.file)
+            val file = File(contentDir, entry.file)
             assertTrue(file.exists(), "Paketdatei fehlt: ${entry.file}")
             entry to ContentJson.parsePack(file.readText())
         }
@@ -52,8 +54,7 @@ class ContentFilesTest {
 
     @Test
     fun `index and packs are consistent and valid`() {
-        val dir = contentDir ?: return
-        val (index, packs) = official() ?: return
+        val (index, packs) = official()
         // Every app version reads this one list, and from 0.12 on an app skips a list above its INDEX_FORMAT completely.
         // A new pack format goes into the entries, never into the format of the list.
         assertEquals(INDEX_FORMAT, index.format, "index.json: Das Format der Liste bleibt $INDEX_FORMAT, das Paketformat steht je Eintrag")
@@ -61,7 +62,7 @@ class ContentFilesTest {
         assertEquals(index.packs.size, index.packs.map { it.id }.toSet().size, "doppelte Paket-IDs im Index")
         val allIds = mutableMapOf<String, String>()
         for ((entry, pack) in packs) {
-            val bytes = File(dir, entry.file).readBytes()
+            val bytes = File(contentDir, entry.file).readBytes()
             entry.sha256?.let { assertEquals(it, sha256Hex(bytes), "Prüfsumme veraltet für ${entry.file} – tools/build_index.py ausführen") }
             entry.size?.let { assertEquals(it, bytes.size.toLong(), "Größe veraltet für ${entry.file}") }
             assertEquals(entry.id, pack.id)
@@ -99,13 +100,14 @@ class ContentFilesTest {
     }
 
     /**
-     * Links must be valid wherever they are (K5): https only, DOIs as https://doi.org/10.…, no entry twice or without a
-     * source of the pack, labels where a source has several links, the same text with the same links in every pack.
-     * Which sources have a link is only reported: missing links come later with a content update.
+     * Links must be valid wherever they are (K5): https only (the rules of isSafeHttpsLink), DOIs as https://doi.org/10.…,
+     * no entry or link twice, no entry without a source of the pack, labels where a source has several links, each label
+     * the plain name of a work as "Autor Jahr", the same text with the same links in every pack. Which sources have a
+     * link is only reported: missing links come later with a content update.
      */
     @Test
     fun `source links are valid and their coverage is reported`() {
-        val (_, packs) = official() ?: return
+        val (_, packs) = official()
         val linksByText = mutableMapOf<String, Pair<String, List<SourceLink>>>()
         for ((entry, pack) in packs) {
             val used = pack.usedSources()
@@ -114,10 +116,15 @@ class ContentFilesTest {
             for (link in pack.sourceLinks) {
                 assertTrue(link.source in used, "${entry.file}: „${link.source}“ hat Links, aber kein Element nennt die Quelle")
                 assertTrue(link.links.isNotEmpty(), "${entry.file}: „${link.source}“ ohne Link")
+                val urls = link.links.map { it.url }
+                assertEquals(urls.size, urls.toSet().size, "${entry.file}: „${link.source}“ hat einen Link doppelt")
                 for (l in link.links) {
                     assertTrue(isSafeHttpsLink(l.url), "${entry.file}: keine sichere https-Adresse: ${l.url}")
                     val doi = linkHost(l.url)?.let { it in DOI_HOSTS } == true
                     if (doi) assertTrue(DOI_LINK.matches(l.url), "${entry.file}: DOI bitte als https://doi.org/10.…: ${l.url}")
+                    if (l.label.isNotEmpty()) {
+                        assertTrue(isWorkLabel(l.label), "${entry.file}: Label „${l.label}“ zu „${link.source}“ ist kein schlichter Werkname der Form „Autor Jahr“")
+                    }
                 }
                 if (link.links.size > 1) assertTrue(link.links.all { it.label.isNotBlank() }, "${entry.file}: „${link.source}“: mehrere Links brauchen je ein Label")
                 val earlier = linksByText.putIfAbsent(link.source, pack.id to link.links)
@@ -131,6 +138,23 @@ class ContentFilesTest {
         }
     }
 
+    /** The label rule itself: plain names of works as "Autor Jahr", and nothing that could pass for a host or another text. */
+    @Test
+    fun `a label is the name of a work and nothing else`() {
+        val names = listOf(
+            "Wells 2001", "Feuerbacher & Wynne 2014", "Hiby et al. 2004", "Faragó 2010", "Fara\u0301go 2010",
+            "TVT 2026", "Echterling-Savage 2015", "O’Hara 2019", "van der Borg 2014", "Deutscher Tierschutzbund 2025", "Muster 2017a",
+        )
+        for (label in names) assertTrue(isWorkLabel(label), label)
+        val others = listOf(
+            "", " ", "Volltext", "doi.org", "Wells 2001 ", " Wells 2001", "Wells  2001", "Wells (2001)", "Wells 01", "Wells, 2001",
+            "Muster 2020: Merkblatt", "Muster 2020 · doi.org", "Muster 2020 doi.org", "St. Clair 2010", "Hiby, Rooney & Bradshaw 2004",
+            "Probe & Vorlage 2021–2022", "Muster & Probe & Vorlage 2021", "Mus\u00B7ter 2020", "Mus\uA78Fter 2020", "\u041Custer 2020",
+            "Muster \u0662\u0660\u0662\u0660", "Muster\u202E 2020", "www.example.org 2020",
+        )
+        for (label in others) assertTrue(!isWorkLabel(label), "„$label“ passes")
+    }
+
     /**
      * content/retired.json lists the ids that are gone for good (K14): learning progress, read marks, ticks and comments
      * hang on them, so none may come back in any pack - also not as another kind of item. Steps are written as
@@ -138,8 +162,7 @@ class ContentFilesTest {
      */
     @Test
     fun `retired ids never come back`() {
-        val dir = contentDir ?: return
-        val file = File(dir, "retired.json")
+        val file = File(contentDir, "retired.json")
         assertTrue(file.exists(), "content/retired.json fehlt")
         val root = assertIs<JsonObject>(Json.parseToJsonElement(file.readText()), "retired.json ist kein Objekt")
         val unknown = root.keys - (RETIRED_LISTS + "note")
@@ -163,7 +186,7 @@ class ContentFilesTest {
             exercise to step
         }.toSet()
 
-        val (_, packs) = official() ?: return
+        val (_, packs) = official()
         val retired = items.toSet()
         for ((entry, pack) in packs) {
             val back = pack.itemIds().filter { it in retired }
@@ -172,6 +195,9 @@ class ContentFilesTest {
             assertTrue(backSteps.isEmpty(), "${entry.file}: ausgemusterte Schritte sind wieder da: ${backSteps.map { "${it.first}#${it.second}" }}")
         }
     }
+
+    /** True if [label] is the label of an official link: the name of its work as "Autor Jahr" ([WORK_LABEL]), composed as the app shows it. */
+    private fun isWorkLabel(label: String) = WORK_LABEL.matches(Normalizer.normalize(label, Normalizer.Form.NFC))
 
     private companion object {
         /** The only pack format apps 0.9 to 0.11 read. */
@@ -183,5 +209,17 @@ class ContentFilesTest {
         val DOI_HOSTS = setOf("doi.org", "dx.doi.org", "www.doi.org")
         val DOI_LINK = Regex("^https://doi\\.org/10\\.\\d{4,9}/\\S+$")
         const val REPORTED_MISSING = 10
+
+        /** A name in Latin letters ("Wells", "Faragó", "Echterling-Savage", "O’Hara"), several for one author ("van der Borg"). */
+        private const val NAME = """[\p{IsLatin}&&[\p{Lu}\p{Ll}\p{Lt}]]+(?:['’-][\p{IsLatin}&&[\p{Lu}\p{Ll}\p{Lt}]]+)*"""
+        private const val AUTHOR = "$NAME(?: $NAME)*"
+
+        /**
+         * The label of an official link names its work as "Autor Jahr" ("Wells 2001", "Feuerbacher & Wynne 2014", "Hiby
+         * et al. 2004"): one author or two with "&", maybe "et al.", then the year. The only full stop is the one of
+         * "et al.", so a label cannot look like a host or the separator before one; the app would leave such a label out
+         * (isWorkName). OfficialLinkLabelsTest checks that the label names a work of its own text.
+         */
+        val WORK_LABEL = Regex("^$AUTHOR(?: & $AUTHOR)?(?: et al\\.)? \\d{4}[a-z]?$")
     }
 }
