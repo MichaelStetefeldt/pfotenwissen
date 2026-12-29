@@ -108,8 +108,8 @@ fun plainLabel(label: String): String = buildString {
  *
  * One rule for app and checks: the app shows a label before its host only if it is such a name (and leaves any other
  * label out, as if there were none), [PackValidator] warns about any other label, and the tools of the content check
- * the link register by the same rule. A label left out takes the work away from its row ("doi.org" alone, and TalkBack
- * names every work of the text).
+ * the link register by the same rule. A label left out takes the work away from its row ("doi.org" alone; TalkBack
+ * names every work of the text or, with as many links as works, the work at the same place).
  */
 fun isWorkName(label: String): Boolean = label.isNotEmpty() && label.replace(ET_AL, " et al").codePoints().allMatch { c ->
     c in '0'.code..'9'.code || c in WORK_NAME_MARKS ||

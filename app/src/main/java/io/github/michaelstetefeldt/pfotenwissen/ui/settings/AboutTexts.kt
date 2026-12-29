@@ -13,7 +13,7 @@ const val ABOUT_APPROACHES = "Pfotenwissen stellt verschiedene Trainingsansätze
 /** "… von einer Fachperson aber noch nicht" stays as long as it is true. */
 const val ABOUT_ORIGIN = "Wie die Inhalte entstanden sind: KI-gestützt nach einer festen fachlichen Vorgabe geschrieben und in " +
     "mehreren unabhängigen Durchgängen geprüft – von einer Fachperson aber noch nicht. Fehler entdeckt? " +
-    "Schreib einen Kommentar unter die Erklärung oder den Artikel und übertrage ihn unter „Meine Kommentare“."
+    "Schreib einen Kommentar unter die Erklärung, den Artikel oder die Übung und übertrage ihn unter „Meine Kommentare“."
 
 const val ABOUT_LICENSES = "Lizenzen: Programmcode MIT, Inhalte (Fragen, Artikel, Übungen) CC BY-SA 4.0. " +
     "Verwendete Bibliotheken (AndroidX, Kotlin) stehen unter der Apache-Lizenz 2.0."

@@ -19,8 +19,9 @@ import kotlin.test.fail
  * "Volltext", "Ziv (2017)" or the "Autor Jahr" of another work pass them, and only this test and ContentFilesTest (the
  * form "Autor Jahr") catch such a label, so a content update runs both before it goes out. A text with several works
  * needs a label on every link (W-6), also when it has fewer links than works: otherwise the row says "doi.org" alone
- * and TalkBack names every work of the text. Since content v3 the packs bring source links with labels, so a run
- * without any label fails as well.
+ * and TalkBack names every work of the text or, with as many links as works, the work at the same place, which need
+ * not be the one the link leads to. Since content v3 the packs bring source links with labels, so a run without any
+ * label fails as well.
  */
 class OfficialLinkLabelsTest {
 
