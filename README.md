@@ -262,9 +262,9 @@ funktionieren offline. Ins Internet geht die App nur in diesen Fällen:
   nicht, auch nicht von Hand. Die Paketliste lädt sie nur, wenn du in der Bibliothek „Nach Updates suchen“ antippst
   oder eine Quelle hinzufügst.
 - **Links:** Quellen-Links und Websites öffnet die App nie von selbst, nur auf Tippen, und dann im Browser. Ist „Quellen
-  als Links“ aus, ist an den Quellen nichts antippbar. Neben jedem Link steht sein Host, etwa „doi.org“. Jede Adresse
-  prüft die App vor dem Öffnen noch einmal: nur `https://`, keine IP-Adresse, kein `localhost`. Gibt es keinen Browser,
-  zeigt sie die Adresse zum Kopieren.
+  als Links“ aus, ist an den Quellen nichts antippbar. Neben jedem Quellen-Link steht sein Host, etwa „doi.org“. Diese
+  Links und die unter „Über“ prüft die App vor dem Öffnen noch einmal: nur `https://`, keine IP-Adresse, kein
+  `localhost`. Gibt es keinen Browser, zeigt sie die Adresse zum Kopieren.
 - **Spracheingabe und Vorlesen** übernehmen Spracherkennung und Sprachausgabe des Handys. Ob diese Dienste dafür das
   Internet nutzen, hängt von ihnen und ihren Einstellungen ab. Für die Spracheingabe bittet die App um Erkennung ohne
   Internet.

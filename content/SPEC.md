@@ -241,9 +241,10 @@ mit.
 - Für die Suche zählen nur ein oder zwei Inhaltswörter je Begriff; Füllwörter wie „an“ oder „der“ zählen nicht. Ein
   Begriff aus zwei Wörtern wie „frei laufen“ wirkt nur als Suchanfrage. Gefunden werden Artikel über die Begriffe der
   Gruppe aus einem Wort. Ein Begriff in `to` besteht deshalb aus einem Wort.
-- Jede Gruppe steht in dem Paket, dessen Artikel sie findet: Ein Begriff aus einem Wort kommt in einem Artikel dieses
-  Pakets vor, bei einer Einbahn-Gruppe ein Begriff aus `to`. Die App sucht zwar mit den Gruppen aller installierten
-  Pakete eines Themas. So wirkt eine Gruppe aber auch, wenn nur ihr eigenes Paket installiert ist.
+- Jede Gruppe findet etwas in den Artikeln ihres Themas: Ein Begriff aus einem Wort kommt in einem Artikel eines
+  Pakets dieses Themas vor, bei einer Einbahn-Gruppe ein Begriff aus `to`. Die App sucht mit den Gruppen aller
+  installierten Pakete eines Themas. Kommen diese Begriffe nur in den Artikeln eines anderen Pakets vor, findet die
+  Gruppe erst etwas, wenn dieses Paket installiert ist.
 
 **Neutral bleiben:**
 - Zusammen kommen nur **gleichbedeutende** Wörter.

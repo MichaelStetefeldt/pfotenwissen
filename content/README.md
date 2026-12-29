@@ -215,7 +215,7 @@ Wörter, die die Suche im Wissen als gleichbedeutend behandelt. Beispiele aus de
   2–12 Begriffe, je Begriff höchstens 60 Zeichen ohne Steuer- oder Formatzeichen. Begriffe, die die Suche nicht nutzen
   kann, überspringt sie.
 - Für die offiziellen Pakete prüft `ThesaurusFilesTest` mit den Regeln der Suche: Jeder Begriff hat ein oder zwei
-  Inhaltswörter, und jede Gruppe findet etwas in den Artikeln ihres Pakets.
+  Inhaltswörter, und jede Gruppe findet etwas in den Artikeln der offiziellen Pakete ihres Themas.
 - Inhaltliche Regeln (nur gleichbedeutende Wörter): [`SPEC.md`](SPEC.md), Abschnitt „Synonymgruppen für die Suche“.
 
 ### Quellen-Links (`sourceLinks`, ab App-Version 0.12)
