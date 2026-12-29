@@ -1,6 +1,9 @@
 {
   "note": "Ausgemusterte IDs kommen nie wieder in ein Paket, auch nicht als andere Art: An ihnen hängen Lernfortschritt, Lesehäkchen, abgehakte Schritte und Kommentare. Schritte stehen als übungs-id#schritt-id. ContentFilesTest prüft das bei jedem Lauf.",
-  "questions": [],
+  "questions": [
+    "hund-problemverhalten-mc-019",
+    "hund-signale-mc-006"
+  ],
   "games": [],
   "articles": [],
   "exercises": [],
