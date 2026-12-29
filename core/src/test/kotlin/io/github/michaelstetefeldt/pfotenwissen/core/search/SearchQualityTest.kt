@@ -119,7 +119,9 @@ class SearchQualityTest {
      * aus“ even in the summary (place 2 for „Leinen ziehen“; for „Leine ziehen“ the word is only one of the thesaurus, at
      * half strength, place 8), and „Die Auszeit“ has „Hundespiel“ in its text (place 2 for „Hunde Spiel“). So the checks
      * compare the articles without the word, not the first five as a whole, as they did when only two articles said
-     * „Leinenziehen“.
+     * „Leinenziehen“. They also limit how far such articles may come forward: for „Leinen ziehen“ two of the first three
+     * are about the leash, for „Hunde Spiel“ one of the first three has no „Hundespiel“. The cause is in the search: the
+     * word made of two counts as both of them, however little it says about the article.
      */
     @Test
     fun `wohl next to fühlen and words written apart find the articles about them`() {
@@ -139,6 +141,10 @@ class SearchQualityTest {
         // articles without „Leinenziehen“ in the order of „Leine ziehen“.
         assertEquals("hund-leine-ar-001", hits("Leinen ziehen").first())
         assertEquals(apart("Leine ziehen", "Leinenziehen").take(5), apart("Leinen ziehen", "Leinenziehen").take(5))
+        // An article that only mentions „Leinenziehen“ may come forward, but it does not push the articles about the leash
+        // out: two of the first three are about it (today „Warum Hunde an der Leine ziehen“ and „Lange Leinen“).
+        val leashFirst = hits("Leinen ziehen").take(3)
+        assertTrue(leashFirst.count { it in LEASH || it.startsWith("hund-leine-ar-") } >= 2, leashFirst.toString())
         // „Hundespiel lesen“ first. „Spiel“ on its own still counts: among the first three there is an article without
         // „Hundespiel“ (place 3, „Spiel als Belohnung“, new in v3), and „Spielen will gelernt sein“ is among the first
         // three of those. Both have the word in their title and score the same for it; „Hunde“, which every article has,
