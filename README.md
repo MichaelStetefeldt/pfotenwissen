@@ -93,7 +93,7 @@ Voraussetzung: Android 8.0 oder neuer.
 | Kommentare offline, Übertragen von Hand | Deine Gedanken gehören dir: Die App sendet nichts von selbst. Du entscheidest, ob und wie – öffentlich als GitHub-Issue oder privat über „Teilen“. Eine feste E-Mail-Adresse in der App wäre für alle lesbar und zöge Spam an. |
 | Name und Erfahrung freiwillig | Eine Rückmeldung lässt sich besser einordnen, wenn man weiß, ob sie von einer Einsteigerin oder von einem Trainer kommt. Pflicht wäre aber eine Hürde: Die App fragt nur einmal, der Name darf leer bleiben, und „Ohne Angaben weiter“ genügt. Bei GitHub steht der Name nur mit Häkchen, weil Issues öffentlich sind. |
 | Verschiedene Trainingsansätze nebeneinander | Hundeschulen und Fachleute arbeiten unterschiedlich. Die Inhalte ordnen Sichtweisen zu, statt sie zu bewerten, und sagen, was Studien zeigen. Wo es einen derzeitigen Fachstandard gibt, steht dabei, wer ihn so sieht. Eigene Übungen und Praxistipps sind belohnungsbasiert. |
-| Übungen zum Abhaken, ohne Sperre | Jeder Schritt sagt, woran du merkst, dass es weitergehen kann. „Jetzt dran“ zeigt den ersten offenen Schritt, gesperrt ist aber keiner: Du entscheidest, was dein Hund schon kann. |
+| Übungen zum Abhaken, ohne Sperre | Jeder Schritt außer dem letzten sagt, woran du merkst, dass es weitergehen kann. „Jetzt dran“ zeigt den ersten offenen Schritt, gesperrt ist aber keiner: Du entscheidest, was dein Hund schon kann. |
 | Quellen-Links anfangs aus | Ein Link führt aus der App hinaus ins Internet. Darum entscheidest du mit einem Schalter, ob Quellen antippbar sind. Ausgeschaltet bleiben sie reiner Text. |
 | Silbentrennung nur im Fließtext | Lange deutsche Wörter brechen auf schmalen Handys und mit großer Schrift sonst irgendwo und ohne Bindestrich um. Überschriften, Knöpfe und die Reiterleiste trennen nie; in der Reiterleiste wird die Schrift dafür kleiner. |
 
@@ -179,9 +179,9 @@ abgeglichen. Fachlich gegengelesen sind sie noch nicht.
 - **Aufbau:** Ziel, Abgrenzung (etwa „Platz“ gegenüber „Decke“), realistische Erwartung, Sicherheitshinweise, die
   Schritte, Regeln und andere Wege mit ihren Vor- und Nachteilen. „Grundlage: …“ sagt, wie gut die Übung belegt ist,
   etwa „vor allem Praxiswissen“. Darunter stehen passende Artikel und die Quellen.
-- **Abhaken:** Jeder Schritt sagt, wann es weitergeht („Weiter, wenn …“). Klappt er, hakst du ihn ab; die App
-  speichert das sofort. „Jetzt dran“ markiert den ersten offenen Schritt. Gesperrt ist keiner, du kannst in jeder
-  Reihenfolge abhaken.
+- **Abhaken:** Jeder Schritt außer dem letzten sagt, wann es weitergeht („Weiter, wenn …“). Klappt ein Schritt, hakst
+  du ihn ab; die App speichert das sofort. „Jetzt dran“ markiert den ersten offenen Schritt. Gesperrt ist keiner, du
+  kannst in jeder Reihenfolge abhaken.
 - **Vorlesen:** Der Knopf oben liest die ganze Übung vor, der Knopf neben einem Schritt nur diesen Schritt. Das hilft,
   wenn beim Training die Hände voll sind. Solange eine Übung offen ist, bleibt der Bildschirm an.
 - **Zurücksetzen:** „Übung zurücksetzen“ entfernt die Häkchen dieser einen Übung. „Lernfortschritt zurücksetzen“ in
@@ -276,13 +276,14 @@ funktionieren offline. Ins Internet geht die App nur in diesen Fällen:
 Mitgeliefert (offline ab dem ersten Start): **Hundeerziehung – Grundwissen** mit 331 Fragen, 275 Spielinhalten,
 81 Hintergrund-Artikeln und 13 Übungen in zehn Kapiteln: So lernen Hunde · Belohnung, Timing & Marker · Signale &
 Grundgehorsam · Leine & Spaziergang · Welpen & Junghunde · Körpersprache & Kommunikation · Stress, Angst &
-Wohlbefinden · Alltag & Zusammenleben · Problemverhalten verstehen · Trainingsansätze. Dazu kommen 133 Synonymgruppen
-für die Suche und Links für 257 der 274 Quellenangaben.
+Wohlbefinden · Alltag & Zusammenleben · Problemverhalten verstehen · Trainingsansätze. Dazu kommen Links für 257 der
+274 Quellenangaben.
 
 Online in der Bibliothek: **Mythen & Faktencheck** (34 Fragen, 26 Spielinhalte, 8 Artikel, Links für 35 der 38
 Quellenangaben) – auch als Beispiel dafür, wie Updates und neue Pakete ankommen.
 
-Beide Pakete sind in Version 3. Auch ältere App-Versionen laden sie, nur ohne Übungen, Synonymgruppen und Links: Die
+Beide Pakete sind in Version 3. Für die Suche bringen sie zusammen 133 Synonymgruppen mit. Auch ältere App-Versionen
+laden die Pakete: 0.10 und 0.11 ohne Übungen, Synonymgruppen und Quellen-Links, 0.9 zusätzlich ohne Artikel. Die
 Übungen gibt es erst ab 0.12. Steigst du danach auf 0.12 um, lädt die App das mitgelieferte Grundwissen beim ersten
 Start vollständig neu. Hat die ältere App ein Paket aus der Bibliothek schon in Version 3 geladen, bietet 0.12 dafür
 eine „Ergänzung“ an. Mehr dazu in [`content/README.md`](content/README.md#ältere-app-versionen).

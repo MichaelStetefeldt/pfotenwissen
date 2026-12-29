@@ -21,12 +21,13 @@
 - **Lernfortschritt zurücksetzen** löscht jetzt auch die abgehakten Übungsschritte.
 
 **Neue Inhalte auch für ältere Apps:** Auch die App-Versionen 0.9 bis 0.11 können die Inhalte von Version 3 in der
-Bibliothek laden, nur ohne Übungen, Synonymgruppen und Quellen-Links. Die Übungen erscheinen erst ab 0.12.
+Bibliothek laden. 0.10 und 0.11 laden sie ohne Übungen, Synonymgruppen und Quellen-Links, 0.9 zusätzlich ohne Artikel.
+Die Übungen erscheinen erst ab 0.12.
 
 **Update von 0.11 oder älter:** Die neue APK über die alte installieren, alles bleibt erhalten. Beim ersten Start lädt
 0.12 das mitgelieferte Grundwissen in Version 3 vollständig. Hast du „Mythen & Faktencheck“ geladen, zeigt die
 Bibliothek bei der nächsten Suche nach Updates eines an. Hat eine ältere App das Paket schon in Version 3 geladen,
-heißt das Angebot „Ergänzung“ und bringt die Quellen-Links dazu.
+heißt das Angebot „Ergänzung“. Es bringt, was die ältere App weggelassen hat, etwa die Quellen-Links.
 
 ## Installieren
 

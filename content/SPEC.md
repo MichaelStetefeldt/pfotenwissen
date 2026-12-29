@@ -230,8 +230,8 @@ vor. Version 3 bringt 13 Übungen: 10 im Kapitel „Signale & Grundgehorsam“ u
 ## Synonymgruppen für die Suche
 
 Ab App-Version 0.12 findet die Suche im Wissen einen Artikel auch dann, wenn jemand ein anderes Wort benutzt als der
-Text, etwa „Schwanz“ statt „Rute“. Die Gruppen stehen im Feld `synonyms` eines Pakets. Das Paket Grundwissen hat in
-Version 3 genau 133 davon.
+Text, etwa „Schwanz“ statt „Rute“. Die Gruppen stehen im Feld `synonyms` eines Pakets. Version 3 bringt 133 davon
+mit.
 
 - Ohne `to` gelten alle `terms` in beide Richtungen. Mit `to` geht es nur von `terms` nach `to` (Einbahn-Verweis),
   gedacht für Oberbegriffe und für Alltagswörter, die auf den Begriff der App verweisen.
@@ -240,9 +240,10 @@ Version 3 genau 133 davon.
   ß = ss.
 - Für die Suche zählen nur ein oder zwei Inhaltswörter je Begriff; Füllwörter wie „an“ oder „der“ zählen nicht. Ein
   Begriff aus zwei Wörtern wie „frei laufen“ wirkt nur als Suchanfrage. Gefunden werden Artikel über die Begriffe der
-  Gruppe aus einem Wort.
-- Jede Gruppe braucht einen Begriff aus einem Wort, der in einem Artikel ihres Pakets vorkommt; bei einer
-  Einbahn-Gruppe muss er in `to` stehen. Sonst wirkt sie nicht. Ein Begriff in `to` besteht deshalb aus einem Wort.
+  Gruppe aus einem Wort. Ein Begriff in `to` besteht deshalb aus einem Wort.
+- Jede Gruppe steht in dem Paket, dessen Artikel sie findet: Ein Begriff aus einem Wort kommt in einem Artikel dieses
+  Pakets vor, bei einer Einbahn-Gruppe ein Begriff aus `to`. Die App sucht zwar mit den Gruppen aller installierten
+  Pakete eines Themas. So wirkt eine Gruppe aber auch, wenn nur ihr eigenes Paket installiert ist.
 
 **Neutral bleiben:**
 - Zusammen kommen nur **gleichbedeutende** Wörter.
@@ -273,7 +274,8 @@ ohne Link bleiben, wenn sich keiner prüfen lässt: Links sind kein Grund, ein I
 fehlende kommen später mit einem Update. In Version 3 haben 276 der 295 verschiedenen Quelltexte einen Link.
 
 **Regeln:**
-- Genau ein Eintrag je Quelltext und keiner für einen Text, den kein Inhalt des Pakets nennt.
+- Höchstens ein Eintrag je Quelltext, mit 1–4 geprüften Links. Ein Text ohne geprüften Link bekommt keinen Eintrag,
+  ebenso ein Text, den kein Inhalt des Pakets nennt.
 - Nur `https://` mit Host-Namen: keine IP-Adresse, kein `localhost`, keine Benutzerangabe, kein Leerraum, keine
   Steuer- oder unsichtbaren Zeichen, nur ASCII (Sonderzeichen prozentkodiert), höchstens 300 Zeichen, ohne
   `utm_`-Parameter und ohne Kurzlinks.

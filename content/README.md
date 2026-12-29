@@ -168,7 +168,7 @@ Schritt lässt sich abhaken. Beispiel, gekürzt:
   "expectation": "…",
   "safety": ["…"],
   "basis": "vor allem Praxiswissen",
-  "articles": ["hund-signale-ar-003", "hund-lernen-ar-005"],
+  "articles": ["hund-signale-ar-003", "hund-signale-ar-001", …],
   "sources": ["…"],
   "tags": ["signale", "methoden", "impulskontrolle"]
 }
@@ -267,7 +267,8 @@ Jedes Spielelement hat außerdem `id`, `category` und `tags`.
 ## Ältere App-Versionen
 
 Die Apps 0.9 bis 0.11 kennen `exercises`, `synonyms` und `sourceLinks` nicht. Sie laden Pakete mit diesen Feldern
-trotzdem und lassen die drei Listen still weg. Ab 0.12 erkennt die App eine so geladene Kopie an den Zählern im Index:
+trotzdem und lassen die drei Listen still weg. 0.9 kennt auch `articles` nicht und lässt die Artikel ebenso weg. Ab
+0.12 erkennt die App eine so geladene Kopie an den Zählern im Index:
 
 - Das mitgelieferte Paket importiert 0.12 beim ersten Start noch einmal, diesmal vollständig.
 - Für ein Paket aus der Bibliothek zeigt sie „Ergänzung zu Version …“ mit dem Knopf „Ergänzen“. Die Startseite weist
