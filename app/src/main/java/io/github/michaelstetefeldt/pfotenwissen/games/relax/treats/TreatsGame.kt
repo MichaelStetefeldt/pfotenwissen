@@ -13,9 +13,9 @@ object TreatsGame : RelaxGame {
     override val title = "Leckerli 2048"
     override val emoji = "🍖"
     override val tagline = "Schieb gleiche Zahlen zusammen, bis die 2048 daliegt."
-    override val howTo = "Wisch nach oben, unten, links oder rechts oder tipp auf die Pfeile: Alle Leckerlis rutschen in diese " +
-        "Richtung. Zwei gleiche verschmelzen zu einem, das doppelt so viel zählt. Bei 2048 hast du es geschafft und darfst " +
-        "weiterspielen. Schluss ist erst, wenn nichts mehr rutscht."
+    override val howTo = "Wisch in eine Richtung oder tipp auf die Pfeile: Alle Leckerlis rutschen dorthin, und zwei gleiche " +
+        "verschmelzen zu einem, das doppelt so viel zählt. Nach jedem Zug kommt ein neues dazu. Bei 2048 hast du es geschafft und " +
+        "darfst weiterspielen. Die letzten ${TreatsState.UNDO_STEPS} Züge kannst du zurücknehmen, auch wenn nichts mehr rutscht."
     override val origin = GameOrigin(
         work = "compose-multiplatform-2048",
         author = "Alex Lockwood",
@@ -25,5 +25,5 @@ object TreatsGame : RelaxGame {
     override fun recordLine(record: RelaxRecord): String? = if (record.best > 0) "Bestwert: ${record.best} Punkte" else null
 
     @Composable
-    override fun Play(session: RelaxSession, settings: GameSettings) = Unit
+    override fun Play(session: RelaxSession, settings: GameSettings) = TreatsScreen(session, settings)
 }
