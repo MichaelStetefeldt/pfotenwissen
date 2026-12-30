@@ -179,7 +179,7 @@ class SearchQualityTest {
 
     /**
      * In an emergency nobody reads a list: the article that says what to do now comes first, whichever words come to mind.
-     * Some of them only the thesaurus knows („Luftnot“, „röchelt“, „Hundekampf“, „Schokolade“).
+     * Some of them only the thesaurus knows („Luftnot“, „röchelt“, „Hundekampf“, „Schokolade“, „Birkenzucker“, „Tabletten“).
      */
     @Test
     fun `in an emergency the article that helps comes first`() {
@@ -191,10 +191,16 @@ class SearchQualityTest {
                 "hund erstickt was tun", "hund hat etwas im hals stecken", "ball steckt im hals", "hund hat faden verschluckt",
             ),
             "hund-alltag-ar-010" to listOf("von hund gebissen", "hund hat kind gebissen", "bisswunde blutet stark", "starke blutung"),
-            "hund-koerpersprache-ar-006" to listOf("hunde kämpfen", "hundekampf trennen"),
-            "hund-leine-ar-007" to listOf("hund hat schokolade gefressen", "hund hat rattengift gefressen", "hund hat giftköder gefressen"),
-            // Not an emergency: „Kampf“ inside another word must not lead there.
+            "hund-koerpersprache-ar-006" to listOf("hunde kämpfen", "hundekampf trennen", "mein hund kämpft mit einem anderen hund"),
+            "hund-leine-ar-007" to listOf(
+                "hund hat schokolade gefressen", "hund hat birkenzucker gefressen", "hund hat knoblauch gefressen", "hund hat schneckenkorn gefressen",
+                "hund hat rattengift gefressen", "hund hat giftköder gefressen", "hund hat tabletten gefressen",
+            ),
+            // Not an emergency: „Kampf“ inside another word must not lead there, nor a dog that „kämpft“ against a thing.
             "hund-mythen-ar-001" to listOf("machtkampf", "rangkampf"),
+            "hund-leine-ar-003" to listOf("hund kämpft gegen das geschirr"),
+            "hund-alltag-ar-004" to listOf("hund kämpft gegen den maulkorb"),
+            "hund-alltag-ar-003" to listOf("hund kämpft beim krallenschneiden"),
         )
         for ((article, queries) in emergencies) for (query in queries) {
             val first = index.search(query).hits.take(3).map { it.articleId }
