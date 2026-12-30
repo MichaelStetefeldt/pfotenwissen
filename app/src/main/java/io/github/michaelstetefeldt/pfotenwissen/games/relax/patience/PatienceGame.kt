@@ -14,22 +14,25 @@ object PatienceGame : RelaxGame {
     override val title = "Patience"
     override val emoji = "🃏"
     override val tagline = "Der Kartenklassiker. Jedes Blatt kann aufgehen."
-    override val howTo = "Leg die Karten nach Farben auf die vier Ablagen, vom Ass bis zum König. In den sieben Spalten liegen sie " +
-        "absteigend, Rot und Schwarz im Wechsel; in eine leere Spalte darf nur ein König. Tipp eine Karte an, dann geht sie " +
-        "an einen passenden Platz, oder zieh sie selbst. Der Stapel gibt neue Karten, so oft du magst. Jeden Zug kannst du " +
-        "zurücknehmen."
+    override val howTo = "Leg Kreuz, Pik, Herz und Karo auf ihre vier Ablagen, jeweils vom Ass bis zum König. In den sieben " +
+        "Spalten liegen die Karten absteigend, Rot und Schwarz im Wechsel; in eine leere Spalte darf nur ein König." +
+        "\n\n" +
+        "Tipp eine Karte an, dann geht sie mit allen Karten darauf an einen passenden Platz, oder zieh sie selbst. Der Stapel " +
+        "gibt neue Karten, so oft du magst; davon ist immer nur die oberste frei." +
+        "\n\n" +
+        "Wenn du nicht weiterweißt, hilft „Tipp“, und jeden Zug kannst du zurücknehmen."
     override val origin = GameOrigin(
         work = "Klondike Solitaire for Android",
         author = "qdiaps",
         url = "https://github.com/qdiaps/solitaire-android",
     )
     override val variants = listOf(
-        RelaxVariant("1", "Leichter: 1 Karte aufdecken"),
-        RelaxVariant("3", "Schwerer: 3 Karten aufdecken"),
+        RelaxVariant("1", "1 Karte aufdecken (leichter)"),
+        RelaxVariant("3", "3 Karten aufdecken (schwerer)"),
     )
 
     override fun recordLine(record: RelaxRecord): String? = if (record.solved > 0) "Aufgegangen: ${record.solved}" else null
 
     @Composable
-    override fun Play(session: RelaxSession, settings: GameSettings) = Unit
+    override fun Play(session: RelaxSession, settings: GameSettings) = PatienceScreen(session, settings)
 }
