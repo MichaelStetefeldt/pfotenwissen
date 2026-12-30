@@ -60,7 +60,6 @@ import io.github.michaelstetefeldt.pfotenwissen.games.rememberStartTime
 import io.github.michaelstetefeldt.pfotenwissen.games.runFrames
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.LocalFeedbackColors
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 /** Conveyor belt: one card at a time rides across the belt; tap the right basket before it falls off the end. */
 object ConveyorGame : MiniGame {
