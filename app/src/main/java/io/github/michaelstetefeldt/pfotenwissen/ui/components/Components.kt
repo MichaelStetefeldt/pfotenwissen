@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +54,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
+import kotlin.math.min
 
 /**
  * The bar at the top of a screen. [emoji] stands before the title ("🧱 Klötzchen-Regen") as decoration, as in
@@ -66,14 +68,23 @@ fun AppTopBar(title: String, onBack: (() -> Unit)? = null, emoji: String? = null
         // any sign: first a smaller font, then an ellipsis.
         title = {
             val style = LocalTextStyle.current
+            // 16 dp, also with a large system font: "Vorsicht, Häufchen!" then stays whole. A tiny one must not turn that around.
+            val smallest = with(LocalDensity.current) { min(16f, 16.dp.toSp().value).sp }
             BasicText(
                 if (emoji == null) title else "$emoji $title",
-                modifier = if (emoji == null) Modifier else Modifier.clearAndSetSemantics { text = AnnotatedString(title) },
+                modifier = if (emoji == null) {
+                    Modifier.semantics { heading() }
+                } else {
+                    Modifier.clearAndSetSemantics {
+                        text = AnnotatedString(title)
+                        heading()
+                    }
+                },
                 style = style.copy(color = LocalContentColor.current),
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = style.fontSize),
+                autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize),
             )
         },
         navigationIcon = {
@@ -154,7 +165,7 @@ fun WeekGoalCard(week: WeeklyGoal.Week, today: Long, modifier: Modifier = Modifi
         todayDone && WeeklyGoal.stillPossible(week, today) -> "Heute zählt schon ✓ – noch ${dayWord(missing)} diese Woche."
         // Only promise days that this week still has.
         todayDone -> "Heute zählt schon ✓ – jeder Tag hilft. Montag geht es frisch los."
-        WeeklyGoal.stillPossible(week, today) -> "Noch ${dayWord(missing)} bis zum Ziel. Heute zählt ab 5 Fragen oder 1 Spiel."
+        WeeklyGoal.stillPossible(week, today) -> "Noch ${dayWord(missing)} bis zum Ziel. Heute zählt ab 5 Fragen oder 1 Lernspiel."
         else -> "Diese Woche wird es knapp – jeder Tag zählt trotzdem. Montag geht es frisch los."
     }
     Card(

@@ -16,7 +16,11 @@ const val ABOUT_ORIGIN = "Wie die Inhalte entstanden sind: KI-gestützt nach ein
     "Schreib einen Kommentar unter die Erklärung, den Artikel oder die Übung und übertrage ihn unter „Meine Kommentare“."
 
 const val ABOUT_LICENSES = "Lizenzen: Programmcode MIT, Inhalte (Fragen, Artikel, Übungen) CC BY-SA 4.0. " +
-    "Verwendete Bibliotheken (AndroidX, Kotlin) stehen unter der Apache-Lizenz 2.0."
+    "Verwendete Bibliotheken (AndroidX, Kotlin) stehen unter der Apache-Lizenz 2.0, die Vorlagen der Spiele zum " +
+    "Abschalten unter der MIT-Lizenz."
+
+/** Opens the full texts (LicensesScreen). */
+const val ABOUT_LICENSE_TEXTS = "Lizenztexte anzeigen"
 
 /**
  * Whether "Über" names the trainer: [TRAINER_CREDIT], [TRAINER_NOTE] and the button to her website. False leaves out

@@ -41,6 +41,7 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.comments.CommentsRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.focus.FocusRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GameHostRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GamesRoute
+import io.github.michaelstetefeldt.pfotenwissen.ui.games.RelaxHostRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.home.HomeRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.ArticleRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.knowledge.KnowledgeRoute
@@ -49,6 +50,7 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.practice.ExerciseRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.practice.PracticeRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.progress.ProgressRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.quiz.QuizRoute
+import io.github.michaelstetefeldt.pfotenwissen.ui.settings.LicensesRoute
 import io.github.michaelstetefeldt.pfotenwissen.ui.settings.SettingsRoute
 
 object Routes {
@@ -59,9 +61,11 @@ object Routes {
     const val PROGRESS = "progress"
     const val LIBRARY = "library"
     const val SETTINGS = "settings"
+    const val LICENSES = "licenses"
     const val FOCUS = "focus"
     const val QUIZ = "quiz/{mode}?category={category}"
     const val GAME = "game/{gameId}"
+    const val RELAX = "relax/{gameId}"
     const val ARTICLE = "article/{articleId}?deeper={deeper}"
     const val EXERCISE = "exercise/{exerciseId}"
     const val COMMENTS = "comments"
@@ -70,6 +74,9 @@ object Routes {
         if (category == null) "quiz/$mode" else "quiz/$mode?category=${Uri.encode(category)}"
 
     fun game(id: String): String = "game/${Uri.encode(id)}"
+
+    /** A game "Zum Abschalten". */
+    fun relax(id: String): String = "relax/${Uri.encode(id)}"
 
     /** [deeper]: open with „Mehr Tiefe“ unfolded (a search hit stands there). */
     fun article(id: String, deeper: Boolean = false): String = "article/${Uri.encode(id)}" + if (deeper) "?deeper=true" else ""
@@ -159,6 +166,7 @@ fun AppNavigation(nav: NavHostController = rememberNavController()) {
             composable(Routes.GAMES) { entry ->
                 GamesRoute(
                     onPlay = { id -> entry.ifResumed { nav.navigate(Routes.game(id)) } },
+                    onRelax = { id -> entry.ifResumed { nav.navigate(Routes.relax(id)) } },
                     onSettings = { entry.ifResumed { nav.navigate(Routes.SETTINGS) } },
                 )
             }
@@ -168,8 +176,10 @@ fun AppNavigation(nav: NavHostController = rememberNavController()) {
                 SettingsRoute(
                     onBack = { entry.ifResumed { nav.back() } },
                     onComments = { entry.ifResumed { nav.navigate(Routes.COMMENTS) } },
+                    onLicenses = { entry.ifResumed { nav.navigate(Routes.LICENSES) } },
                 )
             }
+            composable(Routes.LICENSES) { entry -> LicensesRoute(onBack = { entry.ifResumed { nav.back() } }) }
             composable(Routes.FOCUS) { entry -> FocusRoute(onBack = { entry.ifResumed { nav.back() } }) }
             composable(
                 Routes.QUIZ,
@@ -197,6 +207,12 @@ fun AppNavigation(nav: NavHostController = rememberNavController()) {
             }
             composable(Routes.GAME, arguments = listOf(navArgument("gameId") { type = NavType.StringType })) { entry ->
                 GameHostRoute(
+                    gameId = entry.arguments?.getString("gameId").orEmpty(),
+                    onClose = { entry.ifResumed { nav.back() } },
+                )
+            }
+            composable(Routes.RELAX, arguments = listOf(navArgument("gameId") { type = NavType.StringType })) { entry ->
+                RelaxHostRoute(
                     gameId = entry.arguments?.getString("gameId").orEmpty(),
                     onClose = { entry.ifResumed { nav.back() } },
                 )

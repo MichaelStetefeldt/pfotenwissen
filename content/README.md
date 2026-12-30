@@ -1,7 +1,7 @@
 # Inhalte: Pakete für Pfotenwissen
 
 Die App lädt ihre Inhalte aus **Paketen** (JSON-Dateien). Ein Paket gehört zu einem **Thema** (z. B. „Hundeerziehung“)
-und enthält Kapitel, Fragen, Inhalte für die Minispiele und Hintergrund-Artikel. Seit App-Version 0.12 kann es auch
+und enthält Kapitel, Fragen, Inhalte für die Lernspiele und Hintergrund-Artikel. Seit App-Version 0.12 kann es auch
 Übungen, Synonymgruppen für die Suche und Links zu den Quellen mitbringen.
 
 ```
@@ -259,7 +259,7 @@ getrennt von den Texten, geschlüsselt über den exakten Quelltext. Beispiele au
   dieselben Links.
 - Welche Links in die offiziellen Pakete kommen (nur geprüfte): [`SPEC.md`](SPEC.md), Abschnitt „Quellen-Links“.
 
-### Minispiel-Inhalte
+### Lernspiel-Inhalte
 
 | Art | Spiele | Felder |
 |---|---|---|

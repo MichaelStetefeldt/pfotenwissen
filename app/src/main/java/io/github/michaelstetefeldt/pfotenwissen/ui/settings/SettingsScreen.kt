@@ -56,12 +56,14 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.components.AppTopBar
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.ConfirmDialog
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.SectionTitle
 import io.github.michaelstetefeldt.pfotenwissen.ui.components.rememberLinkOpener
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     val settings: StateFlow<AppSettings> = c.settings.settings
@@ -77,8 +79,12 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
 
     fun resetProgress() {
         viewModelScope.launch {
-            c.quiz.resetProgress()
-            c.settings.update { it.copy(roundsSinceInterlude = 0, lastGameId = null) }
+            // To the end, even if the settings are left right away.
+            withContext(NonCancellable) {
+                c.quiz.resetProgress()
+                c.relax.clear()
+                c.settings.update { it.copy(roundsSinceInterlude = 0, lastGameId = null) }
+            }
             _resetDone.value = true
         }
     }
@@ -86,12 +92,12 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
 
 /** [onLibrary]: only if set, "Inhalte" has a row leading to the library. */
 @Composable
-fun SettingsRoute(onBack: () -> Unit, onComments: () -> Unit, onLibrary: (() -> Unit)? = null) {
+fun SettingsRoute(onBack: () -> Unit, onComments: () -> Unit, onLicenses: () -> Unit, onLibrary: (() -> Unit)? = null) {
     val vm = appViewModel { SettingsViewModel(it) }
     val settings by vm.settings.collectAsStateWithLifecycle()
     val resetDone by vm.resetDone.collectAsStateWithLifecycle()
     val unsent by vm.unsentComments.collectAsStateWithLifecycle()
-    SettingsScreen(settings, resetDone, vm::update, vm::resetProgress, onBack, onComments, unsent, onLibrary)
+    SettingsScreen(settings, resetDone, vm::update, vm::resetProgress, onBack, onComments, unsent, onLibrary, onLicenses)
 }
 
 @Composable
@@ -104,6 +110,7 @@ fun SettingsScreen(
     onComments: () -> Unit = {},
     unsentComments: Int = 0,
     onLibrary: (() -> Unit)? = null,
+    onLicenses: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
     var confirmReset by rememberSaveable { mutableStateOf(false) }
@@ -146,7 +153,7 @@ fun SettingsScreen(
                 ) { Icon(Icons.Rounded.Add, contentDescription = "Wochenziel erhöhen") }
             }
             Text(
-                "Ein Tag zählt ab 5 beantworteten Fragen oder einem Spiel.",
+                "Ein Tag zählt ab 5 beantworteten Fragen oder einem Lernspiel.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -183,13 +190,13 @@ fun SettingsScreen(
             SectionTitle("Bedienung")
             SwitchRow(
                 title = "Vibration in Spielen",
-                subtitle = "Kurzes Feedback bei richtig und falsch. Manche finden das motivierend, andere ablenkend.",
+                subtitle = "Kurzes Feedback, etwa bei richtig und falsch. Manche finden das motivierend, andere ablenkend.",
                 checked = settings.haptics,
                 onChange = { v -> onChange { it.copy(haptics = v) } },
             )
             SwitchRow(
                 title = "Bewegungen reduzieren",
-                subtitle = "Weniger Animationen. Bewegte Spiele zeigen stattdessen einen Zeitbalken.",
+                subtitle = "Weniger Animationen. Bewegte Lernspiele zeigen stattdessen einen Zeitbalken.",
                 checked = settings.reduceMotion,
                 onChange = { v -> onChange { it.copy(reduceMotion = v) } },
             )
@@ -244,7 +251,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            AboutSection()
+            AboutSection(onLicenses)
         }
     }
     if (editingProfile) {
@@ -260,8 +267,8 @@ fun SettingsScreen(
     if (confirmReset) {
         ConfirmDialog(
             title = "Fortschritt zurücksetzen?",
-            text = "Gelöscht werden: Antworten, Fehlertraining, Wochenziel-Verlauf, Spiel-Bestwerte, die Gelesen-Häkchen der Artikel " +
-                "und die abgehakten Übungsschritte. Die Inhalte bleiben installiert, deine Kommentare bleiben erhalten.",
+            text = "Gelöscht werden: Antworten, Fehlertraining, Wochenziel-Verlauf, Spielergebnisse, angefangene Spiele, die " +
+                "Gelesen-Häkchen der Artikel und die abgehakten Übungsschritte. Die Inhalte bleiben installiert, deine Kommentare bleiben erhalten.",
             confirmLabel = "Zurücksetzen",
             onConfirm = {
                 onReset()
@@ -277,10 +284,11 @@ private const val MAX_GOAL = 7
 
 /**
  * "Über", the last section: version, how the content treats training approaches and how it came about, the trainer's
- * credit (see [SHOW_TRAINER_CREDIT]), licences and the project. [showTrainerCredit] is there for tests.
+ * credit (see [SHOW_TRAINER_CREDIT]), licences (the full texts behind [onLicenses]) and the project. [showTrainerCredit]
+ * is there for tests.
  */
 @Composable
-internal fun AboutSection(showTrainerCredit: Boolean = SHOW_TRAINER_CREDIT) {
+internal fun AboutSection(onLicenses: () -> Unit, showTrainerCredit: Boolean = SHOW_TRAINER_CREDIT) {
     val links = rememberLinkOpener()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle("Über")
@@ -296,6 +304,7 @@ internal fun AboutSection(showTrainerCredit: Boolean = SHOW_TRAINER_CREDIT) {
             ) { Text(TRAINER_WEBSITE) }
         }
         Text(ABOUT_LICENSES, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = onLicenses) { Text(ABOUT_LICENSE_TEXTS) }
         TextButton(onClick = { links.open(BuildConfig.PROJECT_URL) }) { Text("Projekt auf GitHub öffnen") }
     }
 }

@@ -229,7 +229,7 @@ class FeedbackProfileUiTest {
 
     @Test
     fun theSettingsShowTheDetailsAndChangeThem() {
-        show { SettingsRoute(onBack = {}, onComments = {}) }
+        show { SettingsRoute(onBack = {}, onComments = {}, onLicenses = {}) }
         compose.onNodeWithText(SETTINGS_ROW).performScrollTo()
         compose.onNodeWithText("Keine Angaben").assertIsDisplayed()
         compose.onNodeWithText(SETTINGS_ROW).performClick()
@@ -251,7 +251,7 @@ class FeedbackProfileUiTest {
 
     @Test
     fun aNameTypedUpToTheLimitDoesNotEndInHalfAnEmoji() {
-        show { SettingsRoute(onBack = {}, onComments = {}) }
+        show { SettingsRoute(onBack = {}, onComments = {}, onLicenses = {}) }
         compose.onNodeWithText(SETTINGS_ROW).performScrollTo().performClick()
         compose.onNode(hasSetTextAction()).performTextInput("x".repeat(39) + "🐕")
         compose.onNode(hasSetTextAction()).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("x".repeat(39))))

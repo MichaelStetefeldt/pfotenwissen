@@ -17,6 +17,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.ContentRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.ExerciseRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.GameRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.QuizRepository
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.RelaxRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +46,7 @@ class AppContainer(
     val settings = SettingsRepository(context)
     val quiz = QuizRepository(database, clock)
     val games = GameRepository(database, quiz, clock)
+    val relax = RelaxRepository(context)
     val articles = ArticleRepository(database, clock)
     val exercises = ExerciseRepository(database, clock, officialIndexUrl = indexUrl)
     val comments = CommentRepository(database, clock)

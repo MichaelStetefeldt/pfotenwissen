@@ -3,10 +3,12 @@ package io.github.michaelstetefeldt.pfotenwissen.ui.games
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +25,8 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -192,7 +196,8 @@ private fun GameResult(state: GameHostState.Result, onAgain: () -> Unit, onClose
     val feedback = LocalFeedbackColors.current
     val outcome = state.outcome
     Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        // With the name of a pane TalkBack says that something new is there.
+        modifier.fillMaxSize().semantics { paneTitle = "Ergebnis" }.verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -210,10 +215,7 @@ private fun GameResult(state: GameHostState.Result, onAgain: () -> Unit, onClose
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onAgain, enabled = !state.saving, modifier = Modifier.weight(1f).height(52.dp)) { Text("Nochmal") }
-            Button(onClick = onClose, modifier = Modifier.weight(1f).height(52.dp)) { Text("Fertig") }
-        }
+        ResultButtons(onAgain, onClose, againEnabled = !state.saving)
         if (outcome.review.isNotEmpty()) {
             val sorted = outcome.review.sortedBy { it.correct }
             Text(
@@ -244,5 +246,17 @@ private fun GameResult(state: GameHostState.Result, onAgain: () -> Unit, onClose
                 }
             }
         }
+    }
+}
+
+/** Below the result of every kind of game. */
+@Composable
+internal fun ResultButtons(onAgain: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier, againEnabled: Boolean = true) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Little padding: with a large font "Nochmal" would not fit into one line.
+        val padding = PaddingValues(horizontal = 8.dp)
+        val size = Modifier.weight(1f).heightIn(min = 52.dp)
+        OutlinedButton(onClick = onAgain, enabled = againEnabled, modifier = size, contentPadding = padding) { Text("Nochmal") }
+        Button(onClick = onClose, modifier = size, contentPadding = padding) { Text("Fertig") }
     }
 }

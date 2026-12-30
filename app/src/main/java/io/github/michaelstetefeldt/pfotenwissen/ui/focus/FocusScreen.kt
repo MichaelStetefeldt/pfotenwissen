@@ -119,7 +119,7 @@ fun FocusScreen(
         ) {
             InfoNote(
                 "Wähle, was dich gerade interessiert. Kapitel und Themen werden kombiniert („oder“), " +
-                    "die Schwierigkeit grenzt zusätzlich ein. Lernrunden und Spiele nehmen dann diese Inhalte.",
+                    "die Schwierigkeit grenzt zusätzlich ein. Lernrunden und Lernspiele nehmen dann diese Inhalte.",
             )
             Text(
                 text = when {

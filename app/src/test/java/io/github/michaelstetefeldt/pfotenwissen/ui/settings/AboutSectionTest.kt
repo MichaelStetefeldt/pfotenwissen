@@ -64,6 +64,7 @@ class AboutSectionTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
     private val opened = mutableListOf<String>()
+    private var openedLicenses = 0
     private var hasBrowser = true
 
     private val browser = object : UriHandler {
@@ -109,7 +110,7 @@ class AboutSectionTest {
         }
     }
 
-    private fun showSettings(onLibrary: (() -> Unit)? = null) = show { SettingsRoute(onBack = {}, onComments = {}, onLibrary = onLibrary) }
+    private fun showSettings(onLibrary: (() -> Unit)? = null) = show { SettingsRoute(onBack = {}, onComments = {}, onLicenses = { openedLicenses++ }, onLibrary = onLibrary) }
 
     private fun assertGone(text: String) {
         compose.waitForIdle()
@@ -145,7 +146,7 @@ class AboutSectionTest {
         // Right below it: "ihre" means her opinion only there.
         val gap = top(TRAINER_NOTE) - bottom(TRAINER_CREDIT)
         assertTrue(gap >= 0.dp && gap <= 12.dp, "nothing between the credit and its note ($gap)")
-        val order = listOf(ABOUT_ORIGIN, TRAINER_CREDIT, TRAINER_NOTE, TRAINER_WEBSITE, ABOUT_LICENSES, GITHUB)
+        val order = listOf(ABOUT_ORIGIN, TRAINER_CREDIT, TRAINER_NOTE, TRAINER_WEBSITE, ABOUT_LICENSES, ABOUT_LICENSE_TEXTS, GITHUB)
         val tops = order.map { top(it) }
         assertEquals(tops.sorted(), tops, order.zip(tops).toString())
     }
@@ -194,9 +195,18 @@ class AboutSectionTest {
         assertGone("Kein Browser gefunden.")
     }
 
+    /** The licences of other people's work ask for their notices and texts in the app, not only for their names. */
+    @Test
+    fun theFullLicenceTextsAreOneTapAway() {
+        showSettings()
+        compose.onNodeWithText(ABOUT_LICENSE_TEXTS).performScrollTo().performClick()
+        assertEquals(1, openedLicenses)
+        assertTrue("Vorlagen der Spiele" in ABOUT_LICENSES)
+    }
+
     @Test
     fun withoutTheCreditOnlyItsLinesGo() {
-        show { AboutSection(showTrainerCredit = false) }
+        show { AboutSection(onLicenses = {}, showTrainerCredit = false) }
         assertGone(TRAINER_NAME)
         assertGone(TRAINER_NOTE)
         assertGone(TRAINER_WEBSITE)
@@ -224,7 +234,7 @@ class AboutSectionTest {
     fun theLibraryRowOnlyComesWithItsWay() {
         var openedLibrary = 0
         var withLibrary by mutableStateOf(false)
-        show { SettingsRoute(onBack = {}, onComments = {}, onLibrary = if (withLibrary) ({ openedLibrary++ }) else null) }
+        show { SettingsRoute(onBack = {}, onComments = {}, onLicenses = {}, onLibrary = if (withLibrary) ({ openedLibrary++ }) else null) }
         compose.onNodeWithText(SOURCE_LINKS).performScrollTo()
         assertGone(LIBRARY)
 
@@ -240,6 +250,7 @@ class AboutSectionTest {
         showSettings()
         compose.onNodeWithText("Lernfortschritt zurücksetzen").performScrollTo().performClick()
         compose.onNodeWithText("die abgehakten Übungsschritte", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("angefangene Spiele", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Abbrechen").performClick()
     }
 

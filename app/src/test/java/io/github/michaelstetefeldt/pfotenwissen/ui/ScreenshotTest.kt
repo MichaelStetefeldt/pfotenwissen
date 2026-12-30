@@ -51,6 +51,7 @@ import io.github.michaelstetefeldt.pfotenwissen.ui.focus.FocusUiState
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GameCardState
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GameHostScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GameHostState
+import io.github.michaelstetefeldt.pfotenwissen.ui.games.GameSection
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GamesScreen
 import io.github.michaelstetefeldt.pfotenwissen.ui.games.GamesUiState
 import io.github.michaelstetefeldt.pfotenwissen.ui.home.HomeScreen
@@ -217,7 +218,7 @@ class ScreenshotTest {
                 loading = false,
                 games = MiniGames.all.map { GameCardState(it, playable = true, best = if (it.id == "memory") GameScore("memory", 88, 100) else null) },
             ),
-            {}, noop,
+            GameSection.LEARN, {}, {}, {}, noop,
         )
     }
 

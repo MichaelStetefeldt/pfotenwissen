@@ -36,6 +36,11 @@ abstract class BundleContentTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val packFiles: ConfigurableFileCollection
 
+    /** Shown in the app under "Lizenztexte". */
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val notices: RegularFileProperty
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -45,11 +50,14 @@ abstract class BundleContentTask : DefaultTask() {
         target.deleteRecursively()
         target.mkdirs()
         packFiles.files.forEach { it.copyTo(target.resolve(it.name), overwrite = true) }
+        val source = notices.get().asFile
+        source.copyTo(outputDir.get().asFile.resolve("licenses/${source.name}"), overwrite = true)
     }
 }
 
 val bundleContent = tasks.register<BundleContentTask>("bundleContent") {
     packFiles.from(bundledPackFiles.map { contentDir.file(it) })
+    notices = rootProject.layout.projectDirectory.file("THIRD_PARTY_NOTICES.md")
 }
 
 android {

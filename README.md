@@ -9,7 +9,7 @@ geprüft per Prüfsumme. Wann die App ins Internet geht und was dabei übertrage
 <p>
   <img src="app/screenshots/01_lernen.png" width="200" alt="Startseite mit Wochenziel">
   <img src="app/screenshots/03_erklaerung.png" width="200" alt="Frage mit Erklärung">
-  <img src="app/screenshots/13_kloetzchen.png" width="200" alt="Minispiel Klötzchen-Regen">
+  <img src="app/screenshots/13_kloetzchen.png" width="200" alt="Lernspiel Klötzchen-Regen">
   <img src="app/screenshots/16_fortschritt.png" width="200" alt="Fortschritt">
 </p>
 
@@ -34,8 +34,11 @@ Voraussetzung: Android 8.0 oder neuer.
   Fach weiter und kommen in wachsenden Abständen (2, 4, 8, 16 Tage). Wer eine Frage vor ihrem Termin noch einmal
   richtig beantwortet, übt zusätzlich – die Frage rückt dadurch aber nicht vor, sonst ginge der Abstand verloren.
 - **Fokus**: Kapitel, Themen (z. B. „Rückruf“, „Leine“) und Schwierigkeit frei kombinieren.
-- **Wochenziel** statt Tages-Serie, z. B. 4 von 7 Tagen. Ein Tag zählt ab 5 Fragen oder einem Spiel.
-- **8 Minispiele** (je etwa eine Minute), auf Wunsch als Pause nach einer Lernrunde angeboten.
+- **Wochenziel** statt Tages-Serie, z. B. 4 von 7 Tagen. Ein Tag zählt ab 5 Fragen oder einem Lernspiel.
+- **8 Lernspiele** (je etwa eine Minute), auf Wunsch als Pause nach einer Lernrunde angeboten.
+- **5 Spiele zum Abschalten**, ohne Lernstoff und ohne Zeitdruck: Leinensalat, Patience, „Vorsicht, Häufchen!“,
+  Leckerli 2048 und Langer Dackel. Ein angefangenes Spiel merkt sich die App. Mehr unter
+  [Zum Abschalten](#zum-abschalten).
 - **Wissen**: Hintergrund-Artikel zum Nachlesen, nach Kapiteln. Jeder mit „Das Wichtigste in Kürze“, Praxistipp und
   aufklappbarem „Mehr Tiefe“ (Studienlage, Hintergründe), Quellen und Gelesen-Häkchen; auf Wunsch vorgelesen.
   Unter passenden Erklärungen führt „Mehr dazu“ direkt zum Artikel. Wo Fachleute verschiedene Wege gehen, nennt der
@@ -80,8 +83,9 @@ Voraussetzung: Android 8.0 oder neuer.
 | „Weiß ich nicht“-Knopf | Ehrlich statt geraten: Die Frage kommt dann gezielt wieder, statt zufällig als „gewusst“ zu gelten. |
 | Bernstein statt Rot bei Fehlern | Fehler gehören zum Lernen. Ein Alarm-Rot fühlt sich nach Versagen an; das hält eher vom Weitermachen ab. |
 | Wochenziel statt Serie | Serien („Streaks“) erzeugen Druck – reißt die Serie, fühlt sich alles verloren an. Ein Wochenziel verzeiht einen schlechten Tag. |
-| Keine Level, Abzeichen oder Punktekonto | Bewusst weggelassen: Motivation kommt aus sichtbarem Fortschritt und Abwechslung, nicht aus Sammelzwang. Die Minispiele zeigen nur dein Ergebnis und deinen persönlichen Bestwert (z. B. „8 von 10“) – als Vergleich mit dir selbst. |
+| Keine Level, Abzeichen oder Punktekonto | Bewusst weggelassen: Motivation kommt aus sichtbarem Fortschritt und Abwechslung, nicht aus Sammelzwang. Die Spiele zeigen nur dein Ergebnis und was du bisher geschafft hast (z. B. „8 von 10“ oder „Entwirrt: 7“) – als Vergleich mit dir selbst. |
 | Freiwillige Zwischenspiele | Abwechslung hilft, dranzubleiben. Das Angebot ist immer mit einem Tipp abzulehnen und lässt sich ganz abschalten. |
+| Spiele zum Abschalten für sich | Manchmal soll es einfach nur ein Spiel sein. Diese Spiele stehen getrennt von den Lernspielen und zählen nicht für das Wochenziel: Es soll zeigen, wie oft du gelernt hast. Als Pause nach einer Lernrunde bietet die App sie nicht an, weil sie länger dauern können – aus der kurzen Pause würde leicht eine lange. |
 | Vibration aus, „Bewegungen reduzieren“ möglich | Was den einen motiviert, lenkt die andere ab. Beides ist einstellbar; die Android-Einstellung „Animationen entfernen“ wird beachtet. |
 | Artikel kurz, Tiefe zum Aufklappen | Wer neugierig ist, will das *Warum* – aber eine Textwand schreckt ab. Die Kurzfassung dauert ein bis zwei Minuten; wer mehr will, klappt „Mehr Tiefe“ auf. Vorlesen hilft, wenn Lesen gerade schwerfällt. |
 | „Mehr dazu“ erst nach der Antwort | Erst abrufen, dann nachlesen: Der Artikel vertieft, was du gerade versucht hast zu beantworten. Vorher gelesen, wäre die Frage nur noch Wiedererkennen. |
@@ -97,7 +101,9 @@ Voraussetzung: Android 8.0 oder neuer.
 | Quellen-Links anfangs aus | Ein Link führt aus der App hinaus ins Internet. Darum entscheidest du mit einem Schalter, ob Quellen antippbar sind. Ausgeschaltet bleiben sie reiner Text. |
 | Silbentrennung nur im Fließtext | Lange deutsche Wörter brechen auf schmalen Handys und mit großer Schrift sonst irgendwo und ohne Bindestrich um. Überschriften, Knöpfe und die Reiterleiste trennen nie; in der Reiterleiste wird die Schrift dafür kleiner. |
 
-## Die Minispiele
+## Die Spiele
+
+### Mit Lernstoff
 
 | Spiel | Inhalt | Ablauf | Zeitdruck |
 |---|---|---|---|
@@ -121,9 +127,25 @@ sonst eigenständig: nur drei Kugeln, keine Snooker-Regeln, Zielen per Zurückzi
 Geschicklichkeitsspiel? Es trennt Wissen und Geschick: Die Entscheidung („stimmt“ oder „stimmt nicht“) fällt im Kopf,
 der Stoß ist die kleine Belohnung danach. Mit TalkBack lässt sich die Antwort auch ohne Stoß direkt geben.
 
-### Ein neues Minispiel einbauen
+### Zum Abschalten
 
-Die Spiele sind Module. Ein neues Spiel braucht drei Schritte:
+| Spiel | Worum es geht | Spielregeln nach |
+|---|---|---|
+| 🐩 Leinensalat | 6, 10 oder 15 Hunde verschieben, bis sich keine Leine mehr mit einer anderen kreuzt | „Untangle“ von Simon Tatham |
+| 🃏 Patience | Der Kartenklassiker mit sieben Spalten. Jedes Blatt kann aufgehen, und jeder Zug lässt sich zurücknehmen | „Klondike Solitaire for Android“ von qdiaps |
+| 💩 Vorsicht, Häufchen! | Die Wiese absuchen; Zahlen verraten, wie viele Häufchen rundherum liegen. Hineintreten beendet nichts | „Minesweeper Multiplatform“ von Alex Barceló |
+| 🍖 Leckerli 2048 | Gleiche Zahlen zusammenschieben, bis die 2048 daliegt | „compose-multiplatform-2048“ von Alex Lockwood |
+| 🐕 Langer Dackel | Leckerlis sammeln und immer länger werden, Schritt für Schritt oder gemütlich von selbst | „CompoSnake“ von Arkadii Ivanov |
+
+**Warum diese fünf?** Gesucht waren freie Spiele, die offline, ohne Zeitdruck und mit einer Hand gehen. Übernommen ist
+jeweils die Spiellogik. Oberfläche, Zeichnungen und Texte sind neu, fremde Bilder oder Klänge sind nicht dabei. Alle
+Vorlagen stehen unter der MIT-Lizenz; die Urhebervermerke stehen in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) und in der App unter „Einstellungen“, „Über“, „Lizenztexte anzeigen“.
+Spiele unter der GPL kamen nicht infrage: Dann müsste die ganze App unter der GPL stehen.
+
+### Ein neues Spiel einbauen
+
+Die Spiele sind Module. Ein neues Lernspiel braucht drei Schritte:
 
 1. Im Paket `app/src/main/java/.../games/<name>/` ein `object` anlegen, das `MiniGame` implementiert
    (`id`, `title`, `emoji`, `tagline`, `howTo`, `kind`, `minItems`, `calm` und die Composable `Play`).
@@ -134,6 +156,11 @@ Die Spiele sind Module. Ein neues Spiel braucht drei Schritte:
 Laden der Inhalte, Einführung, Ergebnis, Bestwerte und Wochenziel übernimmt die App. Die Spielregeln am besten als
 eigene Klasse ohne UI schreiben (wie `MemoryBoard` oder `BlocksState`), dann lassen sie sich einfach testen
 (`GameLogicTest`).
+
+Ein Spiel zum Abschalten implementiert `RelaxGame` in einem Paket unter `games/relax/` und kommt in `RelaxGames.all`
+(`games/relax/RelaxGame.kt`). Startseite, Schwierigkeitsgrade, Weiterspielen und Ergebnis übernimmt die App; Steuerkreuz,
+Wischen und die Anordnung hoch und quer liefert `RelaxKit.kt`. Steckt fremder Code darin, gehört sein Urhebervermerk in
+`THIRD_PARTY_NOTICES.md`; `RelaxGamesTest` prüft, dass er da ist.
 
 ## Suche im Wissen
 
@@ -331,7 +358,7 @@ Aufbau:
 
 - `core/` – reine Kotlin-Logik ohne Android: Paketformat und -prüfung, Karteikasten, Rundenzusammenstellung,
   Wochenziel, Fokus, Suche, Versionsvergleich. Schnell testbar auf der JVM.
-- `app/` – Android-App: Jetpack Compose (Material 3), Room-Datenbank, Download und Import, Minispiele.
+- `app/` – Android-App: Jetpack Compose (Material 3), Room-Datenbank, Download und Import, Spiele.
 - `content/` – die Inhaltspakete, `index.json` und `retired.json` (ausgemusterte IDs).
 
 Die GitHub Action baut bei jedem Push auf `main` und bei Pull Requests, führt alle Tests aus und legt die APK als
@@ -363,12 +390,13 @@ Neuinstallieren – dabei geht der Lernfortschritt verloren. Also am besten frü
 
 ## Lizenz
 
-Zwei Lizenzen, weil Code und Texte unterschiedliche Bedürfnisse haben:
+Zwei Lizenzen für das Eigene, weil Code und Texte unterschiedliche Bedürfnisse haben:
 
 | Was | Lizenz | Datei |
 |---|---|---|
 | Quellcode (App, `core/`, `tools/`, Build-Dateien) | **MIT** | [`LICENSE`](LICENSE) |
 | Inhalte: Fragen, Erklärungen, Spielinhalte, Artikel und Übungen (`content/`) | **CC BY-SA 4.0** | [`content/LICENSE`](content/LICENSE) |
+| Fremdes: Vorlagen der Spiele „Zum Abschalten“, Bibliotheken | **MIT** und **Apache 2.0** ihrer Urheber | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) |
 
 **Warum nicht alles unter Creative Commons?** Creative Commons rät selbst davon ab, CC-Lizenzen für Software zu
 verwenden: Sie regeln weder die Weitergabe des Quellcodes noch Patente und passen schlecht zu den üblichen

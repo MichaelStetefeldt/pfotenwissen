@@ -4,6 +4,10 @@
   und Rückruf, und 3 für den Alltag: Alleinbleiben, Box und Autofahren. Jeden Schritt hakst du ab, wenn er klappt.
   „Jetzt dran“ zeigt den ersten offenen Schritt. Die App liest die ganze Übung oder einen einzelnen Schritt vor, und
   solange eine Übung offen ist, bleibt der Bildschirm an.
+- **Spiele zum Abschalten:** Fünf Spiele ohne Lernstoff und ohne Zeitdruck: Leinensalat, Patience, „Vorsicht,
+  Häufchen!“, Leckerli 2048 und Langer Dackel. Unter „Spiele“ schaltest du zwischen „Mit Lernstoff“ und „Zum
+  Abschalten“ um. Ein angefangenes Spiel merkt sich die App. Für das Wochenziel zählen sie nicht. Die Spielregeln
+  stammen aus freien Projekten; genannt sind sie unter „Einstellungen“, „Über“, „Lizenztexte anzeigen“.
 - **Sechs Reiter:** Lernen · Wissen · Üben · Spiele · Fortschritt · Bibliothek.
 - **Inhalte Version 3:** Die Inhalte stellen verschiedene Trainingsansätze nebeneinander und sagen, was Studien dazu
   zeigen. Wo es einen derzeitigen Fachstandard gibt, steht dabei, wer ihn so sieht und mit welchem Stand. Eigene
@@ -18,7 +22,8 @@
   Knopf „Website öffnen“.
 - **Silbentrennung:** Lange Wörter im Fließtext werden nach deutschen Regeln getrennt, statt irgendwo ohne Bindestrich
   umzubrechen.
-- **Lernfortschritt zurücksetzen** löscht jetzt auch die abgehakten Übungsschritte.
+- **Lernfortschritt zurücksetzen** löscht jetzt auch die abgehakten Übungsschritte und die Stände der Spiele zum
+  Abschalten.
 
 **Neue Inhalte auch für ältere Apps:** Auch die App-Versionen 0.9 bis 0.11 können die Inhalte von Version 3 in der
 Bibliothek laden. 0.10 und 0.11 laden sie ohne Übungen, Synonymgruppen und Quellen-Links, 0.9 zusätzlich ohne Artikel.

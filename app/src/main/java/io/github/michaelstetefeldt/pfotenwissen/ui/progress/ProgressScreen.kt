@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -217,10 +218,10 @@ private fun BoxCard(boxes: BoxStats) {
 @Composable
 private fun TotalsCard(totals: Totals) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceAround) {
+        FlowRow(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceAround) {
             Stat("${totals.answered}", "Antworten")
             Stat(if (totals.answered == 0) "–" else "${totals.correct * 100 / totals.answered} %", "richtig")
-            Stat("${totals.games}", "Spiele")
+            Stat("${totals.games}", "Lernspiele")
         }
     }
 }
