@@ -13,10 +13,15 @@ object DachshundGame : RelaxGame {
     override val id = "dackel"
     override val title = "Langer Dackel"
     override val emoji = "🐕"
-    override val tagline = "Sammel Leckerlis und werd immer länger."
-    override val howTo = "Lenk den Dackel mit Wischen oder mit den Pfeilen zu den Leckerlis. Mit jedem wird er ein Stück länger. " +
-        "Läuft er am Rand hinaus, kommt er auf der anderen Seite wieder herein. Ist er sich selbst im Weg, bleibt er stehen. " +
-        "Schluss ist erst, wenn er keinen Ausweg mehr hat. Bei „Schritt für Schritt“ läuft er nur, wenn du tippst."
+    override val tagline = "Sammle Leckerlis und werde immer länger."
+    override val howTo = "Lenk den Dackel zu den Leckerlis: Wisch in eine Richtung oder tipp auf die Pfeile. Mit jedem Leckerli wird er " +
+        "ein Feld länger. Läuft er am Rand hinaus, kommt er auf der anderen Seite wieder herein." +
+        "\n\n" +
+        "Ist er sich selbst im Weg, bleibt er einfach stehen, bis du ihn woandershin lenkst. Schluss ist erst, wenn er ganz " +
+        "eingerollt ist und in keine Richtung mehr kann, wenn der Garten voll ist oder wenn du „Feierabend“ tippst." +
+        "\n\n" +
+        "Bei „Schritt für Schritt“ geht er nur, wenn du ihm eine Richtung gibst. Bei „Gemütlich“ läuft er von selbst weiter, " +
+        "und du kannst jederzeit Pause machen."
     override val origin = GameOrigin(
         work = "CompoSnake",
         author = "Arkadii Ivanov",
@@ -30,5 +35,6 @@ object DachshundGame : RelaxGame {
     override fun recordLine(record: RelaxRecord): String? = if (record.best > 0) "Längster Dackel: ${record.best} Felder" else null
 
     @Composable
-    override fun Play(session: RelaxSession, settings: GameSettings) = Unit
+    override fun Play(session: RelaxSession, settings: GameSettings) =
+        DachshundScreen(session, byHimself = session.variant?.id == "gemuetlich", settings)
 }
