@@ -2,6 +2,7 @@ package io.github.michaelstetefeldt.pfotenwissen.ui.quiz
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.michaelstetefeldt.pfotenwissen.AppContainer
@@ -17,7 +18,9 @@ import io.github.michaelstetefeldt.pfotenwissen.data.db.AppDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -41,6 +44,7 @@ class QuizViewModelTest {
 
     private lateinit var container: AppContainer
     private var uptime = 10_000L
+    private val rounds = mutableListOf<QuizViewModel>()
 
     @Before
     fun setUp() {
@@ -78,14 +82,16 @@ class QuizViewModelTest {
         runBlocking { container.content.ensureReady() }
     }
 
+    /** An answer may still be on its way into the database. Closed too early, it would fail, and the next test with it. */
     @After
     fun tearDown() {
+        runBlocking { rounds.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() } }
         container.database.close()
         Dispatchers.resetMain()
     }
 
     private fun quiz(saved: SavedStateHandle, seed: Long) =
-        QuizViewModel(container, QuizMode.LEARN, categoryId = null, saved = saved, seedSource = { seed }, uptimeMs = { uptime })
+        QuizViewModel(container, QuizMode.LEARN, categoryId = null, saved = saved, seedSource = { seed }, uptimeMs = { uptime }).also { rounds += it }
 
     private fun QuizViewModel.ready(): QuizUiState = runBlocking { withTimeout(10_000) { state.first { !it.loading } } }
 
