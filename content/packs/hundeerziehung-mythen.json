@@ -17,6 +17,7 @@
   "alltag": "Alltag",
   "angst": "Angst & Unsicherheit",
   "begegnungen": "Hundebegegnungen",
+  "beissen": "Beißen & Kauen",
   "belohnung": "Belohnung",
   "geraeusche": "Geräusche & Silvester",
   "impulskontrolle": "Impulskontrolle",
@@ -171,7 +172,7 @@
    "correct": [
     2
    ],
-   "explanation": "Bei der Alpharolle wird ein Hund auf den Rücken gedrückt und festgehalten; wer sie nutzt, will ihm so zeigen, wer das Sagen hat. In einer Befragung reagierten viele Hunde, bei denen sie versucht wurde, aggressiv; Grenzen ohne Konfrontation wirken dagegen oft nicht sofort und brauchen Übung. Derzeitiger Fachstandard (Stand: Dezember 2026): Die US-amerikanische Fachgesellschaft AVSAB (2021) und der US-amerikanische Tierklinikverband AAHA (2015) raten von der Alpharolle ab. Hat dein Hund schon geschnappt oder gebissen, hol dir fachliche Hilfe.",
+   "explanation": "Bei der Alpharolle wird ein Hund auf den Rücken gedrückt und festgehalten; wer sie nutzt, will ihm so zeigen, wer das Sagen hat. In einer Befragung reagierten viele Hunde, bei denen sie versucht wurde, aggressiv; Grenzen ohne Konfrontation wirken dagegen oft nicht sofort und brauchen Übung. Derzeitiger Fachstandard (Stand: Dezember 2026): Die US-amerikanische Fachgesellschaft AVSAB (2021) und der US-amerikanische Tierklinikverband AAHA (2015) raten von der Alpharolle ab. Hat dein Hund ernsthaft geschnappt oder gebissen, hol dir sofort fachliche Hilfe.",
    "difficulty": 1,
    "tags": [
     "methoden",
@@ -268,7 +269,8 @@
    "tags": [
     "alleinbleiben",
     "mythen",
-    "koerpersprache"
+    "koerpersprache",
+    "beissen"
    ],
    "nuance": "Zerstört dein Hund regelmäßig nur dann etwas, wenn er allein ist, kann Trennungsstress dahinterstecken. Eine Kamera zeigt dir, wann es passiert; bei Anzeichen starker Not ist fachliche Unterstützung sinnvoll.",
    "source": "Horowitz (2009): Disambiguating the 'guilty look': Salient prompts to a familiar dog behaviour – Behavioural Processes"
@@ -363,7 +365,7 @@
     "aggression",
     "sichtweisen"
    ],
-   "nuance": "Nicht jede kurze Auseinandersetzung ist gefährlich: Viele Hunde klären Kleinigkeiten mit einem Knurren oder kurzen Abschnappen. Entscheidend ist, ob sich danach beide entspannen oder ob einer dauerhaft bedrängt wird."
+   "nuance": "Nicht jede kurze Auseinandersetzung ist gefährlich: Viele Hunde klären Kleinigkeiten mit einem Knurren oder kurzen Schnappen in die Luft. Entscheidend ist, ob sich danach beide entspannen oder ob einer dauerhaft bedrängt wird."
   },
   {
    "id": "hund-mythen-mc-017",
@@ -431,9 +433,10 @@
    "tags": [
     "kinder",
     "mythen",
-    "aggression"
+    "aggression",
+    "beissen"
    ],
-   "nuance": "Knurrt dein Hund ein Kind an, hol dir schon beim ersten Mal Unterstützung von einer qualifizierten Fachperson. Auch Schmerzen können Hunde reizbarer machen, deshalb ist ein tierärztlicher Check sinnvoll."
+   "nuance": "Knurrt dein Hund auch nur einmal ein Kind an, hol dir sofort fachliche Hilfe. Auch Schmerzen können Hunde reizbarer machen, deshalb ist ein tierärztlicher Check sinnvoll."
   },
   {
    "id": "hund-mythen-mc-021",
@@ -1299,7 +1302,7 @@
      "Er ist vom Spaziergang müde und will nach Hause."
     ],
     "correct": 1,
-    "explanation": "Erstarren, Lefzenlecken und Wegziehen zeigen zusammen Anspannung: Das Bellen ist unterdrückt, doch Radfahrer sind ihm unangenehm. Wer weiter korrigiert, riskiert laut der deutschen Tierärztlichen Vereinigung für Tierschutz, dass dein Hund den Ruck mit Radfahrern verknüpft (2026). Belohnungsbasiert Arbeitende verbinden vorbeifahrende Räder auf Abstand mit Futter, das braucht Zeit. Auf beiden Wegen gilt: Schaff jetzt mehr Abstand; zeigt er starke Angst oder schnappt er, hol dir fachliche Hilfe.",
+    "explanation": "Erstarren, Lefzenlecken und Wegziehen zeigen zusammen Anspannung: Das Bellen ist unterdrückt, doch Radfahrer sind ihm unangenehm. Wer weiter korrigiert, riskiert laut der deutschen Tierärztlichen Vereinigung für Tierschutz, dass dein Hund den Ruck mit Radfahrern verknüpft (2026). Belohnungsbasiert Arbeitende verbinden vorbeifahrende Räder auf Abstand mit Futter, das braucht Zeit. Auf beiden Wegen gilt: Schaff jetzt mehr Abstand; zeigt er starke Angst, hol dir fachliche Hilfe, nach ernstem Schnappen sofort.",
     "tags": [
      "koerpersprache",
      "methoden",
@@ -1390,7 +1393,7 @@
    "sections": [
     {
      "heading": "Die Alpharolle: Begründung und Risiken",
-     "text": "Bei der Alpharolle drückt ein Mensch den Hund auf den Rücken und hält ihn fest. Wer sie nutzt, begründet das mit Rangordnung: Der Hund soll lernen, wer das Sagen hat. Für viele Hunde ist das bedrohlich: Sie geraten in Angst, wehren sich und beißen womöglich zu. Hat dein Hund schon geschnappt oder gebissen, hol dir fachliche Hilfe und lass ihn tierärztlich untersuchen."
+     "text": "Bei der Alpharolle drückt ein Mensch den Hund auf den Rücken und hält ihn fest. Wer sie nutzt, begründet das mit Rangordnung: Der Hund soll lernen, wer das Sagen hat. Für viele Hunde ist das bedrohlich: Sie bekommen Angst, wehren sich und beißen womöglich zu. Hat dein Hund ernsthaft geschnappt oder gebissen, hol dir sofort fachliche Hilfe und lass ihn tierärztlich untersuchen."
     },
     {
      "heading": "Wenn Alltagsverhalten als Machtfrage gilt",
@@ -1472,7 +1475,7 @@
      "points": [
       "Knurrt er, weil ein Kleinkind auf sein Körbchen zukrabbelt, hol das Kind ruhig weg.",
       "Halte Kinder danach von seinem Ruheplatz fern und begleite jede Begegnung.",
-      "Knurrt er ein Kind an, hol dir schon beim ersten Mal fachliche Unterstützung und lass Schmerzen tierärztlich abklären."
+      "Knurrt er auch nur einmal ein Kind an, hol dir sofort fachliche Hilfe und lass Schmerzen tierärztlich abklären."
      ]
     },
     {
@@ -1525,11 +1528,11 @@
    "sections": [
     {
      "heading": "Was am Welpenschutz dran ist",
-     "text": "Viele erwachsene Hunde gehen geduldig mit Welpen um, besonders wenn sie sie kennen. Ein angeborenes Schonprogramm gegenüber jedem fremden Welpen gibt es aber nicht, auch nicht bis zum Zahnwechsel. Manche Hunde fühlen sich von einem stürmischen Welpen bedrängt und reagieren heftig. Das kann deinen Welpen verletzen oder ihm dauerhaft Angst vor Hunden machen. Bleibt ein fremder Hund steif stehen und fixiert deinen Welpen, hol deinen Welpen zurück und sorge für Abstand."
+     "text": "Viele erwachsene Hunde gehen geduldig mit Welpen um, besonders wenn sie sie kennen. Ein angeborenes Schonprogramm gegenüber jedem fremden Welpen gibt es aber nicht, auch nicht bis zum Zahnwechsel. Manche Hunde fühlen sich von einem stürmischen Welpen bedrängt und reagieren heftig. Das kann deinen Welpen verletzen oder ihm dauerhaft Angst vor Hunden machen. Bleibt ein fremder Hund steif stehen und fixiert deinen Welpen, hol deinen Welpen zurück."
     },
     {
      "heading": "Regeln Hunde das unter sich?",
-     "text": "Kurze Auseinandersetzungen sind oft rasch vorbei. Gerät ein Hund aber immer wieder in Bedrängnis, kann die Lage eskalieren. Wie viel man zulässt, sehen Hundeschulen unterschiedlich:",
+     "text": "Kurze Auseinandersetzungen sind oft rasch vorbei. Wird ein Hund bedrängt, kann die Lage aber eskalieren. Wie viel man zulässt, sehen Hundeschulen unterschiedlich:",
      "points": [
       "Früh eingreifen: Du rufst ab, wenn ein Spiel einseitig wird oder einer nur noch flieht. Die Hunde üben dann aber weniger, Konflikte selbst zu lösen.",
       "Unter Aufsicht zulassen: Kurze, ritualisierte Auseinandersetzungen dürfen sein. Das verlangt geübtes Beobachten, denn ein Hund kann zu heftig reagieren.",
@@ -1543,10 +1546,10 @@
     },
     {
      "heading": "Wenn es doch kracht",
-     "text": "Gerät es doch zur Rauferei, greif nie mit bloßen Händen zwischen die Köpfe. Auch ein sonst friedlicher Hund kann dann zubeißen. Lass Verletzungen tierärztlich untersuchen. Hol dir fachliche Hilfe nach einer Rauferei, bei häufigem Streit oder wenn dein Hund danach Angst vor Hunden zeigt."
+     "text": "Greif bei einer Rauferei nie mit bloßen Händen dazwischen: Auch friedliche Hunde können dann zubeißen. Ruf sie oder mach ein lautes Geräusch, ohne zu schreien, trenn sie danach und lass auch kleine Wunden tierärztlich ansehen. Hol dir fachliche Hilfe nach einer Rauferei, bei häufigem Streit oder wenn dein Hund danach Angst vor Hunden zeigt."
     }
    ],
-   "tip": "Frag vor jedem Kontakt die Halterin oder den Halter des anderen Hundes, ob er Welpen mag. Klingt die Antwort zögerlich, geht ihr lieber freundlich weiter.",
+   "tip": "Frag vor jedem Kontakt die Halterin oder den Halter des anderen Hundes, ob er Welpen mag. Klingt die Antwort zögerlich, geh weiter.",
    "deeper": [
     {
      "heading": "Warum Nachsicht keine Garantie ist",
@@ -1734,7 +1737,7 @@
      "text": "Typisches Junghundverhalten braucht oft Zeit und Übung. Bei diesen Zeichen hol dir früh Rat in deiner Tierarztpraxis oder bei qualifizierten Fachleuten:",
      "points": [
       "Dein Hund wird ängstlicher, zieht sich zurück oder meidet Neues.",
-      "Er knurrt, schnappt oder beißt außerhalb des Spiels, auch wenn es selten ist.",
+      "Er knurrt außerhalb des Spiels. Nach ernstem Schnappen oder einem Biss hol dir sofort Hilfe.",
       "Er pöbelt an der Leine immer heftiger.",
       "Er verändert sich plötzlich. Lass dann auch Schmerzen tierärztlich abklären."
      ]

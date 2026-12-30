@@ -113,10 +113,10 @@ class BundledContentTest {
 
     private companion object {
         /**
-         * M3: version 0.12 ships 13 exercises. A content update may bring more; one is only taken out on purpose (its id
+         * M3: version 0.12 ships 18 exercises. A content update may bring more; one is only taken out on purpose (its id
          * goes to content/retired.json), and then this number with it. An exercise that got lost on the way into the pack
          * must not pass unnoticed.
          */
-        const val RELEASE_EXERCISES = 13
+        const val RELEASE_EXERCISES = 18
     }
 }

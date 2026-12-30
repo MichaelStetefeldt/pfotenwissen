@@ -48,9 +48,10 @@ Voraussetzung: Android 8.0 oder neuer.
   findet die Artikel, in denen „Rute“ steht. Unter dem Suchfeld steht dann klein „auch gesucht: Rute“. Statt zu tippen
   geht auch Sprechen – über die Spracherkennung des Handys, ohne Mikrofon-Berechtigung für die App. Mehr unter
   [Suche im Wissen](#suche-im-wissen).
-- **Üben**: 13 Übungspläne zum Mitmachen, Schritt für Schritt: 10 zu Signalen, etwa Sitz, Platz und Rückruf, und 3 für
-  den Alltag: Alleinbleiben, Box und Autofahren. Jeden Schritt hakst du ab, wenn er klappt. Die App liest die ganze
-  Übung oder einen einzelnen Schritt vor. Mehr unter [Üben](#üben).
+- **Üben**: 18 Übungspläne zum Mitmachen, Schritt für Schritt: 10 zu Signalen, etwa Sitz, Platz und Rückruf, 5 für
+  den Alltag, etwa Alleinbleiben und Abtrocknen, und 3 für Welpen, etwa „Nach Aufregung zur Ruhe kommen“. Jeden
+  Schritt hakst du ab, wenn er klappt. Die App liest die ganze Übung oder einen einzelnen Schritt vor. Mehr unter
+  [Üben](#üben).
 - **Quellen als Links**: Ein Schalter in den Einstellungen, anfangs aus. Ist er an, öffnen sich die Quellen unter
   Artikeln, Fragen und Übungen beim Antippen im Browser, meist bei doi.org oder auf amtlichen Seiten. Ist er aus, sind
   Quellen reiner Text, und die App geht dafür nie ins Internet.
@@ -300,16 +301,16 @@ funktionieren offline. Ins Internet geht die App nur in diesen Fällen:
 
 ## Inhalte
 
-Mitgeliefert (offline ab dem ersten Start): **Hundeerziehung – Grundwissen** mit 331 Fragen, 275 Spielinhalten,
-81 Hintergrund-Artikeln und 13 Übungen in zehn Kapiteln: So lernen Hunde · Belohnung, Timing & Marker · Signale &
+Mitgeliefert (offline ab dem ersten Start): **Hundeerziehung – Grundwissen** mit 359 Fragen, 298 Spielinhalten,
+90 Hintergrund-Artikeln und 18 Übungen in zehn Kapiteln: So lernen Hunde · Belohnung, Timing & Marker · Signale &
 Grundgehorsam · Leine & Spaziergang · Welpen & Junghunde · Körpersprache & Kommunikation · Stress, Angst &
-Wohlbefinden · Alltag & Zusammenleben · Problemverhalten verstehen · Trainingsansätze. Dazu kommen Links für 257 der
-274 Quellenangaben.
+Wohlbefinden · Alltag & Zusammenleben · Problemverhalten verstehen · Trainingsansätze. Dazu kommen Links für 283 der
+323 Quellenangaben.
 
 Online in der Bibliothek: **Mythen & Faktencheck** (34 Fragen, 26 Spielinhalte, 8 Artikel, Links für 35 der 38
 Quellenangaben) – auch als Beispiel dafür, wie Updates und neue Pakete ankommen.
 
-Beide Pakete sind in Version 3. Für die Suche bringen sie zusammen 133 Synonymgruppen mit. Auch ältere App-Versionen
+Beide Pakete sind in Version 3. Für die Suche bringen sie zusammen 144 Synonymgruppen mit. Auch ältere App-Versionen
 laden die Pakete: 0.10 und 0.11 ohne Übungen, Synonymgruppen und Quellen-Links, 0.9 zusätzlich ohne Artikel. Die
 Übungen gibt es erst ab 0.12. Steigst du danach auf 0.12 um, lädt die App das mitgelieferte Grundwissen beim ersten
 Start vollständig neu. Hat die ältere App ein Paket aus der Bibliothek schon in Version 3 geladen, bietet 0.12 dafür
@@ -329,9 +330,10 @@ brauchte, bekamen danach alle eine Schlussprüfung und eine gezielte Runde für 
 zeigte sich: In vielen Kurzfassungen fehlte der Hinweis, wann fachliche Hilfe nötig ist – er stand nur in „Mehr
 Tiefe“. In einer zweiten Stichprobe danach hatten 2 von 12 Artikeln noch eine inhaltliche Ungenauigkeit, keine davon
 sicherheitsrelevant. Version 3 stellt die Inhalte auf „Sichtweisen statt Belehrung“ um (Abschnitt 1.2 der Vorgabe)
-und bringt Neues: das Kapitel „Trainingsansätze“, weitere Artikel, die Übungen, die Synonymgruppen und die
-Quellen-Links. Auch diese Inhalte haben mehrere unabhängige KI-Prüfdurchgänge durchlaufen. Wie genau geprüft wurde und
-was das aussagt: [`content/SPEC.md`, Abschnitt 7](content/SPEC.md#7-so-wurden-die-mitgelieferten-inhalte-geprüft).
+und bringt Neues: das Kapitel „Trainingsansätze“, weitere Artikel, darunter neun rund um Beißen und Kauen, die
+Übungen, die Synonymgruppen und die Quellen-Links. Auch diese Inhalte haben mehrere unabhängige KI-Prüfdurchgänge
+durchlaufen. Wie genau geprüft wurde und was das aussagt:
+[`content/SPEC.md`, Abschnitt 7](content/SPEC.md#7-so-wurden-die-mitgelieferten-inhalte-geprüft).
 
 **Von einer Fachperson gegengelesen sind die Inhalte noch nicht, auch die Übungen nicht.** Unter „Über“ nennt die
 App die Hundetrainerin, von der Anregungen kamen. Gleich danach steht: „Die App stellt mehrere Trainingsansätze

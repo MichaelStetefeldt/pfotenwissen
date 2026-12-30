@@ -180,7 +180,8 @@ ist für alle Richtungen vertretbar, etwa „Frag eine Hundeschule, wie sie mit 
 
 Übungspläne zum Mitmachen, Schritt für Schritt, ab App-Version 0.12. Die App zeigt sie im Reiter „Üben“, nach
 Kapiteln geordnet. Jeder Schritt lässt sich abhaken, und die App liest die ganze Übung oder einen einzelnen Schritt
-vor. Version 3 bringt 13 Übungen: 10 im Kapitel „Signale & Grundgehorsam“ und 3 im Kapitel „Alltag & Zusammenleben“.
+vor. Version 3 bringt 18 Übungen: 10 im Kapitel „Signale & Grundgehorsam“, 5 im Kapitel „Alltag & Zusammenleben“ und
+3 im Kapitel „Welpen & Junghunde“.
 
 **Aufbau** (Format: [`README.md`](README.md)):
 
@@ -231,7 +232,7 @@ vor. Version 3 bringt 13 Übungen: 10 im Kapitel „Signale & Grundgehorsam“ u
 ## Synonymgruppen für die Suche
 
 Ab App-Version 0.12 findet die Suche im Wissen einen Artikel auch dann, wenn jemand ein anderes Wort benutzt als der
-Text, etwa „Schwanz“ statt „Rute“. Die Gruppen stehen im Feld `synonyms` eines Pakets. Version 3 bringt 133 davon
+Text, etwa „Schwanz“ statt „Rute“. Die Gruppen stehen im Feld `synonyms` eines Pakets. Version 3 bringt 144 davon
 mit.
 
 - Ohne `to` gelten alle `terms` in beide Richtungen. Mit `to` geht es nur von `terms` nach `to` (Einbahn-Verweis),
@@ -273,7 +274,7 @@ Links stehen getrennt im Feld `sourceLinks` des Pakets, geschlüsselt über den 
 
 Bücher ohne DOI bekommen keinen Link. Normen aus Rechtshinweisen kommen nicht als Quellen dazu. Ein Quelltext darf
 ohne Link bleiben, wenn sich keiner prüfen lässt: Links sind kein Grund, ein Inhalts-Update zurückzuhalten, und
-fehlende kommen später mit einem Update. In Version 3 haben 276 der 295 verschiedenen Quelltexte einen Link.
+fehlende kommen später mit einem Update. In Version 3 haben 302 der 344 verschiedenen Quelltexte einen Link.
 
 **Regeln:**
 - Höchstens ein Eintrag je Quelltext, mit 1–4 geprüften Links. Ein Text ohne geprüften Link bekommt keinen Eintrag,
@@ -378,9 +379,11 @@ KI-Durchgänge, und die Quellenprüfung stützte sich auf Abstracts und Kataloge
 
 ### Version 3
 
-Version 3 stellt die Inhalte auf die Grundsätze aus Abschnitt 1.2 um. Neu sind das Kapitel „Trainingsansätze“, 29
-weitere Artikel (zusammen 89 in elf Kapiteln), 96 weitere Fragen (zusammen 365), 13 Übungen, 133 Synonymgruppen und
-Links für 276 der 295 verschiedenen Quelltexte. Auch diese Inhalte haben mehrere unabhängige KI-Prüfdurchgänge
+Version 3 stellt die Inhalte auf die Grundsätze aus Abschnitt 1.2 um. Neu sind das Kapitel „Trainingsansätze“, 38
+weitere Artikel (zusammen 98 in elf Kapiteln), 124 weitere Fragen (zusammen 393), 18 Übungen, 144 Synonymgruppen und
+Links für 302 der 344 verschiedenen Quelltexte. Neun der Artikel und fünf der Übungen behandeln Beißen und Kauen nach
+Situation: Ihre Aussagen wurden recherchiert, in einem zweiten Durchgang nachgeprüft, soweit zugänglich am Original,
+und danach mit den übrigen Kapiteln abgeglichen. Auch diese Inhalte haben mehrere unabhängige KI-Prüfdurchgänge
 durchlaufen. Die Zahlen in den Tabellen oben gelten für Version 1 und 2. Von einer Fachperson gegengelesen ist auch
 Version 3 noch nicht.
 
