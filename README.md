@@ -310,7 +310,7 @@ Wohlbefinden · Alltag & Zusammenleben · Problemverhalten verstehen · Training
 Online in der Bibliothek: **Mythen & Faktencheck** (34 Fragen, 26 Spielinhalte, 8 Artikel, Links für 35 der 38
 Quellenangaben) – auch als Beispiel dafür, wie Updates und neue Pakete ankommen.
 
-Beide Pakete sind in Version 3. Für die Suche bringen sie zusammen 144 Synonymgruppen mit. Auch ältere App-Versionen
+Beide Pakete sind in Version 3. Für die Suche bringen sie zusammen 147 Synonymgruppen mit. Auch ältere App-Versionen
 laden die Pakete: 0.10 und 0.11 ohne Übungen, Synonymgruppen und Quellen-Links, 0.9 zusätzlich ohne Artikel. Die
 Übungen gibt es erst ab 0.12. Steigst du danach auf 0.12 um, lädt die App das mitgelieferte Grundwissen beim ersten
 Start vollständig neu. Hat die ältere App ein Paket aus der Bibliothek schon in Version 3 geladen, bietet 0.12 dafür

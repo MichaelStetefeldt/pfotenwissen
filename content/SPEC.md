@@ -159,7 +159,7 @@ Kurzfassung; „Mehr Tiefe“ klappt man bei Interesse auf. Die App kann Artikel
    höchstens mit einem Artikel.
 
 **Länge:** Kurzfassung (`summary` + `sections` + `tip`) 200–350 Wörter, also ein bis zwei Minuten Lesezeit;
-„Mehr Tiefe“ 200–400 Wörter. Je Kapitel 5–9 Artikel zu verschiedenen Kernthemen.
+„Mehr Tiefe“ 200–400 Wörter. Je Kapitel 5–11 Artikel zu verschiedenen Kernthemen.
 
 **Sprache:** Alles aus Abschnitt 2, dazu: kurze Sätze (höchstens etwa 20 Wörter), ein Gedanke pro Absatz, Fachbegriffe
 beim ersten Auftreten erklären, reiner Text ohne Markdown. Gut vorlesbar: Abkürzungen ausschreiben („zum Beispiel“
@@ -232,7 +232,7 @@ vor. Version 3 bringt 18 Übungen: 10 im Kapitel „Signale & Grundgehorsam“, 
 ## Synonymgruppen für die Suche
 
 Ab App-Version 0.12 findet die Suche im Wissen einen Artikel auch dann, wenn jemand ein anderes Wort benutzt als der
-Text, etwa „Schwanz“ statt „Rute“. Die Gruppen stehen im Feld `synonyms` eines Pakets. Version 3 bringt 144 davon
+Text, etwa „Schwanz“ statt „Rute“. Die Gruppen stehen im Feld `synonyms` eines Pakets. Version 3 bringt 147 davon
 mit.
 
 - Ohne `to` gelten alle `terms` in beide Richtungen. Mit `to` geht es nur von `terms` nach `to` (Einbahn-Verweis),
@@ -380,7 +380,7 @@ KI-Durchgänge, und die Quellenprüfung stützte sich auf Abstracts und Kataloge
 ### Version 3
 
 Version 3 stellt die Inhalte auf die Grundsätze aus Abschnitt 1.2 um. Neu sind das Kapitel „Trainingsansätze“, 38
-weitere Artikel (zusammen 98 in elf Kapiteln), 124 weitere Fragen (zusammen 393), 18 Übungen, 144 Synonymgruppen und
+weitere Artikel (zusammen 98 in elf Kapiteln), 124 weitere Fragen (zusammen 393), 18 Übungen, 147 Synonymgruppen und
 Links für 302 der 344 verschiedenen Quelltexte. Neun der Artikel und fünf der Übungen behandeln Beißen und Kauen nach
 Situation: Ihre Aussagen wurden recherchiert, in einem zweiten Durchgang nachgeprüft, soweit zugänglich am Original,
 und danach mit den übrigen Kapiteln abgeglichen. Auch diese Inhalte haben mehrere unabhängige KI-Prüfdurchgänge

@@ -178,6 +178,31 @@ class SearchQualityTest {
     }
 
     /**
+     * In an emergency nobody reads a list: the article that says what to do now comes first, whichever words come to mind.
+     * Some of them only the thesaurus knows („Luftnot“, „röchelt“, „Hundekampf“, „Schokolade“).
+     */
+    @Test
+    fun `in an emergency the article that helps comes first`() {
+        val dir = contentDir ?: return
+        val index = index(dir)
+        val emergencies = mapOf(
+            "hund-alltag-ar-009" to listOf(
+                "Atemnot", "Luftnot", "hund röchelt", "mein hund bekommt keine luft", "mein hund kriegt keine luft mehr", "hund ringt nach luft",
+                "hund erstickt was tun", "hund hat etwas im hals stecken", "ball steckt im hals", "hund hat faden verschluckt",
+            ),
+            "hund-alltag-ar-010" to listOf("von hund gebissen", "hund hat kind gebissen", "bisswunde blutet stark", "starke blutung"),
+            "hund-koerpersprache-ar-006" to listOf("hunde kämpfen", "hundekampf trennen"),
+            "hund-leine-ar-007" to listOf("hund hat schokolade gefressen", "hund hat rattengift gefressen", "hund hat giftköder gefressen"),
+            // Not an emergency: „Kampf“ inside another word must not lead there.
+            "hund-mythen-ar-001" to listOf("machtkampf", "rangkampf"),
+        )
+        for ((article, queries) in emergencies) for (query in queries) {
+            val first = index.search(query).hits.take(3).map { it.articleId }
+            assertEquals(article, first.firstOrNull(), "„$query“: $first")
+        }
+    }
+
+    /**
      * A spoken question of 274 characters whose actual problem comes last, after 20 other words. Measured with the v3
      * packs and their thesaurus: „Leinenreaktivität“ on place 2, „Warum Hunde an der Leine ziehen“ 4, „Lockere Leine üben“
      * 39, „Begegnungen an der Leine“ 40 (without the thesaurus 9, 4, 35 and 46). With the v2 packs the first of them stood

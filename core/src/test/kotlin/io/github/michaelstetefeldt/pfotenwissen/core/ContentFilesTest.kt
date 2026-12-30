@@ -93,6 +93,12 @@ class ContentFilesTest {
             for (exercise in pack.exercises) {
                 val steps = exercise.steps.map { it.id }
                 assertEquals(steps.size, steps.toSet().size, "${exercise.id}: doppelte Schritt-IDs")
+                // The app puts "Weiter, wenn: " in front of a criterion that does not start with it, and after the last
+                // step there is no next one: "Weiter, wenn: Geschafft, wenn …" was on the page and read aloud.
+                for (step in exercise.steps.dropLast(1)) {
+                    assertTrue(step.criterion.startsWith("Weiter, wenn "), "${exercise.id}#${step.id}: Kriterium ohne „Weiter, wenn“ am Anfang: „${step.criterion}“")
+                }
+                assertEquals("", exercise.steps.last().criterion, "${exercise.id}: Der letzte Schritt hat kein Kriterium")
                 val missing = exercise.articles.filterNot { it in articleIds }
                 assertTrue(missing.isEmpty(), "${exercise.id} verweist auf Artikel, die es in ${pack.id} nicht gibt: $missing")
             }

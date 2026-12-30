@@ -2845,7 +2845,7 @@
    "category": "leine",
    "question": "Gegen Fressen vom Boden setzen Hundeschulen auf verschiedene Wege, etwa Anzeigen, Tauschen oder ein Abbruchsignal. Was ist auf jedem dieser Wege sinnvoll, solange das Training noch nicht zuverlässig klappt?",
    "answers": [
-    "Den Hund unterwegs absichern, etwa mit Leine oder geübtem Maulkorb",
+    "Den Hund unterwegs absichern, etwa mit Leine oder geübtem Korbmaulkorb",
     "Den Hund frei laufen lassen, damit er aus schlechten Erfahrungen lernt",
     "Den Hund zu Hause ausschimpfen, wenn er unterwegs etwas gefressen hat",
     "Nichts weiter tun, weil Hunde Giftiges meist am Geruch erkennen"
@@ -5948,12 +5948,13 @@
    "correct": [
     2
    ],
-   "explanation": "Hunde regulieren ihre Körpertemperatur vor allem über Hecheln. Ein gut sitzender Korbmaulkorb lässt genug Platz, um das Maul zu öffnen, zu hecheln, zu trinken und Leckerli anzunehmen. Deshalb eignet er sich auch für längeres Tragen. Stoffmaulkörbe und Maulschlaufen halten das Maul weitgehend geschlossen und sind nur für sehr kurze Momente gedacht; bei Wärme oder Anstrengung können sie gefährlich werden.",
+   "explanation": "Hunde regulieren ihre Körpertemperatur vor allem über Hecheln. Ein gut sitzender Korbmaulkorb lässt genug Platz, um das Maul zu öffnen, zu hecheln, zu trinken und Leckerli anzunehmen. Deshalb eignet er sich auch für längeres Tragen. Stoffmaulkörbe und Maulschlaufen halten das Maul weitgehend geschlossen. Selbst kurz getragen können sie Atemnot und Panik auslösen und bei Wärme oder Anstrengung gefährlich werden.",
    "difficulty": 2,
    "tags": [
     "management",
     "alltag"
-   ]
+   ],
+   "source": "TVT (2026): Merkblatt Nr. 199: Tierschutzwidriges Zubehör für Hunde – Tierärztliche Vereinigung für Tierschutz"
   },
   {
    "id": "hund-alltag-mc-019",
@@ -15852,7 +15853,7 @@
     },
     {
      "heading": "Eingreifen: früh oder abwarten?",
-     "text": "Manche Trainerinnen und Trainer warten kurze Rangeleien ab, solange sich beide Hunde danach entspannen. Ein unsicherer Hund kann dabei aber schnell unter Druck geraten. Andere holen ihren Hund heraus, sobald ein Spiel einseitig wird. Das schützt, kann aber auch harmloses Spiel stören. Auf beiden Wegen gilt: ruhig bleiben, genau hinschauen und nie mit bloßen Händen zwischen raufende Hunde greifen. Ruf sie oder mach ein lautes Geräusch, bring sie danach getrennt unter und lass auch kleine Wunden tierärztlich ansehen. Nach einer Rauferei, bei häufigem Streit oder wenn dein Hund danach andere Hunde meidet, hol dir fachliche Hilfe."
+     "text": "Manche Trainerinnen und Trainer warten kurze Rangeleien ab, solange sich beide Hunde danach entspannen. Ein unsicherer Hund kann dabei aber schnell unter Druck geraten. Andere holen ihren Hund heraus, sobald ein Spiel einseitig wird. Das schützt, kann aber auch harmloses Spiel stören. Auf beiden Wegen gilt: ruhig bleiben, genau hinschauen und nie mit bloßen Händen zwischen raufende Hunde greifen. Ruf sie oder mach Lärm, ohne zu schreien, bring sie danach getrennt unter und lass auch kleine Wunden tierärztlich ansehen. Nach einer Rauferei, bei häufigem Streit oder wenn dein Hund andere Hunde meidet, hol dir fachliche Hilfe."
     },
     {
      "heading": "Derzeitiger Fachstandard",
@@ -15908,20 +15909,20 @@
      "heading": "Zuerst einschätzen, was der Hund will",
      "text": "Am häufigsten beachtet ein fremder Hund die Umgebung mehr als dich, schreibt die TVT (2006): Geh ruhig weiter. Sonst gilt, meist nach ihrem Rat:",
      "points": [
-      "Kind dabei: Stell dich davor. Es bleibt still stehen, schreit und rennt nicht.",
-      "Er kommt wedelnd näher, ohne zu starren: Magst du keinen Kontakt, wende dich ab und geh langsam weiter.",
-      "Er rennt dir beim Joggen nach: Bleib sofort stehen, dann verliert er bald das Interesse.",
+      "Kind dabei: Stell dich davor. Es steht still, schreit nicht und rennt nicht.",
+      "Er kommt wedelnd näher, ohne zu starren: Magst du keinen Kontakt, wende dich ab und geh weiter.",
+      "Er rennt dir beim Joggen nach: Bleib stehen, dann verliert er bald das Interesse.",
       "Er verfolgt dein Rad: Halt an, steig ab, bring es zwischen euch.",
       "Er droht an seinem Grundstück: Schau weg, lass die Arme hängen, dreh dich langsam seitlich ab."
      ]
     },
     {
      "heading": "Der seltene Ernstfall",
-     "text": "Greift ein Hund an, halt ihm Tasche oder Jacke zum Hineinbeißen hin. Renn nicht weg, schrei ihn nicht an, ruf um Hilfe. Stürzt du, roll dich ein und schütz Kopf und Hals. Hält er dich oder deinen Hund fest, reiß euch nicht los: Laut der britischen Hilfsorganisation PDSA packt er sonst eher fester zu. Spül Bisswunden aus. Lass sie am selben Tag ärztlich ansehen, sofort etwa bei Kindern, tiefen Wunden und Bissen in Hand oder Gesicht."
+     "text": "Greift ein Hund an, halt ihm Tasche oder Jacke zum Hineinbeißen hin. Renn nicht weg, schrei ihn nicht an, ruf um Hilfe. Stürzt du, roll dich ein und schütz Kopf und Hals. Hält er dich oder deinen Hund fest, reiß euch nicht los: Laut der britischen Hilfsorganisation PDSA packt er sonst eher fester zu. Blutet es stark, drück ein Tuch fest auf und ruf 112. Sonst spül die Wunde aus. Lass sie am selben Tag ärztlich ansehen, sofort etwa bei Kindern, tiefen Wunden und Bissen in Hand oder Gesicht."
     },
     {
      "heading": "Wenn dein eigener Hund beteiligt ist",
-     "text": "Kommt ein fremder Hund freundlich näher, geh mit lockerer Leine weiter. Rast er mit starrem Blick heran, hol deinen Hund hinter dich, rät die TVT. Dreh dem anderen die Schulter zu, ohne ihn anzusehen. Greif nie mit bloßen Händen zwischen raufende Hunde. Ruf sie oder mach Lärm, ohne zu schreien, trenn sie danach und lass auch kleine Wunden tierärztlich ansehen. Geht dein Hund auf jemanden los, ruf ihn ruhig ab und leine ihn an, sobald er reagiert. Hol dir fachliche Hilfe, nach ernstem Schnappen oder Beißen sofort."
+     "text": "Kommt ein Hund freundlich näher, geh mit lockerer Leine weiter. Rast er mit starrem Blick heran, hol deinen Hund hinter dich, rät die TVT. Dreh dem anderen die Schulter zu, ohne ihn anzusehen. Greif nie mit bloßen Händen zwischen raufende Hunde. Ruf sie oder mach Lärm, ohne zu schreien, trenn sie danach und lass auch kleine Wunden tierärztlich ansehen. Geht dein Hund auf jemanden los, ruf ihn ruhig ab und leine ihn an, sobald er reagiert."
     },
     {
      "heading": "Derzeitiger Fachstandard",
@@ -16228,7 +16229,7 @@
     },
     {
      "heading": "Was zu Aufregung und Ausflügen bekannt ist",
-     "text": "In einer US-Befragung ging es um 175 sehr aufgedrehte Hunde ab sechs Monaten (Shabelansky und Dowling-Guyer 2016). Beim Spielen oder Heimkommen nahmen knapp vier von zehn häufig etwas vom Menschen ins Maul, ohne wehzutun. Ruhte ihr Mensch sich aus, war es etwa jeder fünfte. Das passt zu Aufregung als Anlass, beruht aber nur auf Angaben der Menschen. Für eine Wiener Studie von 2020 fuhren 18 Beagles im Auto mit, die das nicht kannten. Eine Stunde nach einer zweistündigen Fahrt war das Stresshormon Cortisol im Speichel noch deutlich höher als davor. Auch Übelkeit könnte mitgespielt haben. Bei Tierheimhunden war es nach einem Ausflug höher, am Tag danach nicht mehr (Gunter und andere 2021). Mehr Cortisol muss nichts Schlechtes heißen: Es steigt auch bei Bewegung und bei Dingen, die Hunde gern tun. Wie lange dein Welpe zum Herunterkommen braucht, zeigt das nicht."
+     "text": "In einer US-Befragung ging es um 175 sehr aufgedrehte Hunde ab sechs Monaten (Shabelansky und Dowling-Guyer 2016). Beim Spielen oder Heimkommen nahmen knapp vier von zehn häufig Körperteile ihres Menschen ins Maul, ohne wehzutun. Ruhte ihr Mensch sich aus, war es etwa jeder fünfte. Das passt zu Aufregung als Anlass, beruht aber nur auf Angaben der Menschen. Für eine Wiener Studie von 2020 fuhren 18 Beagles im Auto mit, die das nicht kannten. Eine Stunde nach einer zweistündigen Fahrt war das Stresshormon Cortisol im Speichel noch deutlich höher als davor. Auch Übelkeit könnte mitgespielt haben. Bei Tierheimhunden war es nach einem Ausflug höher, am Tag danach nicht mehr (Gunter und andere 2021). Mehr Cortisol muss nichts Schlechtes heißen: Es steigt auch bei Bewegung und bei Dingen, die Hunde gern tun. Wie lange dein Welpe zum Herunterkommen braucht, zeigt das nicht."
     },
     {
      "heading": "Weggehen, bleiben und der „Wutanfall“",
@@ -16269,7 +16270,7 @@
      "heading": "Erst die Kraft, dann die Häufigkeit",
      "text": "Dein Welpe darf anfangs sanft an deiner Hand knabbern. Nur feste Bisse beenden kurz das Spiel. Klappt das, wird die Regel stufenweise strenger, bis keine Zähne mehr Haut berühren. So beschreiben es der Tierarzt Ian Dunbar (2007) und die US-Tierschutzorganisation ASPCA.",
      "points": [
-      "Dafür spricht: Er übt Beißhemmung, also seine Kraft zu dosieren. Das soll später vor schweren Bissen schützen, ist aber ungeprüft.",
+      "Dafür spricht: Dein Welpe übt Beißhemmung, dosiert also seine Kraft. Das soll später vor schweren Bissen schützen, ist aber ungeprüft.",
       "Dagegen spricht: Jede Person schätzt „zu fest“ anders ein, und die Regel ändert sich."
      ]
     },
@@ -16380,7 +16381,7 @@
      "text": "Eine eigene Studie zum Zwicken in Fersen und Hosenbeine ist nicht bekannt. Eine Beobachtungsstudie von 2001 filmte angehende Blindenführhunde beim Spielen zu Hause, im Alter von zwei bis etwa zwölf Monaten. Gegen das Beißen half es dort, wenn die Menschen nicht reagierten oder den Kontakt ablehnten. Das passt zum Stillhalten, sagt aber nicht, welcher Weg auf Dauer besser wirkt. Eine US-Studie von 2025 beobachtete Tierheimhunde jeweils in den ersten zehn Minuten des Spaziergangs. Auf 31 von 707 Spaziergängen packte einer die Leine. Alle, die das taten, waren höchstens drei Jahre alt. Anteilig am häufigsten waren es Hunde unter einem Jahr. Wann und warum Hunde das tun, ist laut dem Forschungsteam kaum untersucht. Familienhunde können sich anders verhalten. Vergleiche zwischen Stehenbleiben, Umlenken und Pause sind nicht bekannt. Auch zu diesen Wegen an der Leine fanden sich keine Studien:",
      "points": [
       "Zweite Leine: Packt er die eine, lässt du sie los und hältst ihn an der anderen. Das beendet das Zerren, doch er kann auch die zweite packen.",
-      "Kettenleine: Metall im Maul stört manche Hunde. Daran können aber Zähne abbrechen. Laut Dogs Trust (2022) bleibt die Ursache, und er kann sich mehr aufregen."
+      "Kettenleine: Metall im Maul stört manchen Hund. Daran können aber Zähne abbrechen. Laut Dogs Trust (2022) bleibt die Ursache, und er kann sich mehr aufregen."
      ]
     },
     {
@@ -16581,7 +16582,7 @@
     },
     {
      "heading": "Zähne und Kauen im Detail",
-     "text": "Hunde haben meist 28 Milchzähne und später 42 bleibende Zähne. Zuerst wechseln in der Regel die Schneidezähne, die Eckzähne folgen etwas später. Bleibt ein Milchzahn neben dem bleibenden stehen, kann das zu Problemen führen. Beim Kauen ist Vorsicht sinnvoll: Sehr harte Dinge wie Knochen oder Geweihstangen können Zähne abbrechen lassen. Allein bekommt er nur Kausachen, die er schon kennt und nicht zerlegen oder am Stück verschlucken kann. Große Stücke können sonst in der Speiseröhre oder im Darm stecken bleiben."
+     "text": "Hunde haben meist 28 Milchzähne und später 42 bleibende Zähne. Zuerst wechseln in der Regel die Schneidezähne, die Eckzähne folgen etwas später. Bleibt ein Milchzahn neben dem bleibenden stehen, kann das zu Problemen führen. Beim Kauen ist Vorsicht sinnvoll: Sehr harte Dinge wie Knochen oder Geweihstangen können Zähne abbrechen lassen. Allein bekommt dein Hund nur Kausachen, die er schon kennt und nicht zerlegen oder am Stück verschlucken kann. Große Stücke können sonst in der Speiseröhre oder im Darm stecken bleiben."
     },
     {
      "heading": "Was über Bewegung und Gelenke bekannt ist",
@@ -16769,7 +16770,7 @@
       "Entspannt: lockerer Körper, Maul locker und oft leicht geöffnet, weicher Blick mit eher mandelförmigen Augen, Ohren in gewohnter Haltung.",
       "Angespannt: steifer Körper, Maul fest geschlossen, starrer Blick, Ohren fest angelegt oder starr nach vorn gerichtet.",
       "Walauge: Dein Hund dreht den Kopf weg, hält den Blick aber auf etwas. Das Augenweiß zeigt sich dann als Halbmond.",
-      "Hört er beim Kauen auf und zeigt das Walauge, sobald du näher kommst, will er dich wahrscheinlich nicht nah haben. Bleib stehen oder geh ruhig weg.",
+      "Hält er beim Kauen inne und zeigt das Walauge, sobald du näher kommst, will er dich wahrscheinlich nicht nah haben. Bleib stehen oder geh ruhig weg.",
       "Zeigt er das öfter, knurrt er dabei oder leben Kinder bei euch, hol dir früh fachliche Hilfe."
      ]
     },
@@ -17129,7 +17130,7 @@
     },
     {
      "heading": "Grenzen des Wissens",
-     "text": "Fachlich diskutiert: Wie sich gutes und kippendes Spiel sicher unterscheiden lassen, ist wenig systematisch untersucht. Viele Merkmale, etwa das kurze Zurückhalten eines Hundes, stammen aus der Praxis und sind dort weit verbreitet. Achte deshalb nie nur auf ein einzelnes Zeichen, sondern auf den Verlauf: Wird das Spiel lockerer oder immer angespannter? Auch wie du raufende Hunde am besten trennst, ist kaum untersucht. Die britische Tierschutzorganisation Dogs Trust rät, erst zu rufen und sonst laut Lärm zu machen, aber nicht mit der Stimme (2026). Der US-Rassehundeverband AKC nennt außerdem Wasser, eine Decke über jedem Hund oder etwas Großes dazwischen (2026). Die Hunde an den Hinterbeinen wegzuziehen, ist für ihn der letzte Ausweg: Dabei bist du selbst am stärksten gefährdet."
+     "text": "Fachlich diskutiert: Wie sich gutes und kippendes Spiel sicher unterscheiden lassen, ist wenig systematisch untersucht. Viele Merkmale, etwa das kurze Zurückhalten eines Hundes, stammen aus der Praxis und sind dort weit verbreitet. Achte deshalb nie nur auf ein einzelnes Zeichen, sondern auf den Verlauf: Wird das Spiel lockerer oder immer angespannter? Auch wie du raufende Hunde am besten trennst, ist kaum untersucht. Die britische Tierschutzorganisation Dogs Trust rät, erst zu rufen und sonst ein lautes Geräusch zu machen, aber nicht mit der Stimme (2026). Der US-Rassehundeverband AKC nennt außerdem Wasser, eine Decke über jedem Hund oder etwas Großes dazwischen (2026). Die Hunde an den Hinterbeinen wegzuziehen, ist für ihn der letzte Ausweg: Dabei bist du selbst am stärksten gefährdet."
     }
    ],
    "sources": [
@@ -17166,7 +17167,7 @@
      "heading": "Was genau ist passiert?",
      "text": "Was manche Zwicken nennen, ist für andere ein Biss. Fünf Formen helfen beim Beschreiben:",
      "points": [
-      "Sanftes Knabbern: Er hat deine Hand locker im Maul, fast ohne Druck.",
+      "Sanftes Knabbern: Dein Hund hält deine Hand fast ohne Druck im Maul.",
       "Zwicken: Er kneift kurz mit den Vorderzähnen, oft im Spiel, manchmal als Warnung.",
       "Schnappen in die Luft: Oft ist das eine Warnung.",
       "Biss mit Loslassen: Er lässt gleich los.",
@@ -18143,7 +18144,7 @@
     },
     {
      "heading": "Der passende Maulkorb",
-     "text": "Hunde regulieren ihre Körpertemperatur vor allem über Hecheln. Ein gut sitzender Korbmaulkorb lässt genug Platz, damit dein Hund hecheln, trinken und Leckerli annehmen kann. Stoffmaulkörbe und Maulschlaufen halten das Maul weitgehend geschlossen. Sie sind nur für sehr kurze Momente gedacht und können bei Wärme oder Anstrengung gefährlich werden. Hat dein Hund gebissen, hol dir trotz Maulkorb sofort fachliche Hilfe."
+     "text": "Hunde regulieren ihre Körpertemperatur vor allem über Hecheln. Ein gut sitzender Korbmaulkorb lässt genug Platz, damit dein Hund hecheln, trinken und Leckerli annehmen kann. Stoffmaulkörbe und Maulschlaufen halten das Maul weitgehend geschlossen. Selbst kurz getragen können sie Atemnot und Panik auslösen und bei Wärme oder Anstrengung gefährlich werden. Hat dein Hund gebissen, hol dir trotz Maulkorb sofort fachliche Hilfe."
     },
     {
      "heading": "Gut gesichert und entspannt im Auto",
@@ -18172,7 +18173,8 @@
     }
    ],
    "sources": [
-    "Stiftung Warentest & Touring Club Schweiz (2018): Hundeboxen fürs Auto – Stiftung Warentest"
+    "Stiftung Warentest & Touring Club Schweiz (2018): Hundeboxen fürs Auto – Stiftung Warentest",
+    "TVT (2026): Merkblatt Nr. 199: Tierschutzwidriges Zubehör für Hunde – Tierärztliche Vereinigung für Tierschutz"
    ],
    "questions": [
     "hund-alltag-mc-017",
@@ -18255,7 +18257,7 @@
    "id": "hund-alltag-ar-009",
    "category": "alltag",
    "title": "Kauen: wozu es gut ist und wann es gefährlich wird",
-   "teaser": "Was sich zum Kauen eignet, was Zähne und Darm gefährdet und was du tust, wenn dein Hund Stoff oder Fäden verschluckt hat.",
+   "teaser": "Was sich zum Kauen eignet und was du sofort tust, wenn deinem Hund etwas im Hals steckt, er keine Luft bekommt oder Stoff verschluckt hat.",
    "summary": [
     "Kauen ist in jedem Alter normal: Hunde erkunden und beschäftigen sich damit.",
     "Geeignet ist, was groß genug ist, unter dem Daumennagel nachgibt und nicht splittert.",
@@ -18263,7 +18265,7 @@
    ],
    "sections": [
     {
-     "heading": "Verschluckt? Wann es eilt",
+     "heading": "Atemnot oder etwas verschluckt? Wann es eilt",
      "text": "Bekommt dein Hund keine Luft, gib ihm sofort bis zu fünf feste Schläge hinten oben auf den Brustkorb, neben der Wirbelsäule. Hilft das nicht, halte seinen Kopf tiefer als den Körper und mach weiter. Wird er bewusstlos, beginn mit Herzdruckmassage. Fahr danach sofort zur nächsten geöffneten Praxis, auch wenn er wieder atmet. Löse kein Erbrechen aus. Ruf bei Folgendem sofort Tierarztpraxis oder Notdienst an:",
      "points": [
       "Er würgt, speichelt stark oder erbricht mehrmals.",
@@ -18280,10 +18282,10 @@
      "heading": "Was sich zum Kauen eignet",
      "text": "Kein Kauartikel ist ganz ohne Risiko. Bleib bei Neuem dabei und achte auf Durchfall.",
      "points": [
-      "Größe: Er passt nicht ganz ins Maul.",
+      "Größe: Der Kauartikel passt nicht ganz ins Maul.",
       "Härte: Als Faustregel hinterlässt dein Daumennagel eine Delle. Geweih ist zu hart.",
-      "Haltbarkeit: Er splittert nicht und zerfällt nicht in große Stücke.",
-      "Allein: nur Bekanntes, das er nicht zerlegen oder verschlucken kann.",
+      "Haltbarkeit: kein Splittern, kein Zerfall in große Stücke.",
+      "Allein: nur Bekanntes, das dein Hund nicht zerlegen oder verschlucken kann.",
       "Tauschen: Gib für Reste und Verbotenes etwas Leckeres. Ziehst du, schluckt er womöglich schneller.",
       "Abstand: Knurrt oder erstarrt er, wenn du näher kommst, hol dir früh fachliche Hilfe."
      ]
@@ -18297,7 +18299,7 @@
    "deeper": [
     {
      "heading": "Wenn dein Hund zu ersticken droht",
-     "text": "Steckt etwas in den Atemwegen, zählen Minuten. Erste-Hilfe-Kurse für Hunde zeigen die Handgriffe. Zeichen sind Unruhe, Pfoten am Maul, ein gestreckter Hals, blasses oder bläuliches Zahnfleisch und vor allem fast lautlose oder quietschende Atemzüge. Hustet er noch kräftig, lass ihn husten. Die US-Tierschutzorganisation ASPCA rät, zuerst mit den Fingern im Maul nachzusehen (2026). Die tierärztliche Leitlinie RECOVER rät bei wachen Hunden davon ab und empfiehlt, gestützt fast nur auf Daten vom Menschen (2026):",
+     "text": "Steckt etwa ein Ball in den Atemwegen, zählen Minuten. Erste-Hilfe-Kurse für Hunde zeigen die Handgriffe. Zeichen sind Unruhe, Pfoten am Maul, ein gestreckter Hals, blasses oder bläuliches Zahnfleisch und vor allem fast lautlose oder quietschende Atemzüge. Hustet er kräftig, lass ihn husten. Die US-Tierschutzorganisation ASPCA rät, zuerst mit den Fingern im Maul nachzusehen (2026). Die tierärztliche Leitlinie RECOVER rät bei wachen Hunden davon ab und empfiehlt, gestützt fast nur auf Daten vom Menschen (2026):",
      "points": [
       "Wach: bis zu fünf Schläge neben die Wirbelsäule. Greif nicht ins Maul, er kann in Not zubeißen.",
       "Hilft das nicht: Kopf tiefer als den Körper halten und erneut schlagen, solange er wach ist.",
@@ -18308,7 +18310,7 @@
     },
     {
      "heading": "Beruhigt Kauen, und ist Saugen an Decken auffällig?",
-     "text": "Fachlich diskutiert: Eine australische Übersichtsarbeit sieht Kauen als Hilfe gegen Stress, gestützt vor allem auf Studien mit Menschen und Nagetieren (2025). Kauen kann die Erregung demnach senken oder steigern. In einem Versuch von 2023 waren 20 Hunde kurz allein. Mit einem Kauartikel wirkten sie anfangs ruhiger als mit einem Futterspielzeug. Wie es ihnen ganz ohne Beschäftigung ergangen wäre, blieb offen. Den Versuch bezahlte der Hersteller des Kauartikels. Einen allgemein anerkannten Fachstandard gibt es dazu bisher nicht. Auch gegen Zwicken ist Kauspielzeug kaum geprüft: 29 junge Hunde zwickten nach einer Woche damit nicht seltener (Sonowal und andere 2025). Saugen an Decken hält der US-Rassehundeverband AKC für unbedenklich, solange sich der Hund unterbrechen lässt und nicht stundenlang dabei bleibt (2026). Eine US-Studie zu 153 Dobermännern wertet es dagegen als auffällig (2007)."
+     "text": "Fachlich diskutiert: Eine australische Übersichtsarbeit sieht Kauen als Hilfe gegen Stress, gestützt vor allem auf Studien mit Menschen und Nagetieren (2025). Kauen kann die Erregung demnach senken oder steigern. In einem Versuch von 2023 waren 20 Hunde kurz allein. Mit einem Kauartikel wirkten sie anfangs ruhiger als mit einem Futterspielzeug. Wie es ihnen ohne Beschäftigung ergangen wäre, blieb offen. Den Versuch bezahlte der Hersteller des Kauartikels. Einen allgemein anerkannten Fachstandard gibt es dazu bisher nicht. Auch gegen Zwicken ist Kauspielzeug kaum geprüft: 29 junge Hunde zwickten nach einer Woche damit nicht seltener (Sonowal und andere 2025). Saugen an Decken hält der US-Rassehundeverband AKC für unbedenklich, solange sich der Hund unterbrechen lässt und nicht stundenlang dabei bleibt (2026). Eine US-Studie zu 153 Dobermännern wertet es dagegen als auffällig (2007)."
     },
     {
      "heading": "Zähne, Knochen, Stöcke und Stoff",
@@ -18490,18 +18492,18 @@
    "title": "Hundebiss: Wunde versorgen und wann du ärztliche Hilfe brauchst",
    "teaser": "Vom Hund gebissen: Was du zuerst tust, warum kleine Löcher täuschen und wann du sofort zum Arzt oder zur Ärztin solltest.",
    "summary": [
-    "Geh zuerst auf Abstand, dann spül die Bisswunde mehrere Minuten mit Wasser und Seife.",
+    "Geh auf Abstand, drück bei starker Blutung ein Tuch auf und ruf 112, sonst spül die Wunde mehrere Minuten mit Wasser und Seife.",
     "Ist die Haut durchgebissen, lass auch eine kleine Wunde am selben Tag ärztlich ansehen.",
     "Sofort ärztliche Hilfe brauchst du etwa bei Bisswunden an Hand oder Gesicht, bei Kindern, tiefen Wunden oder Fieber."
    ],
    "sections": [
     {
      "heading": "Erst Abstand, dann spülen",
-     "text": "Geh auf Abstand, am besten hinter eine Tür. Blutet es stark, drück ein sauberes Tuch fest auf die Wunde und ruf den Notruf 112. Sonst spül sie mehrere Minuten mit Wasser und Seife, ohne harten Strahl, und deck sie sauber ab. Lass Wundkleber weg. Nimm bei Handbissen Ringe ab, bevor die Finger anschwellen."
+     "text": "Geh auf Abstand, am besten hinter eine Tür. Blutet es stark, drück ein sauberes Tuch fest auf und ruf den Notruf 112. Sonst spül die Wunde mehrere Minuten mit Wasser und Seife, ohne harten Strahl, und deck sie sauber ab. Lass Wundkleber weg. Nimm bei Handbissen Ringe ab, bevor die Finger anschwellen."
     },
     {
      "heading": "Wann zum Arzt oder zur Ärztin?",
-     "text": "Oberflächliche Kratzer, etwa von Welpenzähnen, wäschst du aus und beobachtest sie. Ist die Haut durchgebissen, lass die Wunde am selben Tag ärztlich ansehen. Kleine Löcher täuschen: Ein Zahn kann tief eindringen, auch wenn es kaum blutet. Deshalb gehört auch ein gebissener Hund in die Tierarztpraxis. Sofort ärztliche Hilfe, notfalls im Spital (Notaufnahme), brauchst du hier:",
+     "text": "Oberflächliche Kratzer, etwa von Welpenzähnen, wasch aus und beobachte sie. Ist die Haut durchgebissen, lass die Wunde am selben Tag ärztlich ansehen. Kleine Löcher täuschen: Ein Zahn kann tief eindringen, auch wenn es kaum blutet. Deshalb gehört auch ein gebissener Hund in die Tierarztpraxis. Sofort ärztliche Hilfe, notfalls im Spital (Notaufnahme), brauchst du hier:",
      "points": [
       "Bisswunde an Hand, Fuß, Kopf, Gesicht, Hals, Genitalbereich oder Gelenk",
       "Tiefe, klaffende oder verschmutzte Wunde, taube oder schlecht bewegliche Finger",
@@ -18513,11 +18515,11 @@
     },
     {
      "heading": "Tetanus und Tollwut klären",
-     "text": "Lass deinen Schutz gegen Tetanus (Wundstarrkrampf) prüfen. Liegt die letzte Impfung mindestens fünf Jahre zurück, kann eine Auffrischung nötig sein. Tollwut ist bei Hunden in Deutschland, Österreich und der Schweiz sehr selten. Geschah der Vorfall im Ausland, oder kam der Hund in den letzten Monaten von dort? Wasch dann Bisse und Kratzer mindestens 15 Minuten und lass sofort ärztlich klären, ob du eine Schutzimpfung brauchst."
+     "text": "Lass deinen Tetanusschutz (Wundstarrkrampf) prüfen. Liegt die letzte Impfung mindestens fünf Jahre zurück, kann eine Auffrischung nötig sein. Tollwut ist bei Hunden im deutschsprachigen Raum sehr selten. Geschah es im Ausland, oder kam der Hund in den letzten Monaten von dort? Wasch dann Bisse und Kratzer mindestens 15 Minuten und lass sofort ärztlich klären, ob du eine Schutzimpfung brauchst."
     },
     {
      "heading": "Derzeitiger Fachstandard",
-     "text": "Derzeitiger Fachstandard (Stand: Dezember 2026): Die deutsche Impfkommission STIKO empfiehlt, den Tetanusschutz auch nach kleinen Verletzungen zu prüfen (2026). Über vorbeugende Antibiotika entscheidet die Arztpraxis. Leitlinien raten nur bei erhöhtem Infektionsrisiko dazu, etwa die des britischen Gesundheitsinstituts NICE (2020). Eine deutsche Übersichtsarbeit von 2024 rät grundsätzlich dazu. Gut belegt ist beides nicht."
+     "text": "Derzeitiger Fachstandard (Stand: Dezember 2026): Die deutsche Impfkommission STIKO empfiehlt, den Tetanusschutz auch nach kleinen Verletzungen zu prüfen (2026). Über vorbeugende Antibiotika entscheidet die Arztpraxis. Leitlinien raten nur bei erhöhtem Infektionsrisiko dazu, etwa vom britischen Gesundheitsinstitut NICE (2020). Eine deutsche Übersichtsarbeit von 2024 rät grundsätzlich dazu. Gut belegt ist beides nicht."
     }
    ],
    "tip": "Fotografier die Wunde, notier Zeit, Ort und Kontaktdaten und nimm deinen Impfnachweis mit. Hat dein Hund ernsthaft gebissen, hol auch für ihn sofort fachliche Hilfe.",
@@ -18933,7 +18935,7 @@
       "Leine: sicher, aber locker halten, umdrehen, ruhig außer Sicht gehen. Hat er schon dein Bein, steh still, zieh nicht.",
       "Zaun, Fenster oder Gitter: Abstand halten, nicht hineingreifen. Rufen, sobald der Auslöser weiterzieht.",
       "Zwei Hunde: einzeln wegrufen, getrennt ausruhen lassen.",
-      "Rauferei: rufen oder ein lautes Geräusch machen, nie mit bloßen Händen dazwischengreifen. Danach trennen, auch kleine Wunden ansehen lassen."
+      "Rauferei: rufen oder Lärm machen, ohne zu schreien; nie mit bloßen Händen dazwischengreifen. Danach trennen, auch kleine Wunden ansehen lassen."
      ]
     },
     {
@@ -18945,7 +18947,7 @@
      "text": "Derzeitiger Fachstandard (Stand: Dezember 2026): Einen allgemein anerkannten Fachstandard gibt es dazu bisher nicht. Der US-Tierklinikverband AAHA rät bei Aggression allgemein, Auslöser zu meiden, und warnt vor Strafe (2015). Manche unterbrechen das Starren mit einem scharfen Wort, das schnell wirken kann. Laut der US-Fachgesellschaft AVSAB kann Einschüchterung aber Aggression auslösen, auch umgelenkte (2008)."
     }
    ],
-   "tip": "Übe das Wegrufen vom Zaun, solange draußen nichts los ist: rufen, belohnen, wieder laufen lassen.",
+   "tip": "Übe das Wegrufen vom Zaun, solange draußen nichts los ist: rufen, belohnen, laufen lassen.",
    "deeper": [
     {
      "heading": "Wie gut ist das untersucht?",
@@ -19054,7 +19056,7 @@
    "summary": [
     "Vor einem Biss steht oft Nähe, die dem Hund zu viel wird: beim Ruhen, Fressen, Umarmen oder bei Schmerzen.",
     "Einfache Gewohnheiten können vorbeugen: ansprechen statt anfassen, Ruheplätze achten und aufhören, sobald er ausweicht.",
-    "Nach ernstem Schnappen oder Biss: sicher trennen, Wunden ärztlich ansehen und Schmerzen tierärztlich abklären lassen, sofort fachliche Hilfe holen."
+    "Nach ernstem Schnappen oder Biss: Trenn sicher, lass Wunden ärztlich ansehen und Schmerzen tierärztlich abklären, hol sofort fachliche Hilfe."
    ],
    "sections": [
     {
@@ -19137,14 +19139,14 @@
     },
     {
      "heading": "Nach einem Biss: was du sofort tust",
-     "text": "Schnappt oder beißt dein Hund, war er oft überfordert. Seine Warnsignale wurden übersehen oder reichten nicht. Kurz danach kann er leichter wieder zubeißen, schreibt die britische Tierschutzorganisation Dogs Trust (2026). Strafe kann Angst verstärken und Warnsignale unterdrücken, Abwarten lässt das Risiko bestehen. Geh so vor:",
+     "text": "Schnappt oder beißt dein Hund, war er oft überfordert. Warnsignale wurden übersehen, reichten nicht oder fehlten. Kurz danach kann er leichter wieder zubeißen, schreibt die britische Tierschutzorganisation Dogs Trust (2026). Strafe kann Angst verstärken und Warnsignale unterdrücken, Abwarten lässt das Risiko bestehen. Geh so vor:",
      "points": [
       "Ruf ihn ruhig hinter eine Tür, ohne ihn am Halsband zu packen. Lass ihn dort in Ruhe.",
       "Blutet es stark, drück ein Tuch fest auf und ruf 112. Sonst spül die Wunde mehrere Minuten mit Wasser und Seife. Gib Kontaktdaten weiter.",
       "Lass die Wunde am selben Tag ärztlich ansehen, sofort etwa bei Kindern, tiefen Wunden und Bissen in Hand oder Gesicht.",
       "Hol dir sofort Hilfe: in einer Tierarztpraxis für Verhaltensmedizin oder bei qualifizierten Fachleuten.",
       "Lass Schmerzen tierärztlich abklären.",
-      "Bis dahin: draußen Leine, bei Besuch ein eigener Raum. Ein geübter Maulkorb schützt zusätzlich."
+      "Bis dahin: draußen Leine, bei Besuch ein eigener Raum. Ein geübter Korbmaulkorb schützt zusätzlich."
      ]
     },
     {
@@ -20861,7 +20863,7 @@
    ],
    "alternatives": [
     "Ruhige Nähe mit Körperkontakt: Du setzt dich zu ihm, sprichst leise und streichelst langsam. Vorteil: In einer kleinen Studie mit zwölf Beagles sank beim Wiedersehen ein Stresshormon mit Berührung stärker als mit Worten allein. Nachteil: Berührung dreht manche Welpen weiter auf.",
-    "Laufstall oder offene Box: Sein Bett steht abgegrenzt vom Trubel. Vorteil: Kinder bleiben draußen. Nachteil: Kommt er nicht heraus, kann ihn das stressen. Laut der deutschen Tierärztlichen Vereinigung für Tierschutz TVT sind geschlossene Boxen tierschutzwidrig, Laufställe je nach Anwendung (2026).",
+    "Laufstall oder offene Box: Sein Bett steht abgegrenzt vom Trubel. Vorteil: Kinder bleiben draußen. Nachteil: Kommt er nicht heraus, kann ihn das stressen. Laut der deutschen Tierärztlichen Vereinigung für Tierschutz TVT können Boxen und Laufställe je nach Anwendung tierschutzwidrig sein (2026).",
     "Erst kurz im Garten rennen lassen: Laut der britischen Tierschutzorganisation Dogs Trust werden Hunde so Energie los. Vorteil: In einer kleinen Studie waren erwachsene Tierheimhunde nach Spiel etwas ruhiger als andere nach kurzem Gassigehen. Nachteil: Ein übermüdeter Welpe kann dabei wilder werden."
    ],
    "expectation": "Das ist vor allem Erfahrungswissen. Manche Welpen schlafen nach wenigen Minuten, andere brauchen deutlich länger. Eine Dauer, die für alle passt, ist nicht bekannt. Die Zeiten hier sind Richtwerte. Rechne eher mit Wochen als mit Tagen. Überfordert dich das manchmal, geht es vielen anderen auch so.",
@@ -21017,8 +21019,7 @@
     {
      "id": "s6",
      "title": "Ein Erwachsener spielt das rennende Kind",
-     "text": "Dein Welpe ist am Brustgeschirr angeleint und bei dir. Ein Erwachsener geht mit viel Abstand vorbei. Später läuft er schneller, zuletzt quietscht er dabei auch. Schaut dein Welpe hin und bleibt bei dir, belohn ihn. Will er hinterher, war es zu nah oder zu wild. Rennen echte Kinder, sichern weiter Gitter oder Leine, und ein Erwachsener passt auf.",
-     "criterion": "Geschafft, wenn er in 8 von 10 Durchgängen locker bei dir bleibt."
+     "text": "Dein Welpe ist am Brustgeschirr angeleint und bei dir. Ein Erwachsener geht mit viel Abstand vorbei. Später läuft er schneller, zuletzt quietscht er dabei auch. Schaut dein Welpe hin und bleibt bei dir, belohn ihn. Klappt das 8 von 10 Mal, habt ihr es geschafft. Will er hinterher, war es zu nah oder zu wild. Rennen echte Kinder, sichern weiter Gitter oder Leine, und ein Erwachsener passt auf."
     }
    ],
    "rules": [
@@ -22805,6 +22806,46 @@
     "VPG",
     "Schutzhundesport",
     "Gebrauchshundesport"
+   ]
+  },
+  {
+   "terms": [
+    "Atemnot",
+    "Luftnot",
+    "röcheln",
+    "kriegt keine Luft",
+    "ringt nach Luft"
+   ],
+   "to": [
+    "ersticken"
+   ]
+  },
+  {
+   "terms": [
+    "Hundekampf",
+    "Hunde kämpfen",
+    "kämpfende Hunde"
+   ],
+   "to": [
+    "Rauferei",
+    "raufen"
+   ]
+  },
+  {
+   "terms": [
+    "Vergiftung",
+    "vergiftet",
+    "giftig",
+    "Rattengift",
+    "Schokolade",
+    "Trauben",
+    "Weintrauben",
+    "Rosinen",
+    "Zwiebel",
+    "Xylit"
+   ],
+   "to": [
+    "Gift"
    ]
   }
  ],

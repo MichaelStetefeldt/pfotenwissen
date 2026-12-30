@@ -71,8 +71,8 @@ class BundledContentTest {
             val chapters = container.articles.observeChapters(topic.id).first()
             assertEquals(expectedChapters.size, chapters.size, "articles for every chapter of the bundled packs that has some")
             assertEquals(expectedChapters, chapters.associate { c -> c.categoryId to c.articles.map { it.id } }, "the articles of each chapter")
-            // Checked again for v3 (December 2026): 8 or 9 articles per chapter, 3 sentences "Das Wichtigste in Kürze"
-            // each, a short version of 244 to 351 words (1 or 2 minutes), every question of the bundled pack with an article.
+            // Checked again for v3 (December 2026): 8 to 11 articles per chapter, 3 sentences "Das Wichtigste in Kürze"
+            // each, a short version of 244 to 350 words (1 or 2 minutes), every question of the bundled pack with an article.
             assertTrue(chapters.all { it.articles.size >= 5 }, chapters.joinToString { "${it.title}: ${it.articles.size}" })
             for (item in chapters.flatMap { it.articles }) {
                 val article = assertNotNull(container.articles.observeArticle(item.id).first(), "${item.id} opens")

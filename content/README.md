@@ -263,10 +263,10 @@ getrennt von den Texten, geschlüsselt über den exakten Quelltext. Beispiele au
 
 | Art | Spiele | Felder |
 |---|---|---|
-| `truefalse` | Blitzrunde | `statement`, `isTrue`, `explanation` |
+| `truefalse` | Blitzrunde, Snooker-Quiz | `statement`, `isTrue`, `explanation` |
 | `pairs` | Memory | `term` (≤ 26 Zeichen), `definition` (≤ 64 Zeichen) |
-| `categorize` | Fließband, Klötzchen-Regen, Sortierkörbe | `title`, `categories` (2–3), `items` [`text`, `category` (Index), `why`] |
-| `sequences` | Reihenfolge | `title`, `instruction`, `steps` (4–6, in richtiger Reihenfolge – die App mischt) |
+| `categorize` | Fließband, Klötzchen-Regen, Sortierkörbe | `title`, `categories` (2–3), `items` [`text`, `category` (Index), `why`], `explanation` |
+| `sequences` | Reihenfolge | `title`, `instruction`, `steps` (4–6, in richtiger Reihenfolge – die App mischt), `explanation` |
 | `scenarios` | Hund verstehen | `title`, `situation`, `question`, `options` (3–4), `correct` (Index), `explanation` |
 
 Jedes Spielelement hat außerdem `id`, `category` und `tags`.
