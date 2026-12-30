@@ -131,14 +131,7 @@ private class TreatsTable(private val session: RelaxSession) {
     fun finish() {
         // Whoever takes back a move with the other thumb in the same moment plays on.
         if (!state.stuck) return
-        session.finish(
-            RelaxOutcome(
-                headline = "${state.points} Punkte",
-                solved = state.highest >= TreatsState.GOAL,
-                detail = "Größte Zahl: ${state.highest}",
-                value = state.points,
-            ),
-        )
+        session.finish(state.outcome())
     }
 
     private fun change(next: TreatsState, motion: Motion?, news: TreatsNews) {
@@ -153,6 +146,13 @@ private class TreatsTable(private val session: RelaxSession) {
         news = if (next.spoken == news.spoken) next.copy(spoken = next.spoken + "\u200B") else next
     }
 }
+
+internal fun TreatsState.outcome() = RelaxOutcome(
+    headline = "$points Punkte",
+    solved = highest >= TreatsState.GOAL,
+    detail = "Größte Zahl: $highest",
+    value = points,
+)
 
 /** What the last action did: a short line to see and the whole of it for TalkBack. [happy] for the first 2048. */
 private data class TreatsNews(val shown: String, val spoken: String = shown, val happy: Boolean = false) {

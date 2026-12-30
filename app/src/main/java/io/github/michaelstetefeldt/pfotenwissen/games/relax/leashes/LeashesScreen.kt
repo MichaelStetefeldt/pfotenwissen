@@ -150,14 +150,14 @@ private fun roomOn(width: Dp, height: Dp): Room {
     }
 }
 
-private fun startPlay(session: RelaxSession): LeashesPlay {
+internal fun startPlay(session: RelaxSession): LeashesPlay {
     val variant = session.variant ?: LeashesGame.variants.first()
     val puzzle = LeashPuzzle.generate(dogs = variant.id.toInt(), seed = session.seed)
     val state = session.saved?.let { LeashesState.decode(it, puzzle) } ?: LeashesState(puzzle)
     return LeashesPlay(state) { session.save(it.encode()) }
 }
 
-private fun outcome(state: LeashesState) = RelaxOutcome(
+internal fun outcome(state: LeashesState) = RelaxOutcome(
     headline = "Alle Leinen sind frei!",
     solved = true,
     detail = if (state.moves == 1) "Mit 1 Zug" else "Mit ${state.moves} Zügen",
@@ -184,10 +184,10 @@ private fun Status(play: LeashesPlay, room: Room) {
             Text("Züge: ${play.state.moves}", style = style)
         }
     } else {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.fillMaxWidth()) {
+            Box {
                 for (longest in LONGEST_LINES) Text(longest, Modifier.alpha(0f).clearAndSetSemantics {}, style = style)
-                Text(line, lineModifier, style = style, textAlign = TextAlign.Center)
+                Text(line, lineModifier, style = style)
             }
             if (room.forMoves) Text("Züge: ${play.state.moves}", style = style)
         }

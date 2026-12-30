@@ -106,7 +106,7 @@ class PilesLayoutTest {
         assertTextsFit("Gedrückt halten: Beutel hinlegen")
         field(1, 1).performSemanticsAction(SemanticsActions.OnClick)
         assertTextsFit("Noch 7 Häufchen", "Reingetreten: 1", "Ups, reingetreten. Schuhe abwischen, weiter geht’s.")
-        choose(1, 2, "Beutel")
+        choose(1, 2, "Beutel hinlegen")
         field(1, 2).performSemanticsAction(SemanticsActions.OnClick)
         assertTextsFit("Hier liegt ein Beutel. Halten nimmt ihn weg.")
         compose.onNodeWithText("Beutel").performClick()

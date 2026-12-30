@@ -46,6 +46,13 @@ interface RelaxGame {
      */
     @Composable
     fun Play(session: RelaxSession, settings: GameSettings)
+
+    /**
+     * How a game that was left ends when a new one takes its place: what the player reached in it still counts, such as its
+     * best value or that it was solved (left in the short pause before the result). [left] is what [Play] would go on with.
+     * Null if there is nothing to count.
+     */
+    fun endOf(left: RelaxSession): RelaxOutcome?
 }
 
 /** The project a game's rules were taken from; [work], [author] and [license] are named on the start page. */

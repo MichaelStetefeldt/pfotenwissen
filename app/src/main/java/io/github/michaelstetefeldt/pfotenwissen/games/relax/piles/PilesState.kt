@@ -48,6 +48,13 @@ internal object PilesTexts {
 
     fun place(index: Int): String = "Reihe ${index / MEADOW_COLUMNS + 1}, Spalte ${index % MEADOW_COLUMNS + 1}"
 
+    /** What [action] does to a closed field. For TalkBack and switches: the switch above the meadow only says "Beutel". */
+    fun action(action: TapMode, cover: Cover): String = when {
+        action == TapMode.LOOK -> action.label
+        cover == Cover.BAG -> "Beutel wegnehmen"
+        else -> "Beutel hinlegen"
+    }
+
     /** [number] counts for an open field. */
     fun state(cover: Cover, number: Int): String = when (cover) {
         Cover.CLOSED -> "zu"

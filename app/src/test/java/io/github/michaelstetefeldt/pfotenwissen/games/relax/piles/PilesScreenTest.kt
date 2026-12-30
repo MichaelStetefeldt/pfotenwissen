@@ -171,7 +171,7 @@ class PilesScreenTest {
             val found = around.count { states[it] == "Beutel" }
             if (closed.isEmpty()) continue
             if (found == number) return index to "Rundherum nachsehen"
-            if (found + closed.size == number) return closed.first() to "Beutel"
+            if (found + closed.size == number) return closed.first() to "Beutel hinlegen"
         }
         return null
     }
@@ -183,8 +183,8 @@ class PilesScreenTest {
         shown("Reingetreten: 1")
         compose.onNodeWithText("Nachsehen").assertIsSelected()
         assertEquals("Häufchen, hineingetreten" to NOTHING, stateOf(1, 1) to offers(1, 1))
-        assertEquals("zu" to listOf("Nachsehen", "Beutel", "Beutel"), stateOf(1, 2) to offers(1, 2))
-        assertEquals("Beutel" to listOf("Nachsehen", "Beutel", "Beutel"), stateOf(2, 3) to offers(2, 3))
+        assertEquals("zu" to listOf("Nachsehen", "Beutel hinlegen", "Beutel hinlegen"), stateOf(1, 2) to offers(1, 2))
+        assertEquals("Beutel" to listOf("Nachsehen", "Beutel wegnehmen", "Beutel wegnehmen"), stateOf(2, 3) to offers(2, 3))
         assertEquals("offen, nichts rundherum" to NOTHING, stateOf(3, 1) to offers(3, 1))
         assertEquals("offen, 3 Häufchen rundherum" to NOTHING, stateOf(2, 2) to offers(2, 2), "only two of the three are found")
         assertEquals("offen, 1 Häufchen rundherum" to listOf("Rundherum nachsehen", null), stateOf(3, 3) to offers(3, 3))
@@ -193,7 +193,8 @@ class PilesScreenTest {
         compose.onNodeWithText("Beutel").performClick()
         shown("Gedrückt halten: nachsehen")
         assertEquals(emptyList(), announced())
-        assertEquals(listOf("Beutel", "Nachsehen", "Nachsehen"), offers(1, 2))
+        assertEquals(listOf("Beutel hinlegen", "Nachsehen", "Nachsehen"), offers(1, 2))
+        assertEquals(listOf("Beutel wegnehmen", "Nachsehen", "Nachsehen"), offers(2, 3))
         assertEquals(listOf("Rundherum nachsehen", null), offers(3, 3))
         assertEquals(emptyList(), saves, "the switch is no move")
     }
@@ -202,7 +203,7 @@ class PilesScreenTest {
     fun aNumberOpensTheRestAroundIt() {
         play(storedMeadow("BBCCCCCC", "cooooooc"))
         assertEquals(NOTHING, offers(2, 2))
-        choose(1, 3, "Beutel")
+        choose(1, 3, "Beutel hinlegen")
         assertEquals(emptyList(), announced())
         assertEquals("Rundherum nachsehen", offers(2, 2).first())
         tap(2, 2)
@@ -229,22 +230,22 @@ class PilesScreenTest {
     @Test
     fun moreBagsThanPiles() {
         play()
-        for (column in 1..7) choose(1, column, "Beutel")
+        for (column in 1..7) choose(1, column, "Beutel hinlegen")
         shown("Noch 1 Häufchen")
         assertEquals(emptyList(), announced(), "everybody expects a bag to count")
-        for (column in 1..2) choose(2, column, "Beutel")
+        for (column in 1..2) choose(2, column, "Beutel hinlegen")
         shown("1 Beutel zu viel")
-        choose(2, 3, "Beutel")
+        choose(2, 3, "Beutel hinlegen")
         shown("2 Beutel zu viel")
         assertEquals(listOf("2 Beutel zu viel"), announced())
-        for (column in 1..3) choose(1, column, "Beutel")
+        for (column in 1..3) choose(1, column, "Beutel wegnehmen")
         shown("Noch 1 Häufchen")
     }
 
     @Test
     fun theLastBagIsNotTheEnd() {
         play(storedMeadow("BBBBBBBC", "cccooooo"))
-        choose(1, 8, "Beutel")
+        choose(1, 8, "Beutel hinlegen")
         shown("Noch 0 Häufchen")
         assertEquals(listOf("Öffne noch 3 saubere Felder, dann ist alles abgesucht."), announced())
         tap(2, 1)
@@ -329,7 +330,7 @@ class PilesScreenTest {
     fun goingOnFindsTheSameMeadow() {
         play(size = MeadowSize.CITY_PARK)
         tap(3, 3)
-        choose(16, 8, "Beutel")
+        choose(16, 8, "Beutel hinlegen")
         val left = everyField { it[SemanticsProperties.StateDescription] }
         assertEquals("Beutel", left.last())
         // The same session on a new screen.
@@ -452,7 +453,7 @@ class PilesScreenTest {
         compose.mainClock.advanceTimeByFrame()
         assertEquals("offen, nichts rundherum", stateOf(4, 7))
         // A quick player: the next move comes before the grass is gone.
-        choose(8, 1, "Beutel")
+        choose(8, 1, "Beutel hinlegen")
         return List(12) { look(4, 7).also { compose.mainClock.advanceTimeBy(32) } }
     }
 

@@ -3,25 +3,34 @@ package io.github.michaelstetefeldt.pfotenwissen.ui.games
 import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
+import io.github.michaelstetefeldt.pfotenwissen.data.repo.RelaxEntry
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.RelaxRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.SavedRelaxGame
 import io.github.michaelstetefeldt.pfotenwissen.games.GameSettings
 import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxGames
 import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxOutcome
+import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxRecord
 import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxSession
+import io.github.michaelstetefeldt.pfotenwissen.games.relax.piles.storedMeadow
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.PfotenwissenTheme
 import org.junit.Before
 import org.junit.Rule
@@ -30,6 +39,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -77,6 +87,28 @@ class RelaxHostScreenTest {
         compose.onNodeWithText("Spielregeln nach „Untangle“ von Simon Tatham (MIT-Lizenz).").performScrollTo().assertIsDisplayed()
     }
 
+    /** Some rules are longer than a small phone is high: nobody would look for the button below the edge. */
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun theFirstTimeTheStartStaysInSight() {
+        val games = RelaxGames.all.map { viewModel(it.id) }
+        var index by mutableIntStateOf(0)
+        compose.setContent {
+            val vm = games[index]
+            val state by vm.state.collectAsState()
+            key(index) {
+                PfotenwissenTheme { RelaxHostScreen(vm.game, state, GameSettings(reduceMotion = false, haptics = false), vm::choose, vm::start, vm::resume, onClose = {}) }
+            }
+        }
+        val screen = compose.onRoot().getUnclippedBoundsInRoot()
+        for (i in games.indices) {
+            index = i
+            compose.waitForIdle()
+            val button = compose.onNodeWithText("Los geht’s").getUnclippedBoundsInRoot()
+            assertTrue(button.bottom <= screen.bottom, "${games[i].game?.title}: $button in $screen")
+        }
+    }
+
     @Test
     fun whoKnowsTheGameSeesTheButtonsFirst() {
         relax.record(game.id, RelaxOutcome("Fertig", solved = true))
@@ -94,7 +126,7 @@ class RelaxHostScreenTest {
         val vm = viewModel()
         show(vm)
         compose.onNodeWithText("10 Hunde").performScrollTo().performClick().assertIsSelected()
-        compose.onNodeWithText("Los geht’s").performScrollTo().performClick()
+        compose.onNodeWithText("Los geht’s").performClick()
         compose.waitForIdle()
         assertEquals("10", vm.session.variant?.id)
         assertEquals("10", viewModel().intro.variant?.id)
@@ -126,6 +158,43 @@ class RelaxHostScreenTest {
         assertEquals("alt", relax.entry(game.id).saved?.state)
         vm.session.save("neu")
         assertEquals(SavedRelaxGame("neu", vm.session.seed, "6"), relax.entry(game.id).saved)
+    }
+
+    /** In "Leckerli 2048" only a board on which nothing moves any more has a result. Whoever leaves before has points all the same. */
+    @Test
+    fun whatWasReachedInTheReplacedGameStillCounts() {
+        val id = "leckerli2048"
+        relax.save(id, SavedRelaxGame("1|1023|20480:b100000000000000", 5, null))
+        val vm = viewModel(id).apply { start() }
+        assertEquals(RelaxRecord(), relax.entry(id).record, "it can still go on")
+        vm.session.save("neu")
+        vm.session.save("weiter")
+        assertEquals(RelaxEntry(RelaxRecord(solved = 1, best = 20480), saved = SavedRelaxGame("weiter", vm.session.seed, null)), relax.entry(id))
+        assertEquals("Bestwert: 20480 Punkte", viewModel(id).intro.recordLine)
+    }
+
+    /** In "Vorsicht, Häufchen!" no move can be taken back, and the first one of a new game drops the one that was left. */
+    @Test
+    fun aDoubleTapOnTheStartIsNoMove() {
+        val left = SavedRelaxGame(storedMeadow("CCCCCCCC", "cooooooo"), 5, "vorgarten")
+        relax.save("haeufchen", left)
+        show(viewModel("haeufchen"))
+        val button = compose.onNodeWithText("Neues Spiel").performScrollTo()
+        val finger = button.fetchSemanticsNode().boundsInRoot.center
+        fun tap() = compose.onRoot().performTouchInput { click(finger) }
+
+        compose.mainClock.autoAdvance = false
+        tap()
+        compose.mainClock.advanceTimeBy(150)
+        compose.onNodeWithText("Noch 8 Häufchen").assertIsDisplayed()
+        tap()
+        compose.mainClock.advanceTimeBy(100)
+        assertEquals(left, relax.entry("haeufchen").saved)
+
+        compose.mainClock.advanceTimeBy(300)
+        tap()
+        compose.mainClock.advanceTimeBy(100)
+        assertNotEquals(left, relax.entry("haeufchen").saved, "a tap a little later is a move")
     }
 
     @Test

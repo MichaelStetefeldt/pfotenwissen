@@ -5,6 +5,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxOutcome
 import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -108,6 +109,9 @@ internal class PatienceState(private val session: RelaxSession) {
         tip = null
         note = null
     }
+
+    /** Only for a game that is [won][Board.isWon]. */
+    fun outcome() = RelaxOutcome("Die Patience ist aufgegangen!", solved = true, detail = "Mit ${round.moves} Zügen")
 
     private fun goTo(next: PatienceRound) {
         forgetNote()

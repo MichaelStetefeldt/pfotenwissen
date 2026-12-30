@@ -35,4 +35,6 @@ object PatienceGame : RelaxGame {
 
     @Composable
     override fun Play(session: RelaxSession, settings: GameSettings) = PatienceScreen(session, settings)
+
+    override fun endOf(left: RelaxSession) = PatienceState(left).takeIf { it.board.isWon }?.outcome()
 }

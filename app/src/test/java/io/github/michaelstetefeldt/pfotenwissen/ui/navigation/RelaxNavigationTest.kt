@@ -3,17 +3,26 @@ package io.github.michaelstetefeldt.pfotenwissen.ui.navigation
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -22,6 +31,7 @@ import io.github.michaelstetefeldt.pfotenwissen.data.repo.RelaxRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.SavedRelaxGame
 import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxGames
 import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxOutcome
+import io.github.michaelstetefeldt.pfotenwissen.games.relax.piles.storedMeadow
 import io.github.michaelstetefeldt.pfotenwissen.ui.LocalAppContainer
 import io.github.michaelstetefeldt.pfotenwissen.ui.practice.PracticeFixtures
 import io.github.michaelstetefeldt.pfotenwissen.ui.theme.PfotenwissenTheme
@@ -44,6 +54,12 @@ class RelaxNavigationTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private lateinit var app: AppContainer
+    private var vibrations = 0
+    private val feedback = object : HapticFeedback {
+        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+            vibrations++
+        }
+    }
 
     @Before
     fun setUp() {
@@ -51,7 +67,7 @@ class RelaxNavigationTest {
         app = PracticeFixtures.app(context)
         compose.setContent {
             PfotenwissenTheme {
-                CompositionLocalProvider(LocalAppContainer provides app) { AppNavigation() }
+                CompositionLocalProvider(LocalAppContainer provides app, LocalHapticFeedback provides feedback) { AppNavigation() }
             }
         }
         waitFor("Lernen")
@@ -111,6 +127,64 @@ class RelaxNavigationTest {
         waitFor("Zum Abschalten")
         choice("Zum Abschalten").assertIsSelected()
     }
+
+    /** Its start page would only offer a new game. */
+    @Test
+    fun aGameWhoseVariantNoLongerExistsIsNotCalledStarted() {
+        app.relax.save("leinensalat", SavedRelaxGame("alt", 5, "99"))
+        openRelax()
+        assertEquals(false, shown("Angefangen"))
+    }
+
+    private fun goOnWith(title: String) {
+        openRelax()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(title))
+        compose.onNodeWithText(title).performClick()
+        waitFor("Weiterspielen")
+        compose.onNodeWithText("Weiterspielen", substring = true).performClick()
+        compose.waitForIdle()
+    }
+
+    /** The game still fades out then, but the tap is meant for the list. */
+    @Test
+    fun aTapRightAfterBackIsNoMove() {
+        val left = SavedRelaxGame(storedMeadow("CCCCCCCC", *Array(7) { "cccccccc" }), 5, "vorgarten")
+        app.relax.save("haeufchen", left)
+        goOnWith("Vorsicht, Häufchen!")
+        compose.mainClock.advanceTimeBy(500)
+        // In the middle: a page that goes shrinks to there.
+        val field = compose.onNodeWithContentDescription("Reihe 5, Spalte 5").fetchSemanticsNode().boundsInRoot.center
+        compose.mainClock.autoAdvance = false
+        systemBack()
+        compose.mainClock.advanceTimeBy(200)
+        compose.onNodeWithContentDescription("Reihe 5, Spalte 5").assertExists()
+        compose.onRoot().performTouchInput { click(field) }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertEquals(left, app.relax.entry("haeufchen").saved)
+    }
+
+    /** The step onto a treat in "Langer Dackel": does he glide there, and how often does the phone vibrate? */
+    private fun stepOntoATreat(reduceMotion: Boolean, haptics: Boolean): Pair<Boolean, Int> {
+        app.settings.update { it.copy(reduceMotion = reduceMotion, haptics = haptics) }
+        app.relax.save("dackel", SavedRelaxGame("1|55|LL|65", 7, "schritt"))
+        goOnWith("Langer Dackel")
+        fun picture() = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions)).captureToImage().asAndroidBitmap()
+
+        compose.mainClock.autoAdvance = false
+        // Before, a tap could still be the second half of a double tap.
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNodeWithContentDescription("Nach rechts").performClick()
+        compose.mainClock.advanceTimeBy(32)
+        val first = picture()
+        compose.mainClock.advanceTimeBy(500)
+        return !first.sameAs(picture()) to vibrations
+    }
+
+    @Test
+    fun theseGamesKeepStillIfTheSettingsSaySo() = assertEquals(false to 0, stepOntoATreat(reduceMotion = true, haptics = false))
+
+    @Test
+    fun theseGamesMoveAndVibrateIfTheSettingsSaySo() = assertEquals(true to 1, stepOntoATreat(reduceMotion = false, haptics = true))
 
     @Test
     fun resettingTheProgressForgetsTheseGamesToo() {

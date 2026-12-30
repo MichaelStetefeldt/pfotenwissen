@@ -2,8 +2,10 @@ package io.github.michaelstetefeldt.pfotenwissen.ui.games
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -27,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -34,8 +38,11 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.RelaxRepository
 import io.github.michaelstetefeldt.pfotenwissen.data.repo.SavedRelaxGame
 import io.github.michaelstetefeldt.pfotenwissen.games.GameSettings
@@ -131,13 +138,22 @@ class RelaxHostViewModel(
                 seed = seed,
                 variant = variant,
                 saved = saved,
-                onSave = { relax.save(g.id, SavedRelaxGame(it, seed, variant?.id)) },
+                onSave = {
+                    countTheGameThatWasLeft(g, seed)
+                    relax.save(g.id, SavedRelaxGame(it, seed, variant?.id))
+                },
                 onFinish = { outcome ->
                     val newBest = relax.record(g.id, outcome)
                     _state.value = RelaxHostState.Result(outcome, newBest, g.recordLine(relax.entry(g.id).record))
                 },
             ),
         )
+    }
+
+    /** The first move of a new game takes the place of the one that was left. What the player reached in that still counts. */
+    private fun countTheGameThatWasLeft(g: RelaxGame, seed: Long) {
+        val left = relax.entry(g.id).saved?.takeIf { it.seed != seed } ?: return
+        g.endOf(RelaxSession(left.seed, g.variant(left.variant), left.state))?.let { relax.record(g.id, it) }
     }
 }
 
@@ -183,14 +199,35 @@ fun RelaxHostScreen(
             )
             return@Scaffold
         }
+        // With what the screen opened: a game only if it was turned.
+        val atFirst = remember { state }
         when (state) {
             is RelaxHostState.Intro -> RelaxIntro(game, state, onChoose, onStart, onResume, modifier)
             is RelaxHostState.Playing -> Box(modifier.fillMaxSize()) {
-                key(state.session) { game.Play(state.session, settings) }
+                key(state.session) {
+                    game.Play(state.session, settings)
+                    IgnoreStrayTaps(justStarted = state != atFirst)
+                }
             }
             is RelaxHostState.Result -> RelaxResult(state, onAgain = onStart, onClose = onClose, modifier = modifier)
         }
     }
+}
+
+/**
+ * Keeps off the game what is not meant for it, as it could be a move that cannot be undone: the second half of a double tap
+ * on the button that started it, and a tap on the list while the game still fades out (then it is no longer resumed).
+ */
+@Composable
+private fun BoxScope.IgnoreStrayTaps(justStarted: Boolean) {
+    var opening by remember { mutableStateOf(justStarted) }
+    val doubleTap = LocalViewConfiguration.current.doubleTapTimeoutMillis
+    LaunchedEffect(Unit) {
+        delay(doubleTap)
+        opening = false
+    }
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    if (opening || !lifecycle.isAtLeast(Lifecycle.State.RESUMED)) Spacer(Modifier.matchParentSize().pointerInput(Unit) {})
 }
 
 @Composable
@@ -202,40 +239,49 @@ private fun RelaxIntro(
     onResume: () -> Unit,
     modifier: Modifier,
 ) {
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        // Decoration, as on the cards of "Spiele" (ActionCard): TalkBack starts with the name of the game.
-        Text(game.emoji, style = MaterialTheme.typography.displaySmall, modifier = Modifier.clearAndSetSemantics {})
-        Text(game.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
-        // Who knows the game wants to play, not to scroll past the rules every time.
-        if (!state.known) Text(game.howTo, style = MaterialTheme.typography.bodyLarge)
-        state.recordLine?.let { Text(it, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
-        if (state.started) {
-            Button(onClick = onResume, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(if (state.startedVariant == null) "Weiterspielen" else "Weiterspielen: ${state.startedVariant.label}", textAlign = TextAlign.Center)
+    Column(modifier.fillMaxSize()) {
+        Column(
+            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            // Decoration, as on the cards of "Spiele" (ActionCard): TalkBack starts with the name of the game.
+            Text(game.emoji, style = MaterialTheme.typography.displaySmall, modifier = Modifier.clearAndSetSemantics {})
+            Text(game.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
+            // Who knows the game wants to play, not to scroll past the rules every time.
+            if (!state.known) Text(game.howTo, style = MaterialTheme.typography.bodyLarge)
+            state.recordLine?.let { Text(it, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
+            if (state.started) {
+                Button(onClick = onResume, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                    Text(if (state.startedVariant == null) "Weiterspielen" else "Weiterspielen: ${state.startedVariant.label}", textAlign = TextAlign.Center)
+                }
             }
-        }
-        if (game.variants.isNotEmpty()) VariantChoice(game.variants, state.variant, onChoose)
-        if (state.started) {
-            OutlinedButton(onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Neues Spiel") }
-        } else {
-            Button(onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Los geht’s") }
-        }
-        if (state.known) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("So geht’s", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-                Text(game.howTo, style = MaterialTheme.typography.bodyMedium)
+            if (game.variants.isNotEmpty()) VariantChoice(game.variants, state.variant, onChoose)
+            if (state.started) {
+                OutlinedButton(onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Neues Spiel") }
+            } else if (state.known) {
+                Button(onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Los geht’s") }
             }
+            if (state.known) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("So geht’s", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                    Text(game.howTo, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            Text(
+                "Spielregeln nach „${game.origin.work}“ von ${game.origin.author} (${game.origin.license}).",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
-        Text(
-            "Spielregeln nach „${game.origin.work}“ von ${game.origin.author} (${game.origin.license}).",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        // The first time the rules come first, and on many phones they are longer than the screen: the button stays in sight.
+        if (!state.known) {
+            Button(
+                onClick = onStart,
+                modifier = Modifier.padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 16.dp).fillMaxWidth().heightIn(min = 56.dp),
+            ) { Text("Los geht’s") }
+        }
     }
 }
 

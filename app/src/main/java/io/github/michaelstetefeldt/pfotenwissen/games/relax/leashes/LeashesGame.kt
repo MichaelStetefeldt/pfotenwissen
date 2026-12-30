@@ -16,7 +16,7 @@ object LeashesGame : RelaxGame {
     override val tagline = "Entwirr die Leinen, bis sich keine mehr kreuzen."
     override val howTo = "Jede Leine verbindet zwei Hunde, und alles ist verheddert. Zieh die Hunde auseinander, bis sich keine " +
         "Leinen mehr kreuzen. Oder tipp einen Hund an und dann auf seinen neuen Platz. Gestrichelte Leinen kreuzen sich " +
-        "noch. Wenn du nicht weiterweißt, hilft „Tipp“, und Züge kannst du zurücknehmen."
+        "noch. Wenn du nicht weiterweißt, hilft „Tipp“: Ein blasser Kopf zeigt, wo ein Hund besser sitzt. Züge kannst du zurücknehmen."
     override val origin = GameOrigin(
         work = "Untangle",
         author = "Simon Tatham",
@@ -32,4 +32,6 @@ object LeashesGame : RelaxGame {
 
     @Composable
     override fun Play(session: RelaxSession, settings: GameSettings) = LeashesScreen(session, settings)
+
+    override fun endOf(left: RelaxSession) = startPlay(left).takeUnless { it.open }?.let { outcome(it.state) }
 }

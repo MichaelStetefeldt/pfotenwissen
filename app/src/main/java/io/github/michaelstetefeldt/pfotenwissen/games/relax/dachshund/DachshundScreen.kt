@@ -97,7 +97,7 @@ internal fun DachshundScreen(session: RelaxSession, byHimself: Boolean, settings
     }
 }
 
-private fun Garden.outcome() = RelaxOutcome(
+internal fun Garden.outcome() = RelaxOutcome(
     headline = "Dein Dackel ist $length Felder lang!",
     solved = end == Garden.End.FULL,
     detail = when (end) {

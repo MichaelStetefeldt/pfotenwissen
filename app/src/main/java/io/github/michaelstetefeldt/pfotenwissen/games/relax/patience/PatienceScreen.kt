@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import io.github.michaelstetefeldt.pfotenwissen.games.GameSettings
 import io.github.michaelstetefeldt.pfotenwissen.games.GameStatusRow
 import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxLayout
-import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxOutcome
 import io.github.michaelstetefeldt.pfotenwissen.games.relax.RelaxSession
 import io.github.michaelstetefeldt.pfotenwissen.games.rememberHaptics
 import kotlinx.coroutines.delay
@@ -39,7 +38,7 @@ internal fun PatienceScreen(session: RelaxSession, settings: GameSettings) {
                 haptics.good()
                 delay(FINISHED_MS + if (settings.reduceMotion) 0 else CardMotion.GLIDE_MS)
             }
-            session.finish(RelaxOutcome("Die Patience ist aufgegangen!", solved = true, detail = "Mit ${state.round.moves} Zügen"))
+            session.finish(state.outcome())
         }
     }
     // Above the layout, which builds its parts anew when the phone is turned.

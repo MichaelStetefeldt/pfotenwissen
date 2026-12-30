@@ -37,4 +37,6 @@ object DachshundGame : RelaxGame {
     @Composable
     override fun Play(session: RelaxSession, settings: GameSettings) =
         DachshundScreen(session, byHimself = session.variant?.id == "gemuetlich", settings)
+
+    override fun endOf(left: RelaxSession) = left.saved?.let { Garden.decode(it, left.seed) }?.outcome()
 }

@@ -37,4 +37,6 @@ object PilesGame : RelaxGame {
 
     @Composable
     override fun Play(session: RelaxSession, settings: GameSettings) = PilesScreen(session, settings)
+
+    override fun endOf(left: RelaxSession) = PilesState(left).takeIf { it.meadow.done }?.outcome()
 }

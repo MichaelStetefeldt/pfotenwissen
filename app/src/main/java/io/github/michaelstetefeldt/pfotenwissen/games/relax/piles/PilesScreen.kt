@@ -290,8 +290,8 @@ private fun MeadowField(
 ) {
     val touch = when {
         tap != null -> Modifier.combinedClickable(
-            onClickLabel = tap.label,
-            onLongClickLabel = tap.other.label,
+            onClickLabel = PilesTexts.action(tap, cover),
+            onLongClickLabel = PilesTexts.action(tap.other, cover),
             onLongClick = { onAct(index, tap.other, true) },
             // It would not ask the settings of the app.
             hapticFeedbackEnabled = false,
@@ -309,7 +309,7 @@ private fun MeadowField(
                 stateDescription = PilesTexts.state(cover, number)
                 if (tap != null) {
                     customActions = listOf(
-                        CustomAccessibilityAction(tap.other.label) {
+                        CustomAccessibilityAction(PilesTexts.action(tap.other, cover)) {
                             onAct(index, tap.other, false)
                             true
                         },

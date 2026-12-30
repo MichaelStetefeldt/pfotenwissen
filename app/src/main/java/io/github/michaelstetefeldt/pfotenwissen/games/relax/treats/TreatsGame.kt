@@ -26,4 +26,6 @@ object TreatsGame : RelaxGame {
 
     @Composable
     override fun Play(session: RelaxSession, settings: GameSettings) = TreatsScreen(session, settings)
+
+    override fun endOf(left: RelaxSession) = left.saved?.let { TreatsState.decode(it, left.seed) }?.outcome()
 }
