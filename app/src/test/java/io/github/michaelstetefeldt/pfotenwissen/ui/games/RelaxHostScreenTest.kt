@@ -1,6 +1,8 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.games
 
 import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -14,11 +16,16 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
@@ -68,7 +75,10 @@ class RelaxHostScreenTest {
     private val RelaxHostViewModel.intro get() = state.value as RelaxHostState.Intro
     private val RelaxHostViewModel.session: RelaxSession get() = (state.value as RelaxHostState.Playing).session
 
-    private fun show(vm: RelaxHostViewModel) = compose.setContent {
+    private fun show(vm: RelaxHostViewModel) = compose.setContent { Screen(vm) }
+
+    @Composable
+    private fun Screen(vm: RelaxHostViewModel) {
         val state by vm.state.collectAsState()
         PfotenwissenTheme { RelaxHostScreen(vm.game, state, GameSettings(reduceMotion = false, haptics = false), vm::choose, vm::start, vm::resume, onClose = { closed++ }) }
     }
@@ -173,6 +183,18 @@ class RelaxHostScreenTest {
         assertEquals("Bestwert: 20480 Punkte", viewModel(id).intro.recordLine)
     }
 
+    /** In "Langer Dackel", "Gemütlich" stores nothing while he walks: "Feierabend" may come before the first stored move. */
+    @Test
+    fun whatWasReachedCountsEvenIfTheNewGameEndsBeforeItIsStored() {
+        relax.save("dackel", SavedRelaxGame("1|55|LLLLLLLLLDL|00", 5, "schritt"))
+        val vm = viewModel("dackel").apply { start() }
+        vm.session.finish(RelaxOutcome("Dein Dackel ist 3 Felder lang!", solved = false, value = 3))
+        assertEquals(RelaxEntry(RelaxRecord(best = 12)), relax.entry("dackel"))
+        val result = vm.state.value as RelaxHostState.Result
+        assertEquals("Längster Dackel: 12 Felder", result.recordLine)
+        assertFalse(result.newBest, "3 fields are no record")
+    }
+
     /** In "Vorsicht, Häufchen!" no move can be taken back, and the first one of a new game drops the one that was left. */
     @Test
     fun aDoubleTapOnTheStartIsNoMove() {
@@ -195,6 +217,32 @@ class RelaxHostScreenTest {
         tap()
         compose.mainClock.advanceTimeBy(100)
         assertNotEquals(left, relax.entry("haeufchen").saved, "a tap a little later is a move")
+    }
+
+    /** The navigation can leave a page behind that is in sight but never resumed again: a back gesture that ends at once does it. */
+    @Test
+    fun aPageThatIsNoLongerResumedCanStillBePlayed() {
+        val page = object : LifecycleOwner {
+            override val lifecycle = LifecycleRegistry(this)
+        }
+        page.lifecycle.currentState = Lifecycle.State.RESUMED
+        val left = SavedRelaxGame(storedMeadow("CCCCCCCC", "cooooooo"), 5, "vorgarten")
+        relax.save("haeufchen", left)
+        val vm = viewModel("haeufchen").apply { resume() }
+        compose.setContent { CompositionLocalProvider(LocalLifecycleOwner provides page) { Screen(vm) } }
+        fun tap() = compose.onNodeWithContentDescription("Reihe 2, Spalte 1").performTouchInput { click() }
+
+        compose.mainClock.autoAdvance = false
+        page.lifecycle.currentState = Lifecycle.State.STARTED
+        compose.mainClock.advanceTimeBy(700)
+        tap()
+        compose.mainClock.advanceTimeBy(100)
+        assertEquals(left, relax.entry("haeufchen").saved, "it may still be fading out")
+
+        compose.mainClock.advanceTimeBy(300)
+        tap()
+        compose.mainClock.advanceTimeBy(100)
+        assertNotEquals(left, relax.entry("haeufchen").saved)
     }
 
     @Test

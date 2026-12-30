@@ -143,6 +143,8 @@ class RelaxHostViewModel(
                     relax.save(g.id, SavedRelaxGame(it, seed, variant?.id))
                 },
                 onFinish = { outcome ->
+                    // "Langer Dackel" can end before it had anything to store.
+                    countTheGameThatWasLeft(g, seed)
                     val newBest = relax.record(g.id, outcome)
                     _state.value = RelaxHostState.Result(outcome, newBest, g.recordLine(relax.entry(g.id).record))
                 },
@@ -150,7 +152,7 @@ class RelaxHostViewModel(
         )
     }
 
-    /** The first move of a new game takes the place of the one that was left. What the player reached in that still counts. */
+    /** The first move or the end of a new game takes the place of the one that was left. What the player reached in that still counts. */
     private fun countTheGameThatWasLeft(g: RelaxGame, seed: Long) {
         val left = relax.entry(g.id).saved?.takeIf { it.seed != seed } ?: return
         g.endOf(RelaxSession(left.seed, g.variant(left.variant), left.state))?.let { relax.record(g.id, it) }
@@ -217,6 +219,7 @@ fun RelaxHostScreen(
 /**
  * Keeps off the game what is not meant for it, as it could be a move that cannot be undone: the second half of a double tap
  * on the button that started it, and a tap on the list while the game still fades out (then it is no longer resumed).
+ * Never for longer than that takes: a page that stays in sight without being resumed can still be played.
  */
 @Composable
 private fun BoxScope.IgnoreStrayTaps(justStarted: Boolean) {
@@ -227,7 +230,13 @@ private fun BoxScope.IgnoreStrayTaps(justStarted: Boolean) {
         opening = false
     }
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    if (opening || !lifecycle.isAtLeast(Lifecycle.State.RESUMED)) Spacer(Modifier.matchParentSize().pointerInput(Unit) {})
+    val resumed = lifecycle.isAtLeast(Lifecycle.State.RESUMED)
+    var leaving by remember(resumed) { mutableStateOf(!resumed) }
+    LaunchedEffect(resumed) {
+        delay(FADE_OUT_MS)
+        leaving = false
+    }
+    if (opening || leaving) Spacer(Modifier.matchParentSize().pointerInput(Unit) {})
 }
 
 @Composable
@@ -340,3 +349,6 @@ private fun RelaxResult(state: RelaxHostState.Result, onAgain: () -> Unit, onClo
 }
 
 private const val DOUBLE_TAP_MS = 500L
+
+/** A little more than the 700 ms in which the navigation fades a page out. */
+private const val FADE_OUT_MS = 1_000L
