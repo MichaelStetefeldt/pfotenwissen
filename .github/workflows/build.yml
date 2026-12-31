@@ -21,6 +21,9 @@ jobs:
     env:
       # Optional private release key (see README, "Signieren"). Without it the public key in keystore/ is used.
       PFOTEN_KEYSTORE_B64: ${{ secrets.PFOTEN_KEYSTORE_B64 }}
+      # Maven Central sometimes turns the runners away with "429 Too Many Requests" (run 19). By default Gradle gives up
+      # after 3 attempts within seconds. Here it tries 10 times and waits twice as long each time, about 4 minutes in all.
+      GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=10 -Dorg.gradle.internal.repository.initial.backoff=500
     steps:
       - uses: actions/checkout@v7
 
