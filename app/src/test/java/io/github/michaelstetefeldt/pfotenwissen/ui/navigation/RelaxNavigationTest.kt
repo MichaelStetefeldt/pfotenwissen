@@ -1,6 +1,7 @@
 package io.github.michaelstetefeldt.pfotenwissen.ui.navigation
 
 import android.content.Context
+import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -157,6 +158,28 @@ class RelaxNavigationTest {
         compose.mainClock.autoAdvance = false
         systemBack()
         compose.mainClock.advanceTimeBy(200)
+        compose.onNodeWithContentDescription("Reihe 5, Spalte 5").assertExists()
+        compose.onRoot().performTouchInput { click(field) }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertEquals(left, app.relax.entry("haeufchen").saved)
+    }
+
+    /** A back gesture can rest before it lets the page go. Only then it fades out. */
+    @Test
+    fun aTapRightAfterALongBackGestureIsNoMove() {
+        val left = SavedRelaxGame(storedMeadow("CCCCCCCC", *Array(7) { "cccccccc" }), 5, "vorgarten")
+        app.relax.save("haeufchen", left)
+        goOnWith("Vorsicht, Häufchen!")
+        compose.mainClock.advanceTimeBy(500)
+        val field = compose.onNodeWithContentDescription("Reihe 5, Spalte 5").fetchSemanticsNode().boundsInRoot.center
+        val back = compose.activity.onBackPressedDispatcher
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { back.dispatchOnBackStarted(BackEventCompat(0f, 0f, 0f, BackEventCompat.EDGE_LEFT)) }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(1_500)
+        systemBack()
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(100)
         compose.onNodeWithContentDescription("Reihe 5, Spalte 5").assertExists()
         compose.onRoot().performTouchInput { click(field) }
         compose.mainClock.advanceTimeBy(1_000)

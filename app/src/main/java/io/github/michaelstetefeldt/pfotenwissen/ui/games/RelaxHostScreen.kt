@@ -219,7 +219,7 @@ fun RelaxHostScreen(
 /**
  * Keeps off the game what is not meant for it, as it could be a move that cannot be undone: the second half of a double tap
  * on the button that started it, and a tap on the list while the game still fades out (then it is no longer resumed).
- * Never for longer than that takes: a page that stays in sight without being resumed can still be played.
+ * Never for longer than that takes: a page that stays in sight without being resumed does not stay locked.
  */
 @Composable
 private fun BoxScope.IgnoreStrayTaps(justStarted: Boolean) {
@@ -230,9 +230,9 @@ private fun BoxScope.IgnoreStrayTaps(justStarted: Boolean) {
         opening = false
     }
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val resumed = lifecycle.isAtLeast(Lifecycle.State.RESUMED)
-    var leaving by remember(resumed) { mutableStateOf(!resumed) }
-    LaunchedEffect(resumed) {
+    // Counts anew with every step away: a back gesture can hold the page for long before it leaves.
+    var leaving by remember(lifecycle) { mutableStateOf(!lifecycle.isAtLeast(Lifecycle.State.RESUMED)) }
+    LaunchedEffect(lifecycle) {
         delay(FADE_OUT_MS)
         leaving = false
     }
