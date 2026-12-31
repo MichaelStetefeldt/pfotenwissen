@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Pfotenwissen",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "packs": [
     {
       "id": "hundeerziehung-grundwissen",
@@ -10,8 +10,8 @@
       "description": "Lernen, Belohnung, Signale, Leine, Welpen, Körpersprache, Stress, Alltag, Problemverhalten und Trainingsansätze. Dazu Übungen zum Mitmachen (ab App-Version 0.12).",
       "version": 3,
       "file": "packs/hundeerziehung-grundwissen.json",
-      "sha256": "25568c3ea255d07e0e704360ab8e4e291e24df995fe90a3741c98af8637a9605",
-      "size": 1512858,
+      "sha256": "b412051da62246caed182cc18d0847e0ec443601ffe8320717defb64d3243b68",
+      "size": 1512907,
       "questions": 359,
       "gameItems": 298,
       "articles": 90,

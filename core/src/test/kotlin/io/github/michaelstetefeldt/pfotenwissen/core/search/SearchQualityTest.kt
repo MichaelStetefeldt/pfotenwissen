@@ -194,7 +194,7 @@ class SearchQualityTest {
             "hund-koerpersprache-ar-006" to listOf("hunde kämpfen", "hundekampf trennen", "mein hund kämpft mit einem anderen hund"),
             "hund-leine-ar-007" to listOf(
                 "hund hat schokolade gefressen", "hund hat birkenzucker gefressen", "hund hat knoblauch gefressen", "hund hat schneckenkorn gefressen",
-                "hund hat rattengift gefressen", "hund hat giftköder gefressen", "hund hat tabletten gefressen",
+                "hund hat rattengift gefressen", "hund hat giftköder gefressen", "hund hat tabletten gefressen", "hund hat schmerztabletten gefressen",
             ),
             // Not an emergency: „Kampf“ inside another word must not lead there, nor a dog that „kämpft“ against a thing.
             "hund-mythen-ar-001" to listOf("machtkampf", "rangkampf"),

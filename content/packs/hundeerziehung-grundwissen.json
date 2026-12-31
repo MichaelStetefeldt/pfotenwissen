@@ -18266,24 +18266,24 @@
    "sections": [
     {
      "heading": "Atemnot oder etwas verschluckt? Wann es eilt",
-     "text": "Bekommt dein Hund keine Luft, weil wohl etwas feststeckt, gib ihm sofort bis zu fünf feste Schläge hinten oben auf den Brustkorb, neben der Wirbelsäule. Hilft das nicht, halte seinen Kopf tiefer als den Körper und mach weiter. Wird er bewusstlos, beginn mit Herzdruckmassage. Fahr danach sofort zur nächsten geöffneten Praxis, auch wenn er wieder atmet. Löse kein Erbrechen aus. Ruf hier sofort Tierarztpraxis oder Notdienst an:",
+     "text": "Bekommt dein Hund keine Luft, weil vielleicht etwas feststeckt, gib ihm sofort bis zu fünf feste Schläge hinten oben auf den Brustkorb, neben der Wirbelsäule. Im Zweifel tu es. Hilft das nicht, halte seinen Kopf tiefer als den Körper und mach weiter. Wird er bewusstlos, beginn mit Herzdruckmassage. Fahr danach sofort zur nächsten geöffneten Praxis, auch wenn er wieder atmet. Löse kein Erbrechen aus. Ruf hier sofort Tierarztpraxis oder Notdienst an:",
      "points": [
-      "Er atmet schwer, hat aber nichts im Hals. Schläge helfen dann nicht.",
+      "Er atmet schwer, hat aber sicher nichts im Hals. Schläge helfen dann nicht.",
       "Er würgt, speichelt stark oder erbricht mehrmals.",
       "Er frisst nicht mehr, oder sein Bauch schmerzt.",
-      "Aus Maul oder After hängt ein Faden. Zieh nicht daran, das kann den Darm verletzen.",
-      "Er hat Stoff, Fäden oder etwas Spitzes verschluckt, auch wenn er munter wirkt."
+      "Aus Maul oder After hängt ein Faden. Nicht ziehen, das kann den Darm verletzen.",
+      "Er hat Stoff, Fäden oder Spitzes verschluckt, auch wenn er munter wirkt."
      ]
     },
     {
      "heading": "Warum dein Hund kaut",
-     "text": "Hunde erkunden mit dem Maul, junge besonders eifrig. Laub gehört dazu, große Mengen können den Darm verstopfen. Knetet er eine Decke oder saugt daran, lass ihn, solange er nichts abbeißt. Saugt er stundenlang, lässt sich kaum ablenken oder frisst Stoff, lass ihn tierärztlich untersuchen."
+     "text": "Hunde erkunden mit dem Maul, junge besonders eifrig. Laub gehört dazu, große Mengen können den Darm verstopfen. Knetet er Decken oder saugt daran, lass ihn, solange er nichts abbeißt. Saugt er stundenlang, lässt sich kaum ablenken oder frisst Stoff, lass ihn tierärztlich untersuchen."
     },
     {
      "heading": "Was sich zum Kauen eignet",
      "text": "Kein Kauartikel ist ganz ohne Risiko. Bleib bei Neuem dabei, achte auf Durchfall.",
      "points": [
-      "Größe: Der Kauartikel passt nicht ganz ins Maul.",
+      "Größe: passt nicht ganz ins Maul.",
       "Härte: Als Faustregel hinterlässt dein Daumennagel eine Delle. Geweih ist zu hart.",
       "Haltbarkeit: kein Splittern, kein Zerfall in große Stücke.",
       "Allein: nur Bekanntes, das dein Hund nicht zerlegen oder verschlucken kann.",
@@ -22865,6 +22865,8 @@
   {
    "terms": [
     "Tabletten",
+    "Schmerztabletten",
+    "Schlaftabletten",
     "Ibuprofen"
    ],
    "to": [
